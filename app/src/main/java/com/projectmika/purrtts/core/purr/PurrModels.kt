@@ -4195,7 +4195,7 @@ object PurrDefaultPresets {
             accentHex = 0xFFF59E0B,
             name = "ZONOS1_STUDIO",
             subtitle = "Zonos-v0.1 1.6B Dense • Full Native Pipeline + DAC-44kHz Vocoder (~2.2GB)",
-            description = "The original Zonos flagship as a heavy Studio tier via the official zonos1.cpp native port: eSpeak-ng phonemization, prefix conditioner, 1.6B dense transformer with classifier-free guidance and the DAC-44kHz vocoder — the ENTIRE pipeline in native C++, no Python. Q8_0 is effectively lossless (recommended); an optional Q4_K Lite chip below trims it to ~1.4GB. Clones voices from 10-30s references (ResNet293 encoder included). 5 languages: EN / JA / ZH / FR / DE. Needs 8GB+ RAM.",
+            description = "The original Zonos flagship as a heavy Studio tier. Zyphra has ANNOUNCED the official zonos1.cpp native port (documented on the ZONOS1-GGUF model card: eSpeak-ng phonemization, prefix conditioner, 1.6B dense transformer with classifier-free guidance, DAC-44kHz vocoder, ResNet293 cloning) but the runtime is NOT published yet — downloads stay GATED until it's vendored into PURR. Q8_0 is effectively lossless; the optional Q4_K Lite chip trims it to ~1.4GB. 5 languages: EN / JA / ZH / FR / DE.",
             backend = BackendType.ZONOS1_NATIVE,
             downloadUrl = "https://huggingface.co/Zyphra/ZONOS1-GGUF/resolve/main/zonos1-q8_0.gguf",
             fileName = "zonos1-q8_0.gguf",

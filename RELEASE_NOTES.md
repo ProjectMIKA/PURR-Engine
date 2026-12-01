@@ -1,3 +1,18 @@
+# 🌌 PURR-TTS v2.8.1 // Voices Home
+
+### 🐾 Fix round — Master's on-device report
+
+* **🗣️ ZONOS3 voice packs actually resolve now**: the embedding lookup only searched the ROM-18 hub dir, but SUB-18A/B install into **their own** pack dirs — installed packs reported "voice pack missing". The lookup now searches hub + SUB-18A + SUB-18B, and the error names the EXACT pack per voice ("install SUB-18A (English voices)" for Cillian/Imogen/Jett/Thaddeus/Willow/Wyatt, SUB-18B for the multilingual five).
+* **🚫 ROM-19 downloads are gated** (your ruling): Zyphra's `zonos1.cpp` runtime is announced on the ZONOS1-GGUF model card but the repo is still unpublished — ROM-19 / SUB-19A now show `RUNTIME UNPUBLISHED — DOWNLOAD GATED` instead of letting you pull ~3.1GB for an engine that can't run. The full bring-up playbook is in `docs/zonos1-bringup-playbook.md` — the moment Zyphra publishes, we port it exactly like ZONOS3.
+* **⏏️ Stuck-download escape hatches**: PAUSE/CANCEL is now available during DOWNLOADING **and** VERIFYING **and** EXTRACTING (main cards + sub-chips); DELETE also sweeps the multi-file native `.part` temp files, so a cancelled native bundle no longer leaves orphan gigabytes behind.
+
+### 📦 Android APK Packages (Attached Below)
+
+1. **`PURR-Engine_V2.8.1_Android.apk`** — Signed release Android APK (`com.projectmika.purrtts`).
+
+---
+
+
 # 🌌 PURR-TTS v2.8.0 // Zonos Speaks
 
 ### ✨ What's New since v2.7.2

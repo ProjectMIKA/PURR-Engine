@@ -10,6 +10,7 @@ import com.projectmika.purrtts.core.purr.ModelBundleState
 import com.projectmika.purrtts.core.purr.PurrDefaultPresets
 import com.projectmika.purrtts.core.purr.PurrHashManifest
 import com.projectmika.purrtts.core.purr.PurrInstallReconciler
+import com.projectmika.purrtts.core.purr.PurrNativeGates
 import com.projectmika.purrtts.core.purr.PurrProfileRepository
 import com.projectmika.purrtts.core.purr.SherpaModelFamily
 import java.io.BufferedInputStream
@@ -324,6 +325,16 @@ class ModelCatalogManager(
             )
             return
         }
+        // ✨ v2.8.1: runtime-unpublished gate (ROM-19 / SUB-19A) — refuse fail-closed, never start
+        // a job. The catalog card shows an inert "RUNTIME UNPUBLISHED" chip for these specs.
+        if (PurrNativeGates.isDownloadGated(spec.id)) {
+            repository.updateModelState(
+                spec.id,
+                (repository.state.value.modelStates[spec.id] ?: ModelBundleState(spec.id))
+                    .copy(state = DownloadState.NOT_INSTALLED, errorMessage = PurrNativeGates.RUNTIME_UNPUBLISHED_REASON)
+            )
+            return
+        }
         if (activeJobs[spec.id]?.isActive == true) return
         val job = scope.launch {
             downloadAndInstall(spec)
@@ -388,6 +399,12 @@ class ModelCatalogManager(
         }
         activeJobs.remove(spec.id)?.cancel()
         runCatching { File(downloadsTempDir, "${spec.fileName}.part").delete() }
+        // ✨ v2.8.1: multi-file native bundles write `${spec.id}_<asset>.part` temp files — sweep
+        // them too so DELETE never leaves orphan gigabytes behind (stuck-download scar).
+        runCatching {
+            downloadsTempDir.listFiles { f -> f.name.startsWith("${spec.id}_") && f.name.endsWith(".part") }
+                ?.forEach { it.delete() }
+        }
         runCatching { resolveDestinationFile(spec).delete() }
         if (spec.companionFileName.isNotBlank()) {
             runCatching { File(downloadsTempDir, "${spec.companionFileName}.part").delete() }
@@ -495,6 +512,14 @@ class ModelCatalogManager(
                 )
             )
             Log.i(TAG, "Successfully installed ${spec.name} (${finalFile.length()} bytes, SHA-256 verified)")
+        } catch (err: kotlinx.coroutines.CancellationException) {
+            // ✨ v2.8.1: pause/cancel is NOT a failure — keep the cartridge resumable, never FAILED.
+            Log.i(TAG, "Download cancelled for ${spec.id}")
+            repository.updateModelState(
+                spec.id,
+                (repository.state.value.modelStates[spec.id] ?: ModelBundleState(spec.id))
+                    .copy(state = DownloadState.NOT_INSTALLED, errorMessage = "Paused — resume anytime")
+            )
         } catch (err: Exception) {
             Log.w(TAG, "Download/install failed for ${spec.id}: ${err.message}")
             repository.updateModelState(
@@ -770,6 +795,14 @@ class ModelCatalogManager(
                 )
             )
             Log.i(TAG, "Successfully installed native bundle ${spec.name} (${allAssets.size} files)")
+        } catch (err: kotlinx.coroutines.CancellationException) {
+            // ✨ v2.8.1: pause/cancel is NOT a failure — keep the cartridge resumable, never FAILED.
+            Log.i(TAG, "Native bundle install cancelled for ${spec.id}")
+            repository.updateModelState(
+                spec.id,
+                (repository.state.value.modelStates[spec.id] ?: ModelBundleState(spec.id))
+                    .copy(state = DownloadState.NOT_INSTALLED, errorMessage = "Paused — resume anytime")
+            )
         } catch (err: Exception) {
             Log.w(TAG, "Native bundle install failed for ${spec.id}: ${err.message}")
             repository.updateModelState(

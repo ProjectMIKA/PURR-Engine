@@ -47,6 +47,15 @@ class Zonos3TtsEngine(
 
         const val SPEC_ZONOS3 = "rom_zonos3_mini"
         const val SPEC_CLONE_CHIP = "sub_zonos3_clone"
+        // ✨ v2.8.1 BUG FIX: the voice embeddings install into the SUB-18A/B PACK dirs, never into
+        // the ROM-18 hub dir — the lookup must search all three homes or "pack missing" lies.
+        const val SPEC_VOICE_PACK_EN = "sub_zonos3_voices_en"
+        const val SPEC_VOICE_PACK_ML = "sub_zonos3_voices_ml"
+
+        // The English six (SUB-18A) — drives the honest "which pack" error copy.
+        private val EN_PACK_VOICE_IDS = setOf(
+            "zonos3_cillian", "zonos3_imogen", "zonos3_jett", "zonos3_thaddeus", "zonos3_willow", "zonos3_wyatt"
+        )
 
         // ✨ v2.8.0 BUG-3: the hub's required files on disk — named in every "not downloaded" error
         // so a half-finished install tells the user exactly which asset to resume, never "mystery".
@@ -168,8 +177,17 @@ class Zonos3TtsEngine(
             mutex.withLock {
                 val embeddingPath = resolveEmbeddingPathLocked(cleanVoiceId, cloned)
                     ?: return@withContext emptyOutcome(
-                        if (cloned != null) "Clone embedding unavailable — mount the ZONOS3 Clone Chip (SUB-18C)"
-                        else "Zonos3 voice pack missing — install SUB-18A/B in Cartridge Bay"
+                        if (cloned != null) {
+                            "Clone embedding unavailable — mount the ZONOS3 Clone Chip (SUB-18C)"
+                        } else {
+                            // ✨ v2.8.1: name the EXACT pack — no more blanket "voice packs not installed".
+                            val pack = if (cleanVoiceId in EN_PACK_VOICE_IDS) {
+                                "SUB-18A (English voices)"
+                            } else {
+                                "SUB-18B (multilingual voices)"
+                            }
+                            "Zonos3 voice pack missing — install $pack in Cartridge Bay (ROM-18 sub-chips)"
+                        }
                     )
 
                 val handle = ensureEngineLoadedLocked(SPEC_ZONOS3)
@@ -270,8 +288,19 @@ class Zonos3TtsEngine(
             return if (ok && cacheFile.exists() && cacheFile.length() > 0L) cacheFile.absolutePath else null
         }
         val relativePath = VOICE_FILE_MAP[cleanVoiceId] ?: return null
-        val file = File(modelDirForSpec(SPEC_ZONOS3), relativePath)
-        return if (file.exists() && file.length() > 0L) file.absolutePath else null
+        // ✨ v2.8.1 BUG FIX: SUB-18A/B install into THEIR OWN spec dirs (models/native/
+        // sub_zonos3_voices_en|ml/voices/…), not inside the ROM-18 hub dir. Search all homes in
+        // order (hub first for back-compat, then the packs).
+        val homes = listOf(
+            modelDirForSpec(SPEC_ZONOS3),
+            modelDirForSpec(SPEC_VOICE_PACK_EN),
+            modelDirForSpec(SPEC_VOICE_PACK_ML)
+        )
+        homes.forEach { dir ->
+            val file = File(dir, relativePath)
+            if (file.exists() && file.length() > 0L) return file.absolutePath
+        }
+        return null
     }
 
     /** PURR's five sentiment axes → native steer.gguf emotion directions. */

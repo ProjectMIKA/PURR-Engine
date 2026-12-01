@@ -56,6 +56,7 @@ import com.projectmika.purrtts.core.purr.DownloadState
 import com.projectmika.purrtts.core.purr.ModelBundleSpec
 import com.projectmika.purrtts.core.purr.ModelBundleState
 import com.projectmika.purrtts.core.purr.PurrForgeState
+import com.projectmika.purrtts.core.purr.PurrNativeGates
 import com.projectmika.purrtts.ui.theme.CyberIconType
 import com.projectmika.purrtts.ui.theme.MikaColors
 import com.projectmika.purrtts.ui.theme.MikaCyberIcon
@@ -828,7 +829,30 @@ fun ModelCatalogTab(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         when {
-                            bundleState.state == DownloadState.DOWNLOADING -> {
+                            // ✨ v2.8.1: runtime-unpublished gate (ROM-19) — inert honest chip.
+                            PurrNativeGates.isDownloadGated(spec.id) && !isInstalled -> {
+                                Row(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .clip(RoundedCornerShape(5.dp))
+                                        .background(MikaColors.DangerRed.copy(alpha = 0.10f))
+                                        .border(1.dp, MikaColors.DangerRed.copy(alpha = 0.45f), RoundedCornerShape(5.dp))
+                                        .padding(vertical = 9.dp, horizontal = 8.dp),
+                                    horizontalArrangement = Arrangement.Center,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        text = "RUNTIME UNPUBLISHED — DOWNLOAD GATED",
+                                        color = MikaColors.DangerRed,
+                                        fontFamily = FontFamily.Monospace,
+                                        fontWeight = FontWeight.Black,
+                                        fontSize = 9.sp
+                                    )
+                                }
+                            }
+                            bundleState.state == DownloadState.DOWNLOADING ||
+                                bundleState.state == DownloadState.VERIFYING ||
+                                bundleState.state == DownloadState.EXTRACTING -> {
                                 Row(
                                     modifier = Modifier
                                         .weight(1f)
@@ -1464,7 +1488,30 @@ private fun SubCartridgeCard(
         ) {
             val packNoun = if (subSpec.parentCartridgeId == "rom_piper") "VOICE PACK" else "SUB-CHIP"
             when {
-                subState.state == DownloadState.DOWNLOADING -> {
+                // ✨ v2.8.1: runtime-unpublished gate (SUB-19A) — inert honest chip.
+                PurrNativeGates.isDownloadGated(subSpec.id) && !isInstalled -> {
+                    Row(
+                        modifier = Modifier
+                            .weight(1f)
+                            .clip(RoundedCornerShape(4.dp))
+                            .background(MikaColors.DangerRed.copy(alpha = 0.10f))
+                            .border(1.dp, MikaColors.DangerRed.copy(alpha = 0.45f), RoundedCornerShape(4.dp))
+                            .padding(vertical = 7.dp, horizontal = 6.dp),
+                        horizontalArrangement = Arrangement.Center,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "RUNTIME UNPUBLISHED",
+                            color = MikaColors.DangerRed,
+                            fontFamily = FontFamily.Monospace,
+                            fontWeight = FontWeight.Black,
+                            fontSize = 8.5.sp
+                        )
+                    }
+                }
+                subState.state == DownloadState.DOWNLOADING ||
+                    subState.state == DownloadState.VERIFYING ||
+                    subState.state == DownloadState.EXTRACTING -> {
                     Row(
                         modifier = Modifier
                             .weight(1f)
