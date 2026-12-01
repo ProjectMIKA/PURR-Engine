@@ -1,3 +1,18 @@
+# 🌌 PURR-TTS v2.8.2 // Pure Voices
+
+### 🐾 Neural Pure reaches the Zonos family (Gemini offload, verified)
+
+* **🎛️ ZONOS voices now bypass the classic PURR enhancers**: honorific rewriting, stutter injection, MIKASTOP silences, comma-chopping and EQ coloring were STILL being applied to ZONOS3 output — the v2.8.0 engine arrived without its Neural Pure mapping. Now the whole Zonos family (ROM-18 hub, both voice packs, the 60s clone chip, ROM-19 / SUB-19A, every `zonos3_` / `zonos1_` voice and clone) takes the flagship bypass, so the models speak with their own native prosody. Slang expansion stays the only survivor, governed solely by the profile's Slang toggle (the v1.8.3 law).
+* **🧪 137 new JVM tests** prove the routing (voice prefix / cartridge / backend), the clone-engine split (Pocket clones keep their enhancers — negative control), and a real-sentence processor-path check: no "sen-pie" honorifics, no injected stutters, commas intact, zero MIKASTOP silences, and the `enableSlang` carve-out honored both ways.
+* **🗂️ ZONOS1 watch institutionalized**: `docs/audit/zonos1-watch.md` + a pinned HF card baseline (X-Repo-Commit `f00657f`, ETag, SHA-256). Upstream `zonos1.cpp` is still unpublished → ROM-19 / SUB-19A stay download-gated; the moment it lands, the bring-up playbook (`docs/zonos1-bringup-playbook.md`) runs.
+
+### 📦 Android APK Packages (Attached Below)
+
+1. **`PURR-Engine_V2.8.2_Android.apk`** — Signed release Android APK (`com.projectmika.purrtts`).
+
+---
+
+
 # 🌌 PURR-TTS v2.8.1 // Voices Home
 
 ### 🐾 Fix round — Master's on-device report
