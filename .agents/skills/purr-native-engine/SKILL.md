@@ -446,3 +446,27 @@ voices went flat:
     `OpenAI Official`, `Together AI`, `Groq Cloud`, and `Custom OpenAI Endpoint` last) normalize
     endpoints via `OpenAiEndpointUtils.normalizeChatCompletionsUrl`, pass `Bearer` auth and
     selected `modelId` in `LiteRtGemmaVisionEngine`, and honor strict engine isolation when active.
+
+## v2.8.0 scars — build toolchain & voice routing (2026-12-01)
+
+- **NDK split-brain `std::__ndk1::__hash_memory` (proven, not theory)**: the zonos3 ggml prebuild used
+  `$ANDROID_NDK_LATEST_HOME` (r30 on the CI runner) while AGP linked the JNI .so with its own NDK (r27).
+  `libggml-base.a` (r30) references `__hash_memory`, which r30's libc++_shared exports but r27's does
+  NOT → `ld.lld: undefined symbol` even with `-lc++_shared` on the link line. LAW: ONE NDK everywhere —
+  `ndkVersion = "27.0.12077973"` in `app/build.gradle.kts` + a workflow step that `sdkmanager`s the same
+  pin before the prebuild (HARD FAIL, never fall back, if missing) + the `Native toolchain diagnostics —
+  STL symbol audit` step (`llvm-nm` over archives + libc++_shared) that made the split visible in one run.
+- **VoiceDesign-studio clones resolve to ROM-03**: `freezeVoiceDesignAsClone` registers with
+  `cloneEngineId = sub_qwen3_design_17b` and stores `ClonedVoiceProfile.voiceDesignPrompt`; the map's
+  targetCartridge is `rom_qwen3_custom_06b` (QWEN3_NATIVE, requiredSub = the design chip), and
+  `Qwen3TtsEngine` synthesizes design clones via `nativeSynthesizeDesign` with the clone's own prompt.
+  Registering them as base-06B/pocket (pre-v2.8) put them outside ROM-03 entirely — the §48 drift class
+  again; `PurrZonosCatalogTest` now guards the mapping + chip parentage.
+- **ZONOS1 clones are fail-closed**: ROM-19's native runtime is unpublished upstream (§49) — the Clone
+  Studio marks it `[UNAVAILABLE]` with the reason, `TtsForgeViewModel.registerClonedVoice` refuses it,
+  and the router warm gate short-circuits `ZONOS1_NATIVE` without burning RAM. Never mint dead voices.
+- **Install state ⇄ disk must be reconciled, not trusted**: PURE `PurrInstallReconciler` gives ONE
+  verdict (busy states pass through; files-present + state-lagging → heal INSTALLED; phantom INSTALLED →
+  FilesMissing with exact names). `ModelCatalogManager.reconcileNativeBundleStates()` runs at boot;
+  `expectedNativeAssets()` mirrors the native-bundle dispatch. Symptom it kills: "cartridge not
+  downloaded" on a device that plainly has the files.
