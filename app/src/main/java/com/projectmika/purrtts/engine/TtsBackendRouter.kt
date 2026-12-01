@@ -554,18 +554,13 @@ class TtsBackendRouter(
                         }
                     }
                     BackendType.ZONOS1_NATIVE -> {
-                        liteRtEngine.evictResources()
-                        sherpaEngine.evictResources()
-                        onnxEngine.evictResources()
-                        qwen3Engine.evictResources()
-                        zonos3Engine.evictResources()
-                        zonos1Engine.warmup(profile)
-                        val mounted = zonos1Engine.residentModelLabel.value
-                        if (mounted != null) {
-                            WarmupOutcome(true, "HOT in RAM: $mounted", zonos1Engine.statusFlow.value)
-                        } else {
-                            WarmupOutcome(false, "Failed to mount $targetLabel — check model files", HardwareStatusBadge.IDLE)
-                        }
+                        // ✨ v2.8.0 BUG-2 (honest stub, §49): ZONOS1's native runtime is NOT published
+                        // upstream — never burn RAM pretending to mount it. Fail loud + name the fix.
+                        WarmupOutcome(
+                            ok = false,
+                            message = "ZONOS1's native runtime isn't published upstream yet — ZONOS1 clones speak once it ships. Use ZONOS3-Mini (60s) clones today.",
+                            badge = HardwareStatusBadge.IDLE
+                        )
                     }
                     BackendType.ONNX_NATIVE -> {
                         liteRtEngine.evictResources()

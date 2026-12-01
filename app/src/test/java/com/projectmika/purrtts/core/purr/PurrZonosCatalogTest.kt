@@ -137,4 +137,31 @@ class PurrZonosCatalogTest {
         assertEquals("sub_pocket_fp32", PurrCloneEngineMap.requiredSubCartridge("sub_pocket_fp32"))
         assertEquals("ZipVoice Full", PurrCloneEngineMap.engineLabel("sub_zipvoice_full", SherpaModelFamily.ZIPVOICE))
     }
+
+    @Test
+    fun `voicedesign clones file under ROM-03 with the qwen3 native backend`() {
+        // ✨ v2.8.0 BUG-1: design-studio voices must resolve to ROM-03 QWEN3 TTS STUDIO, never into
+        // Pocket's else-branch (the §48 drift class, now guarded by this test).
+        assertEquals("rom_qwen3_custom_06b", PurrCloneEngineMap.targetCartridge("sub_qwen3_design_17b"))
+        assertEquals(BackendType.QWEN3_NATIVE, PurrCloneEngineMap.targetBackend("sub_qwen3_design_17b"))
+        assertEquals("sub_qwen3_design_17b", PurrCloneEngineMap.requiredSubCartridge("sub_qwen3_design_17b"))
+        assertEquals(
+            "Qwen3 1.7B VoiceDesign",
+            PurrCloneEngineMap.engineLabel("sub_qwen3_design_17b", SherpaModelFamily.ZIPVOICE)
+        )
+        // The chip is a SUB of the ROM-03 hub in the catalog.
+        val designChip = catalog.first { it.id == "sub_qwen3_design_17b" }
+        assertTrue(designChip.isSubCartridge)
+        assertEquals("rom_qwen3_custom_06b", designChip.parentCartridgeId)
+        assertEquals("ROM-03", catalog.first { it.id == "rom_qwen3_custom_06b" }.romCode)
+        // Legacy design-made clones (pre-v2.8) carry no design prompt; the field must default to null
+        // so serialized state decodes unchanged.
+        val legacy = ClonedVoiceProfile(
+            id = "clone_legacy",
+            displayName = "Legacy",
+            referenceWavPath = "/tmp/legacy.wav",
+            referenceTranscript = "hi"
+        )
+        assertEquals(null, legacy.voiceDesignPrompt)
+    }
 }

@@ -57,7 +57,10 @@ private data class CloneEngineOption(
     val label: String,
     val family: SherpaModelFamily,
     val windowSec: Int,
-    val badge: String
+    val badge: String,
+    // ✨ v2.8.0 BUG-2: engines whose native runtime isn't published upstream stay VISIBLE (so users
+    // know they exist) but can't mint dead clones. Null = available when installed.
+    val unavailableReason: String? = null
 )
 
 private val CLONE_ENGINE_OPTIONS = listOf(
@@ -68,7 +71,10 @@ private val CLONE_ENGINE_OPTIONS = listOf(
     CloneEngineOption("sub_chatterbox_turbo", "Chatterbox 350M (12s)", SherpaModelFamily.POCKET_TTS, 12, "PARALINGUISTIC"),
     CloneEngineOption("sub_qwen3_base_06b", "Qwen3 0.6B Base (12s)", SherpaModelFamily.ZIPVOICE, 12, "10-LANG 3S"),
     CloneEngineOption("sub_zonos3_clone", "ZONOS3 100M MoE (60s)", SherpaModelFamily.ZONOS3, 60, "REALTIME MOE"),
-    CloneEngineOption("rom_zonos1_studio", "ZONOS1 1.6B Studio (30s)", SherpaModelFamily.ZONOS1, 30, "DAC 44KHZ")
+    CloneEngineOption(
+        "rom_zonos1_studio", "ZONOS1 1.6B Studio (30s)", SherpaModelFamily.ZONOS1, 30, "DAC 44KHZ",
+        unavailableReason = "ZONOS1's native runtime isn't published upstream yet — clones can't speak until it ships. ZONOS3-Mini (60s) clones work today."
+    )
 )
 
 @Composable
@@ -98,8 +104,8 @@ fun VoiceCloneStudioSheet(
     }
     var selectedEngine by remember {
         mutableStateOf(
-            CLONE_ENGINE_OPTIONS.firstOrNull { it.id in installedEngineIds }
-                ?: CLONE_ENGINE_OPTIONS.first()
+            CLONE_ENGINE_OPTIONS.firstOrNull { it.id in installedEngineIds && it.unavailableReason == null }
+                ?: CLONE_ENGINE_OPTIONS.first { it.unavailableReason == null }
         )
     }
     var selectedGender by remember(mangaCloneTarget) {
@@ -196,14 +202,40 @@ fun VoiceCloneStudioSheet(
                 options = CLONE_ENGINE_OPTIONS,
                 selectedOption = selectedEngine,
                 optionLabel = { opt ->
-                    val statusTag = if (opt.id in installedEngineIds) "[READY]" else "[INSTALL IN BAY]"
+                    val statusTag = when {
+                        opt.unavailableReason != null -> "[UNAVAILABLE]"
+                        opt.id in installedEngineIds -> "[READY]"
+                        else -> "[INSTALL IN BAY]"
+                    }
                     "${opt.label} • ${opt.badge} $statusTag"
                 },
                 onSelect = { selectedEngine = it },
                 accent = MikaColors.NeonPurple
             )
 
-            if (!selectedEngineReady) {
+            if (selectedEngine.unavailableReason != null) {
+                // ✨ v2.8.0 BUG-2: honest runtime-unpublished banner (no dead clones).
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(6.dp))
+                        .background(MikaColors.MikaAmber.copy(alpha = 0.14f))
+                        .border(1.dp, MikaColors.MikaAmber.copy(alpha = 0.7f), RoundedCornerShape(6.dp))
+                        .padding(horizontal = 10.dp, vertical = 7.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    MikaCyberIcon(type = CyberIconType.ALERT_TRIANGLE, tint = MikaColors.MikaAmber, size = 13.dp)
+                    Text(
+                        text = selectedEngine.unavailableReason,
+                        color = MikaColors.MikaAmber,
+                        fontFamily = FontFamily.Monospace,
+                        fontSize = 8.5.sp,
+                        lineHeight = 12.sp,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+            } else if (!selectedEngineReady) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -486,6 +518,8 @@ fun VoiceCloneStudioSheet(
                         RoundedCornerShape(6.dp)
                     )
                     .clickable {
+                        // ✨ v2.8.0 BUG-2: an unavailable engine never mints a clone (fail-closed).
+                        if (selectedEngine.unavailableReason != null) return@clickable
                         val registered = onRegisterClone(
                             displayName,
                             selectedEngine.family,
@@ -501,6 +535,7 @@ fun VoiceCloneStudioSheet(
             ) {
                 Text(
                     text = when {
+                        selectedEngine.unavailableReason != null -> "[ ENGINE UNAVAILABLE — SEE NOTE ABOVE ]"
                         !hasReferenceAudio -> "[ RECORD OR IMPORT AUDIO FIRST ]"
                         mangaCloneTarget != null -> "[ FORGE & ASSIGN TO ${mangaCloneTarget.characterName.uppercase()} ]"
                         else -> "[ REGISTER_CLONED_VOICE_TO_FORGE ]"

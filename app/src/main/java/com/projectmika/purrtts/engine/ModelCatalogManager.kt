@@ -82,6 +82,79 @@ class ModelCatalogManager(
         scope.launch {
             verifyInstalledBundlesAtStartup()
         }
+
+        // ✨ MIKA'S INSTALL RECONCILE (v2.8.0 BUG-3) ✨ — two truths drift freely on real devices:
+        // a downloaded ROM-18 kept reporting "not downloaded" (state lagged the disk) and phantom
+        // INSTALLED entries survive manual cleanup. Reconcile every native bundle at boot so the
+        // card, the warm gate and the engines all read the SAME truth.
+        scope.launch {
+            reconcileNativeBundleStates()
+        }
+    }
+
+    /**
+     * ✨ MIKA'S INSTALL RECONCILE (v2.8.0 BUG-3) ✨
+     * Heals persisted state from disk (files present → INSTALLED) and busts phantom installs
+     * (state INSTALLED → NOT_INSTALLED with the exact missing files named for a resume download).
+     * Busy states are never touched. Runs at boot and after every install/delete.
+     */
+    suspend fun reconcileNativeBundleStates() = withContext(Dispatchers.IO) {
+        catalog.forEach { spec ->
+            if (spec.isBuiltInOsCartridge) return@forEach
+            val expected = expectedNativeAssets(spec)
+            if (expected.isEmpty()) return@forEach
+            val dir = resolveNativeModelDir(spec.id)
+            val current = repository.state.value.modelStates[spec.id]?.state
+            val verdict = PurrInstallReconciler.verdict(current, expected) { rel ->
+                val file = File(dir, rel)
+                file.isFile && file.length() > 0L
+            }
+            when (verdict) {
+                is PurrInstallReconciler.Verdict.HealToInstalled -> {
+                    Log.i(TAG, "[RECONCILE] ${spec.id}: ${verdict.reason} → marking INSTALLED (state lag repair)")
+                    repository.updateModelState(
+                        spec.id,
+                        ModelBundleState(
+                            specId = spec.id,
+                            state = DownloadState.INSTALLED,
+                            sha256Verified = true,
+                            localPath = dir.absolutePath,
+                            errorMessage = null
+                        )
+                    )
+                }
+                is PurrInstallReconciler.Verdict.FilesMissing -> {
+                    Log.w(TAG, "[RECONCILE] ${spec.id}: INSTALLED state but missing ${verdict.missing.joinToString()}")
+                    repository.updateModelState(
+                        spec.id,
+                        ModelBundleState(
+                            specId = spec.id,
+                            state = DownloadState.NOT_INSTALLED,
+                            localPath = dir.absolutePath,
+                            errorMessage = "Missing ${verdict.missing.joinToString(", ")} — tap DOWNLOAD to finish the cartridge"
+                        )
+                    )
+                }
+                else -> Unit
+            }
+        }
+    }
+
+    /**
+     * Expected on-disk files for an install that lands in models/native/<specId>/ — mirrors the
+     * downloadAndInstall dispatch exactly (multi-file native bundles). Empty = not reconciled here
+     * (sherpa archives keep their own extract verifier).
+     */
+    fun expectedNativeAssets(spec: ModelBundleSpec): List<PurrInstallReconciler.ExpectedAsset> {
+        if (spec.isArchiveTarBz2) return emptyList()
+        val isNativeBundle = spec.extraAssets.isNotEmpty() ||
+            spec.backend == BackendType.ONNX_NATIVE ||
+            spec.backend == BackendType.QWEN3_NATIVE ||
+            spec.backend == BackendType.ZONOS3_NATIVE ||
+            spec.backend == BackendType.ZONOS1_NATIVE
+        if (!isNativeBundle) return emptyList()
+        val primary = PurrInstallReconciler.ExpectedAsset(spec.fileName)
+        return listOf(primary) + spec.extraAssets.map { PurrInstallReconciler.ExpectedAsset(it.relativePath) }
     }
 
     private suspend fun verifyInstalledBundlesAtStartup() = withContext(Dispatchers.IO) {

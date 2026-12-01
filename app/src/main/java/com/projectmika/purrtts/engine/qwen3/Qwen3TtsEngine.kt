@@ -161,10 +161,14 @@ class Qwen3TtsEngine(
     override suspend fun warmup(profile: PurrProfile) {
         val loaded = mutex.withLock {
             val cleanVoiceId = profile.primaryVoiceId.substringAfter(':')
-            val isClone = clonedVoicesProvider().any {
-                it.id == cleanVoiceId && it.resolvedCloneEngineId == SPEC_BASE_CLONE_06B
+            // ✨ v2.8.0 BUG-1: design-studio clones mount the 1.7B VoiceDesign spec, base clones the 0.6B.
+            val activeCloneEngine = clonedVoicesProvider()
+                .firstOrNull { it.id == cleanVoiceId }?.resolvedCloneEngineId
+            val targetSpec = when (activeCloneEngine) {
+                SPEC_BASE_CLONE_06B -> SPEC_BASE_CLONE_06B
+                SPEC_DESIGN_17B -> SPEC_DESIGN_17B
+                else -> resolveSpecForVoice(cleanVoiceId)
             }
-            val targetSpec = if (isClone) SPEC_BASE_CLONE_06B else resolveSpecForVoice(cleanVoiceId)
             val userWantsGpu = gpuOffloadProvider()
             if (!userWantsGpu) gpuOffloadDisabledForSession = false
             ensureEngineLoadedLocked(targetSpec, userWantsGpu && !gpuOffloadDisabledForSession) != 0L
@@ -207,10 +211,17 @@ class Qwen3TtsEngine(
             }
 
             val cleanVoiceId = voiceId.substringAfter(':')
+            // ✨ v2.8.0 BUG-1: base clones AND VoiceDesign-studio clones both resolve through here.
             val clonedVoice = clonedVoicesProvider().firstOrNull {
-                it.id == cleanVoiceId && it.resolvedCloneEngineId == SPEC_BASE_CLONE_06B
+                it.id == cleanVoiceId &&
+                    (it.resolvedCloneEngineId == SPEC_BASE_CLONE_06B || it.resolvedCloneEngineId == SPEC_DESIGN_17B)
             }
-            val targetSpec = if (clonedVoice != null) SPEC_BASE_CLONE_06B else resolveSpecForVoice(cleanVoiceId)
+            val isDesignClone = clonedVoice?.resolvedCloneEngineId == SPEC_DESIGN_17B
+            val targetSpec = when {
+                clonedVoice == null -> resolveSpecForVoice(cleanVoiceId)
+                isDesignClone -> SPEC_DESIGN_17B
+                else -> SPEC_BASE_CLONE_06B
+            }
             val nThreads = Runtime.getRuntime().availableProcessors().coerceIn(2, 6)
 
             mutex.withLock {
@@ -224,7 +235,8 @@ class Qwen3TtsEngine(
                 )
             }
 
-            if (clonedVoice != null && !File(clonedVoice.referenceWavPath).let { it.exists() && it.length() > 44L }) {
+            if (clonedVoice != null && !isDesignClone &&
+                !File(clonedVoice.referenceWavPath).let { it.exists() && it.length() > 44L }) {
                 return@withContext SynthesisOutcome(
                     pcmFloat24k = FloatArray(0),
                     sampleRateHz = SAMPLE_RATE_HZ,
@@ -341,6 +353,17 @@ class Qwen3TtsEngine(
         langId: Int,
         nThreads: Int
     ): FloatArray? = when {
+        // ✨ v2.8.0 BUG-1: frozen VoiceDesign clones synthesize from THEIR OWN stored prompt —
+        // the exact voice the user designed, independent of the active profile's prompt.
+        clonedVoice != null && clonedVoice.resolvedCloneEngineId == SPEC_DESIGN_17B -> {
+            Qwen3NativeBridge.nativeSynthesizeDesign(
+                handle = handle,
+                text = text,
+                instruct = sanitizeDesignPrompt(clonedVoice.voiceDesignPrompt ?: profile.voiceDesignPrompt),
+                languageId = langId,
+                nThreads = nThreads
+            )
+        }
         clonedVoice != null -> {
             val wavFile = File(clonedVoice.referenceWavPath)
             if (!wavFile.exists() || wavFile.length() <= 44L) {
@@ -386,16 +409,10 @@ class Qwen3TtsEngine(
         }
         cleanVoiceId == "qwen3_base_clone_default" -> null
         targetSpec == SPEC_DESIGN_17B -> {
-            val sanitizedPrompt = profile.voiceDesignPrompt
-                .replace(Regex("[\\r\\n\\t]+"), " ")
-                .replace(Regex("\\s+"), " ")
-                .trim()
-                .take(520)
-                .ifBlank { "Warm, expressive studio narrator voice with crisp natural cadence." }
             Qwen3NativeBridge.nativeSynthesizeDesign(
                 handle = handle,
                 text = text,
-                instruct = sanitizedPrompt,
+                instruct = sanitizeDesignPrompt(profile.voiceDesignPrompt),
                 languageId = langId,
                 nThreads = nThreads
             )
@@ -434,6 +451,14 @@ class Qwen3TtsEngine(
         cleanVoiceId == "qwen3_base_clone_default" -> SPEC_BASE_CLONE_06B
         else -> SPEC_CUSTOM_06B
     }
+
+    /** ✨ v2.8.0 BUG-1: one sanitizer for every design prompt (built-in voice AND frozen clones). */
+    private fun sanitizeDesignPrompt(raw: String): String = raw
+        .replace(Regex("[\\r\\n\\t]+"), " ")
+        .replace(Regex("\\s+"), " ")
+        .trim()
+        .take(520)
+        .ifBlank { "Warm, expressive studio narrator voice with crisp natural cadence." }
 
     private fun shortLabelForMountedSpec(specId: String, useGpu: Boolean): String {
         val base = when (specId) {

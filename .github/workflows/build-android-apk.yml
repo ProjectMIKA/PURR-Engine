@@ -89,7 +89,18 @@ jobs:
           done
           ls "$TP_DIR/zonos3/servers/ggml/src/zonos3.h" "$TP_DIR/zonos3/servers/ggml/ggml/include/ggml.h"
           ls "$TP_DIR/zonos3/model/src/zonos3/registries/"
-          NDK="${ANDROID_NDK_LATEST_HOME:-$ANDROID_NDK_HOME}"
+          # ✨ NDK PIN (v2.8.0 scar: std::__ndk1::__hash_memory) ✨ — prebuild the zonos3 ggml
+          # archives with the SAME NDK gradle links the JNI .so against (pinned in build.gradle.kts).
+          # Unpinned $ANDROID_NDK_LATEST_HOME picked a different libc++ than the r27 link step and
+          # ld.lld failed on __hash_memory even with -lc++_shared present.
+          NDK_PIN="27.0.12077973"
+          if [ -d "$ANDROID_SDK_ROOT/ndk/$NDK_PIN" ]; then
+            NDK="$ANDROID_SDK_ROOT/ndk/$NDK_PIN"
+          else
+            NDK="${ANDROID_NDK_LATEST_HOME:-$ANDROID_NDK_HOME}"
+            echo "::warning::Pinned NDK $NDK_PIN not found — falling back to $NDK (STL drift risk!)"
+          fi
+          echo "prebuild NDK: $NDK"
           for ABI in arm64-v8a x86_64; do
             cmake -S "$TP_DIR/zonos3/servers/ggml/ggml" -B "$TP_DIR/zonos3/ggml-ndk-build/$ABI" \
               -DCMAKE_TOOLCHAIN_FILE="$NDK/build/cmake/android.toolchain.cmake" \
@@ -100,6 +111,31 @@ jobs:
             cmake --build "$TP_DIR/zonos3/ggml-ndk-build/$ABI" --target ggml ggml-base ggml-cpu -j 4
             ls "$TP_DIR/zonos3/ggml-ndk-build/$ABI/src/"*.a || ls "$TP_DIR/zonos3/ggml-ndk-build/$ABI/"*.a
           done
+
+      - name: Native toolchain diagnostics — STL symbol audit
+        run: |
+          # ✨ v2.8.0 scar (std::__ndk1::__hash_memory) ✨ — one ground-truth pass:
+          # which NDKs exist, whether r27's libc++_shared exports the symbol, and which
+          # prebuilt archive carries the undefined reference.
+          TP_DIR="app/src/main/cpp/third_party"
+          NDK_PIN="27.0.12077973"
+          NDK="$ANDROID_SDK_ROOT/ndk/$NDK_PIN"
+          [ -d "$NDK" ] || NDK="${ANDROID_NDK_LATEST_HOME:-$ANDROID_NDK_HOME}"
+          NM="$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-nm"
+          echo "::group::NDK inventory"
+          echo "diagnostic NDK: $NDK"
+          ls "$ANDROID_SDK_ROOT/ndk/" 2>/dev/null || true
+          echo "::endgroup::"
+          echo "::group::libc++_shared.so exports hash_memory?"
+          "$NM" -D --defined-only "$NDK/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/aarch64-linux-android/libc++_shared.so" 2>/dev/null | grep -i 'hash_memory' || echo "NOT EXPORTED by this libc++_shared.so"
+          echo "::endgroup::"
+          echo "::group::Archives referencing hash_memory (undefined)"
+          found=0
+          for a in "$TP_DIR/zonos3/ggml-ndk-build/arm64-v8a/src/"*.a; do
+            if "$NM" --print-file-name --undefined-only "$a" 2>/dev/null | grep -i 'hash_memory'; then found=1; fi
+          done
+          [ "$found" = 1 ] || echo "no __hash_memory reference found in prebuilt ggml archives"
+          echo "::endgroup::"
 
       - name: Verify project manifests & structure
         run: python3 scripts/verify_project.py

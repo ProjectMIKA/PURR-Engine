@@ -800,6 +800,10 @@ data class ClonedVoiceProfile(
     val referenceWavPath: String,
     val referenceTranscript: String,
     val tags: List<String> = listOf("cloned", "custom"),
+    // ✨ v2.8.0 BUG-1: VoiceDesign-studio clones carry their own design prompt so the Qwen3 1.7B
+    // engine synthesizes the EXACT described voice — not whatever prompt the active profile has.
+    // Nullable + default = null → legacy/serialized clones decode unchanged.
+    val voiceDesignPrompt: String? = null,
     val mangaOnly: Boolean = false
 ) {
     val resolvedCloneEngineId: String

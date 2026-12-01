@@ -434,13 +434,6 @@ class TtsForgeViewModel(application: Application) : AndroidViewModel(application
             showToast("Download SUB-03A (Qwen3 1.7B VoiceDesign) first to freeze a clone seed!")
             return
         }
-        val qwenBaseReady = repository.state.value.modelStates[Qwen3TtsEngine.SPEC_BASE_CLONE_06B]?.state == DownloadState.INSTALLED
-        val pocketReady = repository.state.value.modelStates["rom_pocket_tts"]?.state == DownloadState.INSTALLED
-        val targetCloneEngine = when {
-            qwenBaseReady -> Qwen3TtsEngine.SPEC_BASE_CLONE_06B
-            pocketReady -> "rom_pocket_tts"
-            else -> Qwen3TtsEngine.SPEC_BASE_CLONE_06B
-        }
         val cleanSample = sampleLine.trim().ifBlank {
             "Hello Master, this reference sample locks my custom voice identity cleanly."
         }
@@ -477,12 +470,17 @@ class TtsForgeViewModel(application: Application) : AndroidViewModel(application
 
             registerClonedVoice(
                 displayName = name.trim().ifEmpty { "Designed_Clone" },
-                family = if (targetCloneEngine == Qwen3TtsEngine.SPEC_BASE_CLONE_06B) SherpaModelFamily.ZIPVOICE else SherpaModelFamily.POCKET_TTS,
+                family = SherpaModelFamily.ZIPVOICE,
                 gender = gender,
                 transcript = cleanSample,
                 tagsRaw = "voicedesign, qwen3, locked",
                 wavPathOverride = seedFile.absolutePath,
-                cloneEngineId = targetCloneEngine
+                // ✨ v2.8.0 BUG-1: a designed voice IS a Qwen3 1.7B VoiceDesign voice — register it
+                // under SUB-03A so PurrCloneEngineMap files it in ROM-03 QWEN3 TTS STUDIO with the
+                // QWEN3_NATIVE backend. (Previously it fell into base-06B/Pocket and vanished from
+                // the TTS list.) The design prompt rides the clone so synthesis reproduces THIS voice.
+                cloneEngineId = Qwen3TtsEngine.SPEC_DESIGN_17B,
+                voiceDesignPrompt = cleanPrompt
             )
         }
     }
@@ -1001,8 +999,16 @@ class TtsForgeViewModel(application: Application) : AndroidViewModel(application
             SherpaModelFamily.ZONOS3 -> "sub_zonos3_clone"
             SherpaModelFamily.ZONOS1 -> "rom_zonos1_studio"
             else -> "rom_pocket_tts"
-        }
+        },
+        voiceDesignPrompt: String? = null
     ): Boolean {
+        // ✨ v2.8.0 BUG-2 fail-closed gate: ZONOS1's native runtime is NOT published upstream (§49),
+        // so a fresh ROM-19 clone could never speak. Block creation with the honest reason instead
+        // of minting dead voices; existing ZONOS1 clones keep their honest stub message.
+        if (cloneEngineId == "rom_zonos1_studio") {
+            showToast("ZONOS1 Studio can't synthesize yet — its native runtime isn't published upstream. Use ZONOS3-Mini (60s) clones today!")
+            return false
+        }
         val cleanName = displayName.trim().ifEmpty { "Mika Clone" }
         val existingImportedPath = _importedCloneWavPath.value?.takeIf { File(it).exists() && File(it).length() > 44L }
         val existingRecordedPath = _lastRecordedWavPath.value?.takeIf { File(it).exists() && File(it).length() > 44L }
@@ -1046,6 +1052,7 @@ class TtsForgeViewModel(application: Application) : AndroidViewModel(application
             referenceTranscript = transcript.trim().ifEmpty { "Sample reference voice for zero-shot cloning." },
             tags = parsedTags,
             cloneEngineId = cloneEngineId,
+            voiceDesignPrompt = voiceDesignPrompt,
             mangaOnly = mangaTarget != null
         )
         if (mangaTarget != null) {

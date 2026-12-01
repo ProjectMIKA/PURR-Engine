@@ -8,6 +8,11 @@ plugins {
 android {
     namespace = "com.projectmika.purrtts"
     compileSdk = 35
+    // ✨ NDK PIN (v2.8.0 scarf: std::__ndk1::__hash_memory) ✨ — the gradle JNI link and the
+    // workflow's ggml prebuild MUST compile/link against the SAME NDK. Unpinned, AGP resolved
+    // 27.0.12077973 for the app while CI's prebuild used $ANDROID_NDK_LATEST_HOME — libc++
+    // symbol drift between toolchains left `__hash_memory` undefined at link time.
+    ndkVersion = "27.0.12077973"
 
     defaultConfig {
         applicationId = "com.projectmika.purrtts"

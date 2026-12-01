@@ -48,6 +48,10 @@ class Zonos3TtsEngine(
         const val SPEC_ZONOS3 = "rom_zonos3_mini"
         const val SPEC_CLONE_CHIP = "sub_zonos3_clone"
 
+        // ✨ v2.8.0 BUG-3: the hub's required files on disk — named in every "not downloaded" error
+        // so a half-finished install tells the user exactly which asset to resume, never "mystery".
+        private val ZONOS3_HUB_FILES = listOf("backbone-ptq.gguf", "zac-keep2.gguf")
+
         // Default voice id → speaker-embedding path inside the ROM-18 model dir.
         val VOICE_FILE_MAP = mapOf(
             "zonos3_cillian" to "voices/English/Cillian_en-Irish_M_1.embedding.npy",
@@ -102,11 +106,10 @@ class Zonos3TtsEngine(
     private fun embeddingCacheDir(): File =
         File(context.filesDir, "zonos3_emb_cache").apply { mkdirs() }
 
-    private fun isSpecDownloaded(specId: String): Boolean {
-        val dir = modelDirForSpec(specId)
-        return File(dir, "backbone-ptq.gguf").exists() &&
-            File(dir, "zac-keep2.gguf").exists()
-    }
+    private fun missingSpecFiles(specId: String): List<String> =
+        ZONOS3_HUB_FILES.filterNot { File(modelDirForSpec(specId), it).exists() }
+
+    private fun isSpecDownloaded(specId: String): Boolean = missingSpecFiles(specId).isEmpty()
 
     private fun isCloneChipPresent(): Boolean =
         File(modelDirForSpec(SPEC_CLONE_CHIP), "spk-encoder.gguf").exists() ||
@@ -147,8 +150,12 @@ class Zonos3TtsEngine(
             if (!Zonos3NativeBridge.isLoaded) {
                 return@withContext emptyOutcome(NATIVE_PENDING_MESSAGE)
             }
-            if (!isSpecDownloaded(SPEC_ZONOS3)) {
-                return@withContext emptyOutcome("Zonos3 cartridge (ROM-18) not downloaded yet")
+            val missingHub = missingSpecFiles(SPEC_ZONOS3)
+            if (missingHub.isNotEmpty()) {
+                // ✨ v2.8.0 BUG-3: name the exact missing asset — no more blanket "not downloaded".
+                return@withContext emptyOutcome(
+                    "ZONOS3-Mini hub incomplete — missing ${missingHub.joinToString(", ")}. Finish the ROM-18 download in Cartridge Bay."
+                )
             }
 
             val cleanVoiceId = voiceId.substringAfter(':')
