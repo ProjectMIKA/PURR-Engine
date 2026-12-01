@@ -124,6 +124,9 @@ fun VoiceCloneStudioSheet(
         mutableStateOf(mangaCloneTarget?.suggestedTags ?: "cute, teasing, cloned, american")
     }
     val selectedEngineReady = selectedEngine.id in installedEngineIds
+    // ✨ v2.8.0 BUG-2: local val — `selectedEngine` is a `by remember` delegate, so its property
+    // can't smart-cast; capture the reason once for the banner + guards.
+    val selectedEngineUnavailableReason = selectedEngine.unavailableReason
     val hasReferenceAudio = !lastRecordedWavPath.isNullOrBlank() ||
         !importedWavPath.isNullOrBlank() ||
         (importStatus?.startsWith("READY:") == true)
@@ -213,7 +216,7 @@ fun VoiceCloneStudioSheet(
                 accent = MikaColors.NeonPurple
             )
 
-            if (selectedEngine.unavailableReason != null) {
+            if (selectedEngineUnavailableReason != null) {
                 // ✨ v2.8.0 BUG-2: honest runtime-unpublished banner (no dead clones).
                 Row(
                     modifier = Modifier
@@ -227,7 +230,7 @@ fun VoiceCloneStudioSheet(
                 ) {
                     MikaCyberIcon(type = CyberIconType.ALERT_TRIANGLE, tint = MikaColors.MikaAmber, size = 13.dp)
                     Text(
-                        text = selectedEngine.unavailableReason,
+                        text = selectedEngineUnavailableReason,
                         color = MikaColors.MikaAmber,
                         fontFamily = FontFamily.Monospace,
                         fontSize = 8.5.sp,
@@ -519,7 +522,7 @@ fun VoiceCloneStudioSheet(
                     )
                     .clickable {
                         // ✨ v2.8.0 BUG-2: an unavailable engine never mints a clone (fail-closed).
-                        if (selectedEngine.unavailableReason != null) return@clickable
+                        if (selectedEngineUnavailableReason != null) return@clickable
                         val registered = onRegisterClone(
                             displayName,
                             selectedEngine.family,
@@ -535,7 +538,7 @@ fun VoiceCloneStudioSheet(
             ) {
                 Text(
                     text = when {
-                        selectedEngine.unavailableReason != null -> "[ ENGINE UNAVAILABLE — SEE NOTE ABOVE ]"
+                        selectedEngineUnavailableReason != null -> "[ ENGINE UNAVAILABLE — SEE NOTE ABOVE ]"
                         !hasReferenceAudio -> "[ RECORD OR IMPORT AUDIO FIRST ]"
                         mangaCloneTarget != null -> "[ FORGE & ASSIGN TO ${mangaCloneTarget.characterName.uppercase()} ]"
                         else -> "[ REGISTER_CLONED_VOICE_TO_FORGE ]"

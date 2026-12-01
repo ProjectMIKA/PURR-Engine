@@ -71,6 +71,19 @@ jobs:
           rm -rf /tmp/ort-android.aar "$TP_DIR/onnxruntime/headers"
           ls -la "$TP_DIR/onnxruntime/include" "$TP_DIR/lunavox/src"
 
+      - name: Install pinned NDK (must match gradle ndkVersion)
+        run: |
+          # ✨ v2.8.0 scar (std::__ndk1::__hash_memory) ✨ — the runner ships only the LATEST NDK
+          # (r30), but AGP links with the pinned r27 (build.gradle.kts ndkVersion). Building the
+          # zonos3 ggml archives with r30 produced `__hash_memory` references that r27's
+          # libc++_shared does not export. Install the pin so prebuild + link share ONE toolchain.
+          NDK_PIN="27.0.12077973"
+          if [ ! -d "$ANDROID_SDK_ROOT/ndk/$NDK_PIN" ]; then
+            echo "Installing NDK $NDK_PIN..."
+            yes | "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" "ndk;$NDK_PIN" > /dev/null
+          fi
+          ls "$ANDROID_SDK_ROOT/ndk/"
+
       - name: Fetch ZONOS3 Native Engine Sources (zonos3.cpp + pinned ggml submodule)
         run: |
           TP_DIR="app/src/main/cpp/third_party"
@@ -97,8 +110,8 @@ jobs:
           if [ -d "$ANDROID_SDK_ROOT/ndk/$NDK_PIN" ]; then
             NDK="$ANDROID_SDK_ROOT/ndk/$NDK_PIN"
           else
-            NDK="${ANDROID_NDK_LATEST_HOME:-$ANDROID_NDK_HOME}"
-            echo "::warning::Pinned NDK $NDK_PIN not found — falling back to $NDK (STL drift risk!)"
+            echo "::error::Pinned NDK $NDK_PIN is missing — refusing to prebuild with a different toolchain (libc++ STL drift)."
+            exit 1
           fi
           echo "prebuild NDK: $NDK"
           for ABI in arm64-v8a x86_64; do

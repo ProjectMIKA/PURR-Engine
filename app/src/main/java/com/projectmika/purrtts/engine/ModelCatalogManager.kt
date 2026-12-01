@@ -9,6 +9,7 @@ import com.projectmika.purrtts.core.purr.ModelBundleSpec
 import com.projectmika.purrtts.core.purr.ModelBundleState
 import com.projectmika.purrtts.core.purr.PurrDefaultPresets
 import com.projectmika.purrtts.core.purr.PurrHashManifest
+import com.projectmika.purrtts.core.purr.PurrInstallReconciler
 import com.projectmika.purrtts.core.purr.PurrProfileRepository
 import com.projectmika.purrtts.core.purr.SherpaModelFamily
 import java.io.BufferedInputStream
