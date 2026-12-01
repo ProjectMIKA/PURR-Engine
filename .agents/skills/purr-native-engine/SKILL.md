@@ -470,3 +470,22 @@ voices went flat:
   FilesMissing with exact names). `ModelCatalogManager.reconcileNativeBundleStates()` runs at boot;
   `expectedNativeAssets()` mirrors the native-bundle dispatch. Symptom it kills: "cartridge not
   downloaded" on a device that plainly has the files.
+
+## v2.8.1 scars — embedding homes, runtime gates, cancel semantics (2026-12-01)
+
+- **Embedding homes law**: native SUB-cartridges install into THEIR OWN spec dirs
+  (`models/native/<subId>/…`), never inside the hub dir. Any lookup for a sub-provided asset must
+  search hub + sub dirs — `Zonos3TtsEngine.resolveEmbeddingPathLocked` now probes
+  `rom_zonos3_mini` → `sub_zonos3_voices_en` → `sub_zonos3_voices_ml`. The old hub-only probe made
+  installed SUB-18A/B report "voice pack missing". Error copy names the exact pack (SUB-18A English
+  six / SUB-18B five).
+- **Runtime gate law**: never let a user download weights for an engine that cannot run.
+  `PurrNativeGates.RUNTIME_UNPUBLISHED` (ROM-19 + SUB-19A) is enforced in
+  `ModelCatalogManager.startOrResumeDownload` (fail-closed) and rendered as an inert
+  `RUNTIME UNPUBLISHED — DOWNLOAD GATED` chip in `ModelCatalogTab` (main + sub). Un-gating is a
+  deliberate edit guarded by `PurrNativeGatesTest` + the checklist in
+  `docs/zonos1-bringup-playbook.md`.
+- **Cancel is not failure**: `CancellationException` must be caught BEFORE the generic
+  `catch (err: Exception)` in every download loop, resetting to `NOT_INSTALLED` /
+  "Paused — resume anytime". The generic catch turning a pause into `FAILED` is a scar (v2.8.1).
+  DELETE must sweep multi-file temps (`${spec.id}_*.part`), not just `${spec.fileName}.part`.
