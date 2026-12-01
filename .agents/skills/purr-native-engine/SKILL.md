@@ -489,3 +489,8 @@ voices went flat:
   `catch (err: Exception)` in every download loop, resetting to `NOT_INSTALLED` /
   "Paused — resume anytime". The generic catch turning a pause into `FAILED` is a scar (v2.8.1).
   DELETE must sweep multi-file temps (`${spec.id}_*.part`), not just `${spec.fileName}.part`.
+- **Zonos Neural Pure omission**: `PurrNeuralBypass` includes `ZONOS3_NATIVE` (`rom_zonos3_mini`,
+  `sub_zonos3_*`, `zonos3_*`) and `ZONOS1_NATIVE` (`rom_zonos1_studio`, `sub_zonos1_q4_lite`,
+  `zonos1_*`) engines and clones (plus `sub_qwen3_design_17b`) so Zonos models skip classic PURR
+  mode (honorifics, stutters, MIKASTOP, comma-chopping, EQ coloring) just like Qwen3 and ONNX
+  heavyweight engines, while preserving the `enableSlang` carve-out.

@@ -1051,10 +1051,11 @@ data class PurrForgeState(
 
 /**
  * ✨ NEURAL PURE MODE GUARD (v1.8.0) ✨
- * Heavyweight neural LLM/flow models (Qwen3-TTS, NeuTTS-2E, Chatterbox-Turbo, Soprano-80M,
- * Studio FP32/Full clones & Kokoro v1.1/FP32) naturally perform their own prosody and text
- * normalization — aggressive slang expansion, stutters, comma-stripping & micro-chunking make
- * them sound worse, so PURR enhancers automatically switch to Neural Pure Mode when active.
+ * Heavyweight neural LLM/flow models (Qwen3-TTS, Zonos3-Mini / Zonos1 Studio, NeuTTS-2E,
+ * Chatterbox-Turbo, Soprano-80M, Studio FP32/Full clones & Kokoro v1.1/FP32) naturally perform
+ * their own prosody and text normalization — aggressive slang expansion, stutters,
+ * comma-stripping & micro-chunking make them sound worse, so PURR enhancers automatically switch
+ * to Neural Pure Mode when active.
  */
 object PurrNeuralBypass {
 
@@ -1063,7 +1064,14 @@ object PurrNeuralBypass {
         "rom_neutts_2e",
         "rom_soprano_80m",
         "sub_chatterbox_turbo",
-        "sub_qwen3_base_06b"
+        "sub_qwen3_base_06b",
+        "sub_qwen3_design_17b",
+        "rom_zonos3_mini",
+        "sub_zonos3_voices_en",
+        "sub_zonos3_voices_ml",
+        "sub_zonos3_clone",
+        "rom_zonos1_studio",
+        "sub_zonos1_q4_lite"
     )
 
     private val ADVANCED_VOICE_PREFIXES = listOf(
@@ -1074,7 +1082,9 @@ object PurrNeuralBypass {
         "fp32_",
         "v11_",
         "kmini_",
-        "melo_"
+        "melo_",
+        "zonos3_",
+        "zonos1_"
     )
 
     private val ADVANCED_EXACT_VOICE_IDS = setOf(
@@ -1085,9 +1095,12 @@ object PurrNeuralBypass {
 
     private val ADVANCED_CLONE_ENGINE_IDS = setOf(
         "sub_qwen3_base_06b",
+        "sub_qwen3_design_17b",
         "sub_chatterbox_turbo",
         "sub_zipvoice_full",
-        "sub_pocket_fp32"
+        "sub_pocket_fp32",
+        "sub_zonos3_clone",
+        "rom_zonos1_studio"
     )
 
     fun isAdvancedNeuralVoice(
@@ -1095,7 +1108,9 @@ object PurrNeuralBypass {
         clonedVoices: List<ClonedVoiceProfile> = emptyList()
     ): Boolean {
         if (profile.preferredBackend == BackendType.QWEN3_NATIVE ||
-            profile.preferredBackend == BackendType.ONNX_NATIVE
+            profile.preferredBackend == BackendType.ONNX_NATIVE ||
+            profile.preferredBackend == BackendType.ZONOS3_NATIVE ||
+            profile.preferredBackend == BackendType.ZONOS1_NATIVE
         ) {
             return true
         }

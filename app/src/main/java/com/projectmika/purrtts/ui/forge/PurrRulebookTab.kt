@@ -981,7 +981,7 @@ private fun PurrEngineModuleWindowBody(
         Spacer(modifier = Modifier.height(6.dp))
         SimplePurrToggle(
             title = "Neural Pure Mode (Flagship Auto-Bypass)",
-            subtitle = "Auto-bypasses honorifics, stutters, comma-chopping & EQ coloring on Qwen3, NeuTTS-2E, Chatterbox, Soprano & Studio FP32 voices. Slang follows its own toggle.",
+            subtitle = "Auto-bypasses honorifics, stutters, comma-chopping & EQ coloring on Qwen3, Zonos, NeuTTS-2E, Chatterbox, Soprano & Studio FP32 voices. Slang follows its own toggle.",
             checked = activeProfile.autoBypassEnhancersForNeuralModels,
             accent = MikaColors.NeonCyan,
             icon = CyberIconType.BOLT_ACCEL,
