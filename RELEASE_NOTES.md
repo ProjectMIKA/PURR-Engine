@@ -1,3 +1,18 @@
+# 🌌 PURR-TTS v2.9.2 // True Tongues
+
+### 🐾 Every Kokoro voice speaks its own language now
+
+* **🗣️ The English tilt is dead (issue #2, reported by FrancescoDF)**: on devices with the Adreno GPU / Hexagon NPU accelerator chips, Kokoro synthesis runs through the LiteRT fast lane whose only phonemizer is `Kokoro-G2P-en-US` — so `if_sara` / `im_nicola` and every other non-English voice (ja / zh / es / fr / hi / pt) was silently phonemized as English. The fast lane is now gated to English voices ONLY (`af_*` / `bf_*`); every non-English Kokoro voice always synthesizes through the sherpa-onnx eSpeak path, which derives the per-voice language from the voice ID (`if_*` → Italian, `jf_*` → Japanese, …). English GPU acceleration is untouched.
+* **⚡ Hardware badges in the voice tray**: each voice row that will actually ride the LiteRT fast lane now wears a bolt chip — orange `GPU` when the Adreno FP16 weights drive the waveform, mint `NPU` when the Hexagon G2P chip is lit. The badge shares its single source of truth (`PurrKokoroRouting`) with the router itself, so it can never claim acceleration a voice won't get — non-English voices correctly show no bolt because they ride CPU/eSpeak by design.
+* **🧪 New JVM tests (`PurrKokoroRoutingTest`)**: every non-English language group is pinned OUT of the LiteRT lane, the English pair stays IN, `fp32_*` / `v11_*` prefixes never leak into the v1.0 weights, and the badge resolves GPU-over-NPU, stays silent without chips, and never lights up for a non-English voice even with every chip on.
+
+### 📦 Android APK Packages (Attached Below)
+
+1. **`PURR-Engine_V2.9.2_Android.apk`** — Signed release Android APK (`com.projectmika.purrtts`).
+
+---
+
+
 # 🌌 PURR-TTS v2.9.1 // The Lock-In
 
 ### 🐾 Your voice profiles now actually lock in

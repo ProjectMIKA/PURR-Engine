@@ -534,6 +534,22 @@ symbol shield, hallucination shredder, terminal punctuation) stays ON. The pulsi
 `WAND_SPARK` glyph beside `> 1. CHOOSE_TTS_ENGINE` turns steady red while bypassed; the
 `EnhancementsBypassDialog` is MIKA-voiced and points at saving the raw read as a profile.
 
+## v2.9.2 -- THE LANGUAGE GATE LAW (issue #2 scar)
+- The LiteRT fast lane (`rom_kokoro_litert` Adreno GPU FP16 / `rom_kokoro_npu_g2p` Hexagon
+  NPU G2P chips) phonemizes ONLY with `Kokoro-G2P-en-US` (neutral English). `TtsBackendRouter`
+  now gates `npuChipOn`/`gpuChipOn` behind `PurrKokoroRouting.isLiteRtEligibleKokoroVoice`
+  (`af_*`/`bf_*` only) — non-English Kokoro voices (if/jf/zf/ef/ff/hf/pf) ALWAYS ride the
+  sherpa eSpeak path, which derives the language from the voice-ID prefix. Never widen this
+  gate without a genuinely multilingual G2P front-end.
+- Single source of truth: `core/purr/PurrKokoroRouting.kt` (pure JVM, JVM-tested via
+  `PurrKokoroRoutingTest`). The voice-tray hardware badge (`hardwareBadges` map on
+  `MikaVoiceDropdownSelector`, computed by `TtsForgeViewModel.hardwareVoiceBadges()`) resolves
+  through the same object — badge truth == router truth. Orange `GPU` = LiteRT-LM FP16
+  waveform; mint `NPU` = G2P-only (waveform via sherpa); no badge = CPU path.
+- Scar: feeding non-English text to the English G2P is a fail-OPEN bug class — silent WRONG
+  pronunciation is worse than an error. Any new accelerated TTS path gets a language gate
+  BEFORE it ships voices from other languages.
+
 ## v2.9.1 -- THE LOCK-IN LAW (voice-setup profiles)
 
 A SAVED custom profile (`PurrProfile.carriesVoiceSetup = true`) is immutable user data:

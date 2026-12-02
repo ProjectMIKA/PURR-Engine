@@ -49,6 +49,7 @@ import com.projectmika.purrtts.core.purr.PurrChunk
 import com.projectmika.purrtts.core.purr.PurrCloneAudioCleaner
 import com.projectmika.purrtts.core.purr.PurrDspProcessor
 import com.projectmika.purrtts.core.purr.PurrForgeState
+import com.projectmika.purrtts.core.purr.PurrKokoroRouting
 import com.projectmika.purrtts.core.purr.PurrProfile
 import com.projectmika.purrtts.core.purr.PurrScriptCastSlot
 import com.projectmika.purrtts.core.purr.PurrScriptLine
@@ -347,6 +348,34 @@ class TtsForgeViewModel(application: Application) : AndroidViewModel(application
 
     fun allAvailableVoices(includeMangaClones: Boolean = false): List<VoiceDescriptor> =
         repository.allAvailableVoices(includeMangaClones)
+
+    /**
+     * ✨ v2.9.2 HARDWARE VOICE BADGES (issue #2) ✨
+     * Maps voiceId -> "GPU" | "NPU" for every voice the router will ACTUALLY hand to the
+     * LiteRT fast lane. Same inputs as TtsBackendRouter's npuChipOn/gpuChipOn (chip enabled
+     * + INSTALLED, or smart offload on Adreno with the weights present) resolved through the
+     * shared PurrKokoroRouting law — so the badge can never claim acceleration the voice
+     * won't get. Non-English Kokoro voices ride sherpa/eSpeak and correctly show no badge.
+     */
+    fun hardwareVoiceBadges(): Map<String, String> {
+        val state = repository.state.value
+        val smart = state.smartHardwareOffload
+        val litertChipOn = "rom_kokoro_litert" in state.enabledSubCartridges &&
+            state.modelStates["rom_kokoro_litert"]?.state == DownloadState.INSTALLED
+        val npuChipOn = "rom_kokoro_npu_g2p" in state.enabledSubCartridges &&
+            state.modelStates["rom_kokoro_npu_g2p"]?.state == DownloadState.INSTALLED
+        val gpuEffective = litertChipOn ||
+            (smart && hardwareProfile.hasAdrenoOpenCl && backendRouter.liteRtEngine.kokoroModelFile.exists())
+        val npuEffective = (npuChipOn || smart) && backendRouter.liteRtEngine.isNpuG2pReady
+        if (!gpuEffective && !npuEffective) return emptyMap()
+        return allAvailableVoices().mapNotNull { voice ->
+            PurrKokoroRouting.resolveHardwareBadge(
+                cleanVoiceId = voice.id.substringAfter(':'),
+                npuChipOn = npuEffective,
+                gpuChipOn = gpuEffective
+            )?.let { kind -> voice.id to kind }
+        }.toMap()
+    }
 
     private fun isChatterboxVoiceActive(profile: PurrProfile): Boolean {
         if (profile.primaryVoiceId.startsWith("chatterbox_") ||

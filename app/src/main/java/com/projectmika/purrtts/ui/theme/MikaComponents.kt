@@ -1470,7 +1470,11 @@ fun MikaVoiceDropdownSelector(
     // ✨ v2.9.0 FAVORITE VOICES: when provided, the tray pins hearted voices at the top
     // under a gold divider and renders a heart toggle on every row (custom Canvas glyph).
     favoriteVoiceIds: Set<String> = emptySet(),
-    onToggleFavorite: ((VoiceDescriptor) -> Unit)? = null
+    onToggleFavorite: ((VoiceDescriptor) -> Unit)? = null,
+    // ✨ v2.9.2 HARDWARE BADGES (issue #2): voiceId -> "GPU" | "NPU", rendered as a bolt chip
+    // on rows the router will ACTUALLY hand to LiteRT (English Kokoro voices with the chip
+    // lit — see PurrKokoroRouting). Empty map keeps every legacy call site byte-identical.
+    hardwareBadges: Map<String, String> = emptyMap()
 ) {
     var expanded by remember(label) { mutableStateOf(false) }
     var searchQuery by remember(label) { mutableStateOf("") }
@@ -1808,6 +1812,32 @@ fun MikaVoiceDropdownSelector(
                                     }
                                 }
                                 Spacer(modifier = Modifier.width(6.dp))
+                                hardwareBadges[voice.id]?.let { badgeKind ->
+                                    // Orange = Adreno GPU FP16 waveform; mint = Hexagon NPU G2P
+                                    // (phonemes on NPU, waveform via sherpa). Both cartridge accent
+                                    // hexes, so the bolt matches its SUB-02A/02B card exactly.
+                                    val badgeColor = if (badgeKind == "GPU") Color(0xFFFF9100) else Color(0xFF00FF9D)
+                                    Row(
+                                        modifier = Modifier
+                                            .clip(RoundedCornerShape(4.dp))
+                                            .background(badgeColor.copy(alpha = 0.14f))
+                                            .border(1.dp, badgeColor.copy(alpha = 0.6f), RoundedCornerShape(4.dp))
+                                            .padding(horizontal = 5.dp, vertical = 4.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(3.dp)
+                                    ) {
+                                        MikaCyberIcon(type = CyberIconType.BOLT_ACCEL, tint = badgeColor, size = 9.dp)
+                                        Text(
+                                            text = badgeKind,
+                                            color = badgeColor,
+                                            fontFamily = FontFamily.Monospace,
+                                            fontWeight = FontWeight.Black,
+                                            fontSize = 7.5.sp,
+                                            letterSpacing = 0.4.sp
+                                        )
+                                    }
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                }
                                 if (onToggleFavorite != null) {
                                     val isFavorite = voice.id in favoriteVoiceIds
                                     Box(

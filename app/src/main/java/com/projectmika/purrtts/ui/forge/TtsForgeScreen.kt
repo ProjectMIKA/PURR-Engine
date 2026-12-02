@@ -632,6 +632,7 @@ fun TtsForgeScreen(
                                                 onSampleVoice = { v -> viewModel.auditionText(overrideVoice = v) },
                                                 accent = MikaColors.TerminalGreen,
                                                 favoriteVoiceIds = forgeState.favoriteVoiceIds,
+                                                hardwareBadges = viewModel.hardwareVoiceBadges(),
                                                 onToggleFavorite = { v -> viewModel.toggleFavoriteVoice(v.id) },
                                                 onRefreshAction = if (activeCartridgeId == "rom_core_os") {
                                                     { viewModel.refreshSystemVoices() }
@@ -795,6 +796,7 @@ fun TtsForgeScreen(
                                                     onSampleVoice = { v -> viewModel.auditionText(overrideVoice = v) },
                                                     accent = MikaColors.NeonCyan,
                                                     favoriteVoiceIds = forgeState.favoriteVoiceIds,
+                                                    hardwareBadges = viewModel.hardwareVoiceBadges(),
                                                     onToggleFavorite = { v -> viewModel.toggleFavoriteVoice(v.id) },
                                                     onRefreshAction = if (activeCartridgeId == "rom_core_os") {
                                                         { viewModel.refreshSystemVoices() }
@@ -812,6 +814,7 @@ fun TtsForgeScreen(
                                                     onSampleVoice = { v -> viewModel.auditionText(overrideVoice = v) },
                                                     accent = MikaColors.NeonPink,
                                                     favoriteVoiceIds = forgeState.favoriteVoiceIds,
+                                                    hardwareBadges = viewModel.hardwareVoiceBadges(),
                                                     onToggleFavorite = { v -> viewModel.toggleFavoriteVoice(v.id) },
                                                     emptyHint = emptyVoiceHint
                                                 )

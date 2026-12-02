@@ -13,6 +13,7 @@ import com.projectmika.purrtts.core.purr.PurrDefaultPresets
 import com.projectmika.purrtts.core.purr.PurrDspProcessor
 import com.projectmika.purrtts.core.purr.PurrForgeState
 import com.projectmika.purrtts.core.purr.PurrHardwareProbe
+import com.projectmika.purrtts.core.purr.PurrKokoroRouting
 import com.projectmika.purrtts.core.purr.PurrNeuralBypass
 import com.projectmika.purrtts.core.purr.PurrProfile
 import com.projectmika.purrtts.core.purr.PurrProfileRepository
@@ -233,12 +234,17 @@ class TtsBackendRouter(
                 val cleanVoiceId = voiceId.substringAfter(':')
                 // Only route the 54 v1.0 base Kokoro voice IDs (af_*, am_*, bf_*, ...) through
                 // LiteRtKokoroEngine so fp32_* / v11_* never bleed into the v1.0 LiteRT weights.
-                val isKokoroVoice = cleanVoiceId.matches(Regex("^[abjefhipz][fm]_[a-z]+$"))
+                val isKokoroVoice = PurrKokoroRouting.isBaseKokoroVoice(cleanVoiceId)
+                // ✨ v2.9.2 LANGUAGE GATE (issue #2 scar): the LiteRT fast lane's only phonemizer
+                // is Kokoro-G2P-en-US — non-English voices (if_*, jf_*, zf_*, ef_*, ff_*, hf_*,
+                // pf_*) were silently phonemized as English there. They now ALWAYS ride the
+                // sherpa-onnx eSpeak path, which derives the language from the voice-ID prefix.
+                val isLiteRtEligible = isKokoroVoice && PurrKokoroRouting.isLiteRtEligibleKokoroVoice(cleanVoiceId)
                 val smartOffload = repository.state.value.smartHardwareOffload
-                val npuChipOn = isKokoroVoice &&
+                val npuChipOn = isLiteRtEligible &&
                     (repository.isSubCartridgeEnabled("rom_kokoro_npu_g2p") || smartOffload) &&
                     liteRtEngine.isNpuG2pReady
-                val gpuChipOn = isKokoroVoice &&
+                val gpuChipOn = isLiteRtEligible &&
                     (repository.isSubCartridgeEnabled("rom_kokoro_litert") ||
                         (smartOffload && hardwareProfile.hasAdrenoOpenCl && liteRtEngine.kokoroModelFile.exists()))
 
