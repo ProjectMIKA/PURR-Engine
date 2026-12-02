@@ -368,7 +368,10 @@ class TtsBackendRouter(
             )
         }
 
-        val dspModuleOn = repository.isDspModuleActive()
+        // ✨ ENHANCEMENTS MASTER BYPASS (v2.9.0): the global kill switch mutes the whole
+        // DSP rack (EQ / reverb / effects / sentence taper) alongside the text bender — one
+        // flag, both gates, so "raw voice mode" is genuinely raw.
+        val dspModuleOn = repository.isDspModuleActive() && !repository.state.value.enhancementsMasterBypass
         val neuralPureActive = PurrNeuralBypass.shouldBypassEnhancers(profile, repository.state.value.clonedVoices)
         val effectiveDspConfig = when {
             !dspModuleOn -> DspConfig(

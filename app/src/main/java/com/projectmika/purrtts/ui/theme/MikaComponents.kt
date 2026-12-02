@@ -36,6 +36,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DropdownMenu
@@ -459,7 +460,9 @@ enum class CyberIconType {
     WINDOW_FRAME,
     SCREW_BOSS,
     STAR_BADGE,
-    SETTINGS_COG
+    SETTINGS_COG,
+    FAVORITE_HEART,
+    WAND_SPARK
 }
 
 @Composable
@@ -467,7 +470,10 @@ fun MikaCyberIcon(
     type: CyberIconType,
     tint: Color,
     size: Dp = 14.dp,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    // ✨ v2.9.0: some glyphs have a solid state (favorited heart). Drawers that don't
+    // care keep the default outline rendering — fully backwards compatible.
+    filled: Boolean = false
 ) {
     Canvas(modifier = modifier.size(size)) {
         val w = this.size.width
@@ -776,6 +782,44 @@ fun MikaCyberIcon(
                 // Inner ring + axle hole.
                 drawCircle(tint, radius = w * 0.20f, center = Offset(w * 0.5f, h * 0.5f), style = thin)
                 drawCircle(tint, radius = w * 0.09f, center = Offset(w * 0.5f, h * 0.5f))
+            }
+            // ✨ v2.9.0 FAVORITE_HEART: hand-drawn two-lobe heart — outline when idle,
+            // solid gold fill when favorited (no system emoji ever touches this deck).
+            CyberIconType.FAVORITE_HEART -> {
+                val heart = Path().apply {
+                    moveTo(w * 0.50f, h * 0.84f)
+                    cubicTo(w * 0.14f, h * 0.58f, w * 0.13f, h * 0.28f, w * 0.34f, h * 0.22f)
+                    cubicTo(w * 0.45f, h * 0.19f, w * 0.50f, h * 0.28f, w * 0.50f, h * 0.34f)
+                    cubicTo(w * 0.50f, h * 0.28f, w * 0.55f, h * 0.19f, w * 0.66f, h * 0.22f)
+                    cubicTo(w * 0.87f, h * 0.28f, w * 0.86f, h * 0.58f, w * 0.50f, h * 0.84f)
+                    close()
+                }
+                if (filled) {
+                    drawPath(heart, color = tint)
+                } else {
+                    drawPath(heart, color = tint, style = stroke)
+                }
+            }
+            // ✨ v2.9.0 WAND_SPARK: the Enhancements Master Bypass glyph — a wand
+            // shaft with a square tip, a four-point sparkle at its head, and two trailing sparks.
+            CyberIconType.WAND_SPARK -> {
+                drawLine(tint, Offset(w * 0.16f, h * 0.84f), Offset(w * 0.60f, h * 0.40f), strokeWidth = sw * 1.7f, cap = StrokeCap.Round)
+                drawLine(tint, Offset(w * 0.54f, h * 0.34f), Offset(w * 0.66f, h * 0.46f), strokeWidth = sw * 1.7f, cap = StrokeCap.Round)
+                val c = Offset(w * 0.74f, h * 0.22f)
+                val spark = Path().apply {
+                    moveTo(c.x, c.y - h * 0.17f)
+                    lineTo(c.x + w * 0.05f, c.y - h * 0.05f)
+                    lineTo(c.x + w * 0.17f, c.y)
+                    lineTo(c.x + w * 0.05f, c.y + h * 0.05f)
+                    lineTo(c.x, c.y + h * 0.17f)
+                    lineTo(c.x - w * 0.05f, c.y + h * 0.05f)
+                    lineTo(c.x - w * 0.17f, c.y)
+                    lineTo(c.x - w * 0.05f, c.y - h * 0.05f)
+                    close()
+                }
+                drawPath(spark, color = tint)
+                drawCircle(tint, radius = w * 0.038f, center = Offset(w * 0.46f, h * 0.54f))
+                drawCircle(tint, radius = w * 0.028f, center = Offset(w * 0.56f, h * 0.62f))
             }
         }
     }
@@ -1422,7 +1466,11 @@ fun MikaVoiceDropdownSelector(
     modifier: Modifier = Modifier,
     accent: Color = MikaColors.TerminalGreen,
     onRefreshAction: (() -> Unit)? = null,
-    emptyHint: String = "No voices available. Slam a cartridge in Tab 3!"
+    emptyHint: String = "No voices available. Slam a cartridge in Tab 3!",
+    // ✨ v2.9.0 FAVORITE VOICES: when provided, the tray pins hearted voices at the top
+    // under a gold divider and renders a heart toggle on every row (custom Canvas glyph).
+    favoriteVoiceIds: Set<String> = emptySet(),
+    onToggleFavorite: ((VoiceDescriptor) -> Unit)? = null
 ) {
     var expanded by remember(label) { mutableStateOf(false) }
     var searchQuery by remember(label) { mutableStateOf("") }
@@ -1441,6 +1489,21 @@ fun MikaVoiceDropdownSelector(
             true
         }
     }
+
+    // ✨ v2.9.0: favorites ride FIRST (stable sort keeps the engine's own order inside
+    // each group). The gold divider only renders in the unfiltered view — while searching or
+    // gender-filtering the pinned section would lie about what matches the query.
+    val orderedVoices = if (favoriteVoiceIds.isEmpty()) {
+        filteredVoices
+    } else {
+        filteredVoices.sortedByDescending { it.id in favoriteVoiceIds }
+    }
+    val firstNonFavoriteIndex = if (favoriteVoiceIds.isEmpty()) {
+        -1
+    } else {
+        orderedVoices.indexOfFirst { it.id !in favoriteVoiceIds }
+    }
+    val showFavoritesDivider = favoriteVoiceIds.isNotEmpty() && searchQuery.isBlank() && genderFilter == null
 
     Column(modifier = modifier.fillMaxWidth()) {
         // Header row with label and optional Refresh trigger
@@ -1661,7 +1724,35 @@ fun MikaVoiceDropdownSelector(
                             .heightIn(max = 260.dp),
                         verticalArrangement = Arrangement.spacedBy(5.dp)
                     ) {
-                        items(filteredVoices, key = { it.id }) { voice ->
+                        itemsIndexed(orderedVoices, key = { _, voice -> voice.id }) { index, voice ->
+                            if (showFavoritesDivider && index == firstNonFavoriteIndex) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    MikaCyberIcon(
+                                        type = CyberIconType.FAVORITE_HEART,
+                                        tint = MikaColors.SsrGold,
+                                        filled = true,
+                                        size = 9.dp
+                                    )
+                                    Text(
+                                        text = "FAVORITES",
+                                        color = MikaColors.SsrGold,
+                                        fontFamily = FontFamily.Monospace,
+                                        fontWeight = FontWeight.Black,
+                                        fontSize = 8.5.sp,
+                                        letterSpacing = 1.2.sp
+                                    )
+                                    Box(
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .height(1.dp)
+                                            .background(MikaColors.SsrGold.copy(alpha = 0.35f))
+                                    )
+                                }
+                            }
                             val isSelected = selectedVoice?.id == voice.id
                             Row(
                                 modifier = Modifier
@@ -1717,6 +1808,29 @@ fun MikaVoiceDropdownSelector(
                                     }
                                 }
                                 Spacer(modifier = Modifier.width(6.dp))
+                                if (onToggleFavorite != null) {
+                                    val isFavorite = voice.id in favoriteVoiceIds
+                                    Box(
+                                        modifier = Modifier
+                                            .clip(RoundedCornerShape(4.dp))
+                                            .background(MikaColors.SsrGold.copy(alpha = if (isFavorite) 0.20f else 0.08f))
+                                            .border(
+                                                1.dp,
+                                                MikaColors.SsrGold.copy(alpha = if (isFavorite) 0.85f else 0.35f),
+                                                RoundedCornerShape(4.dp)
+                                            )
+                                            .clickable { onToggleFavorite(voice) }
+                                            .padding(horizontal = 6.dp, vertical = 5.dp),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        MikaCyberIcon(
+                                            type = CyberIconType.FAVORITE_HEART,
+                                            tint = if (isFavorite) MikaColors.SsrGold else MikaColors.SsrGold.copy(alpha = 0.55f),
+                                            filled = isFavorite,
+                                            size = 10.dp
+                                        )
+                                    }
+                                }
                                 Box(
                                     modifier = Modifier
                                         .clip(RoundedCornerShape(4.dp))

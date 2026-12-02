@@ -490,9 +490,37 @@ class TtsForgeViewModel(application: Application) : AndroidViewModel(application
         showToast("Preset [${repository.currentProfile.name}] active!")
     }
 
-    fun saveAsNewProfile(name: String) {
-        repository.saveAsNewProfile(name)
-        showToast("Saved preset [$name]")
+    fun saveAsNewProfile(name: String, includeVoiceSetup: Boolean = true) {
+        repository.saveAsNewProfile(name, includeVoiceSetup)
+        showToast(
+            if (includeVoiceSetup) {
+                "Saved voice profile [$name] // engine + voices + split setup restored with it"
+            } else {
+                "Saved preset [$name]"
+            }
+        )
+    }
+
+    // ✨ v2.9.0: user-saved voice profiles are deletable from the quick-switch bar; built-in
+    // vibe presets are refused by the repository (fail-closed) and reported honestly.
+    fun deleteProfile(profileId: String) {
+        val removed = repository.deleteProfile(profileId)
+        showToast(if (removed) "Profile deleted" else "Built-in vibe presets cannot be deleted")
+    }
+
+    // ✨ v2.9.0 FAVORITE VOICES: global heart set — pinned at the top of every
+    // voice dropdown tray; favorites are a UI taste signal and never touch voice matching.
+    fun toggleFavoriteVoice(voiceId: String) {
+        repository.toggleFavoriteVoice(voiceId)
+    }
+
+    // ✨ v2.9.0 ENHANCEMENTS MASTER BYPASS: one flag, two gates (text bender + DSP rack).
+    // The next utterance after the flip is already raw — no restart, no queue flush needed.
+    fun setEnhancementsMasterBypass(enabled: Boolean) {
+        repository.setEnhancementsMasterBypass(enabled)
+        showToast(
+            if (enabled) "All enhancements BYPASSED // raw voice mode ON" else "Enhancements restored // full P.U.R.R. experience"
+        )
     }
 
     fun updateActiveProfile(transform: (PurrProfile) -> PurrProfile) {

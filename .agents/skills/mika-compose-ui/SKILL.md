@@ -81,3 +81,22 @@ a law changes here.
 5. Glow = shadow(spotColor) + hairline border, never blur-heavy effects (WebView scars don't
    apply here, but GPU cost still matters on low-end hosts).
 6. Verify with `python3 scripts/verify_project.py` + CI build; visual check via sideloaded APK.
+
+## v2.9.0 ✨ favorites tray, profile bar, bypass wand (new Canvas glyphs)
+
+- **NEW `CyberIconType`s (hand-drawn in `MikaCyberIcon`, zero system emoji)**: `FAVORITE_HEART`
+  (two-lobe Canvas path; outline idle, solid gold when favorited via the new `filled: Boolean =
+  false` param — backwards compatible, all existing callers unchanged) and `WAND_SPARK`
+  (wand shaft + square tip + four-point sparkle + trailing sparks).
+- **Favorites in `MikaVoiceDropdownSelector`**: new `favoriteVoiceIds: Set<String>` +
+  `onToggleFavorite: ((VoiceDescriptor) -> Unit)?` params (default null = zero behavior change).
+  Tray list renders via `itemsIndexed` with a stable favorites-first sort; gold `FAVORITES`
+  divider emits before the first non-favorite ONLY when no search/gender filter is active
+  (FIXED-SIZE SLOT LAW: the divider row is content-sized inside the scroll tray, never in a
+  pinned region). Heart toggle is a fixed 4dp-corner gold chip beside the per-row TEST pill.
+- **`ProfileDropdownRow`** (TtsForgeScreen): mirrors the EngineDropdownSelector chassis —
+  collapsed active-profile row + expanded tray with ACTIVE badge and a CLOSE-icon delete chip
+  restricted to non-active CUSTOM profiles.
+- **Bypass wand slot**: fixed `26.dp` bordered box in the CHOOSE_TTS_ENGINE header row
+  (FIXED-SIZE SLOT LAW honored — the pulse animates alpha/tint only, never size),
+  `SsrGold` pulsing vs `DangerRed` steady when the master bypass is engaged.

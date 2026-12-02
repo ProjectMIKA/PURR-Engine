@@ -1,6 +1,7 @@
 package com.projectmika.purrtts.service
 
 import android.media.AudioFormat
+import android.os.SystemClock
 import android.speech.tts.SynthesisCallback
 import android.speech.tts.SynthesisRequest
 import android.speech.tts.TextToSpeech
@@ -9,6 +10,7 @@ import android.speech.tts.Voice
 import android.util.Log
 import com.projectmika.purrtts.PurrApplication
 import com.projectmika.purrtts.core.purr.PurrChunk
+import com.projectmika.purrtts.core.purr.PurrDialogueSession
 import com.projectmika.purrtts.core.purr.PurrDspProcessor
 import com.projectmika.purrtts.core.purr.PurrProfile
 import com.projectmika.purrtts.core.purr.PurrProfileRepository
@@ -57,6 +59,18 @@ class PurrTtsService : TextToSpeechService() {
 
     @Volatile
     private var currentLocale: Locale = Locale.US
+
+    // ✨ MIKA'S DIALOGUE SESSION (v2.9.0): carries open-quote state ACROSS
+    // onSynthesizeText utterances so a quoted spoken line longer than the incoming chunk keeps
+    // the dialogue voice instead of falling back to the narrator. Reset triggers: onStop(),
+    // the idle gap between utterances, and an active-profile change (PurrDialogueSession law).
+    private val dialogueSession = PurrDialogueSession()
+
+    @Volatile
+    private var lastDialogueFeedElapsedMs: Long = -1L
+
+    @Volatile
+    private var lastDialogueFeedProfileId: String? = null
 
     private fun ensureDependencies(): Boolean {
         if (repository != null && backendRouter != null) return true
@@ -181,6 +195,9 @@ class PurrTtsService : TextToSpeechService() {
     override fun onStop() {
         isStopped = true
         activeSynthesisJob?.cancel()
+        // ✨ v2.9.0: an interrupted read is a new reading session — drop carried quote state.
+        dialogueSession.reset()
+        lastDialogueFeedElapsedMs = -1L
         backendRouter?.markIdle()
     }
 
@@ -207,6 +224,18 @@ class PurrTtsService : TextToSpeechService() {
         val osRateMultiplier = (request.speechRate.coerceIn(25, 400) / 100.0f)
         val osPitchMultiplier = (request.pitch.coerceIn(25, 400) / 100.0f)
 
+        // ✨ v2.9.0: dialogue-session bookkeeping — an idle gap or a profile change
+        // means a new reading session, so carried open-quote state is dropped first.
+        val nowElapsedMs = SystemClock.elapsedRealtime()
+        if (lastDialogueFeedElapsedMs >= 0L &&
+            (nowElapsedMs - lastDialogueFeedElapsedMs > PurrDialogueSession.IDLE_RESET_MS ||
+                lastDialogueFeedProfileId != profile.id)
+        ) {
+            dialogueSession.reset()
+        }
+        lastDialogueFeedElapsedMs = nowElapsedMs
+        lastDialogueFeedProfileId = profile.id
+
         val isCbVoice = profile.primaryVoiceId.startsWith("chatterbox_") ||
             repo.state.value.clonedVoices.any {
                 it.id == profile.primaryVoiceId && it.resolvedCloneEngineId == "sub_chatterbox_turbo"
@@ -215,10 +244,14 @@ class PurrTtsService : TextToSpeechService() {
             rawText = rawText,
             profile = profile,
             customRules = repo.state.value.customPhoneticRules,
-            purrModuleActive = repo.isPurrEngineModuleActive(),
+            // ✨ ENHANCEMENTS MASTER BYPASS (v2.9.0): the global kill switch rides the same
+            // gate as ejecting the P.U.R.R. module — the proven fail-soft clean path (protective
+            // hygiene like the emoji vaporizer + symbol shield stays ON, output stays real words).
+            purrModuleActive = repo.isPurrEngineModuleActive() && !repo.state.value.enhancementsMasterBypass,
             symbolShieldModuleActive = repo.isSymbolShieldModuleActive(),
             isChatterboxVoice = isCbVoice,
-            clonedVoices = repo.state.value.clonedVoices
+            clonedVoices = repo.state.value.clonedVoices,
+            dialogueSession = if (profile.enableDualVoiceSplit) dialogueSession else null
         )
 
         val useFloat32 = profile.dspConfig.useFloat32Callback

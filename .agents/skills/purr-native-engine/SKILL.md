@@ -494,3 +494,42 @@ voices went flat:
   `zonos1_*`) engines and clones (plus `sub_qwen3_design_17b`) so Zonos models skip classic PURR
   mode (honorifics, stutters, MIKASTOP, comma-chopping, EQ coloring) just like Qwen3 and ONNX
   heavyweight engines, while preserving the `enableSlang` carve-out.
+
+## v2.9.0 ✨ voice-setup profiles, favorites, dialogue session, master bypass
+
+**Dialogue session (`core/purr/PurrDialogueSession.kt` — the split-voice chunk-span fix)**:
+the legacy `ROLE_SPLIT_ACTION_AND_QUOTE_REGEX` only matched a COMPLETE quote pair inside the text
+each `onSynthesizeText` call receives, so a quoted spoken line longer than the incoming fragment
+fell back to NARRATION and read in the narrator voice. The new PURE state machine carries the
+open-quote state ACROSS feeds: straight quote toggles, curly/guillemet/German-low classify by
+family (open vs close), unclosed quotes keep the rest of the utterance in DIALOGUE. Scope law:
+ASTERISKS are NOT session-tracked (actions always read with the narrator voice, so their span can
+never misroute a voice); `splitIntoRoleSegmentsWithSession` carves `*action*` blocks first, then
+feeds the plain pieces in order. Reset law (service-owned): `onStop()`, idle gap > 8s
+(`IDLE_RESET_MS`, via `onUtteranceStart(elapsedMs)`), and active-profile change. `feed()` is
+@Synchronized; worst case without a reset is one utterance in the wrong voice. `process()` gained
+the optional `dialogueSession` param — null = legacy stateless path, byte-identical
+(`PurrDialogueSessionTest` proves both the routed and the stateless-fallback behavior).
+`buildExportChunks` rides ONE session across paragraphs (novels span quotes over paragraphs).
+
+**Voice-setup profiles**: `PurrProfile.carriesVoiceSetup` (default false). `saveAsNewProfile(name,
+includeVoiceSetup)` snapshots the whole setup; `selectProfile` restores the stored engine +
+primary/dialogue voices + `enableDualVoiceSplit` ONLY when `carriesVoiceSetup` — built-in
+vibe presets keep the legacy carry-over (vibe swaps must never yank the engine). `deleteProfile`
+is CUSTOM-only (`badgeTag == "CUSTOM"`), refuses to empty the roster, and falls back to the first
+profile when deleting the active one. UI: `ProfileQuickSwitchBar` (`> ACTIVE_VOICE_PROFILE`) sits
+above `> 1. CHOOSE_TTS_ENGINE` on the VOICE tab with save + guarded delete; `SaveProfileDialog`
+gained the INCLUDE VOICES toggle (default ON).
+
+**Favorites**: GLOBAL `PurrForgeState.favoriteVoiceIds` (survives vibe swaps by design —
+taste is not per-persona). `MikaVoiceDropdownSelector` pins hearted voices first under a gold
+divider (divider hidden while searching/gender-filtering so the pin never lies about matches).
+Favorites are a UI taste signal ONLY — they never touch `PurrVoiceMatcher` scoring.
+
+**Enhancements Master Bypass**: GLOBAL `PurrForgeState.enhancementsMasterBypass`, two gates:
+`PurrTtsService` ANDs it into `purrModuleActive`'s source (`isPurrEngineModuleActive() &&
+!bypass`) so the text bender rides the proven fail-soft clean path, and `TtsBackendRouter` ANDs it
+into `dspModuleOn` so the whole DSP rack goes transparent. Protective hygiene (emoji vaporizer,
+symbol shield, hallucination shredder, terminal punctuation) stays ON. The pulsing gold
+`WAND_SPARK` glyph beside `> 1. CHOOSE_TTS_ENGINE` turns steady red while bypassed; the
+`EnhancementsBypassDialog` is MIKA-voiced and points at saving the raw read as a profile.

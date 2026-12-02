@@ -58,27 +58,36 @@ class PurrProfileRepository(filesDir: File) {
     fun selectProfile(profileId: String) {
         updateState { s ->
             if (s.profiles.any { it.id == profileId }) {
-                // Preserve user's selected engine/voice choice when switching PURR vibe presets
-                val prev = s.profiles.firstOrNull { it.id == s.activeProfileId }
-                val updatedProfiles = if (prev != null) {
-                    s.profiles.map { p ->
-                        if (p.id == profileId) {
-                            p.copy(
-                                selectedCartridgeId = prev.selectedCartridgeId,
-                                preferredBackend = prev.preferredBackend,
-                                sherpaFamily = prev.sherpaFamily,
-                                primaryVoiceId = prev.primaryVoiceId,
-                                dialogueVoiceId = prev.dialogueVoiceId,
-                                enableDualVoiceSplit = prev.enableDualVoiceSplit
-                            )
-                        } else {
-                            p
-                        }
-                    }
+                // ✨ VOICE-SETUP SNAPSHOTS (v2.9.0): a profile saved with INCLUDE VOICES
+                // restores its OWN stored engine + primary/dialogue voices + dual-split setup " + DASH +
+                // that is the whole point of saving a split-voice setup. Built-in vibe presets keep
+                // the legacy carry-over behavior below so a vibe swap never yanks the engine away.
+                val target = s.profiles.first { it.id == profileId }
+                if (target.carriesVoiceSetup) {
+                    s.copy(activeProfileId = profileId)
                 } else {
-                    s.profiles
+                    // Preserve user's selected engine/voice choice when switching PURR vibe presets
+                    val prev = s.profiles.firstOrNull { it.id == s.activeProfileId }
+                    val updatedProfiles = if (prev != null) {
+                        s.profiles.map { p ->
+                            if (p.id == profileId) {
+                                p.copy(
+                                    selectedCartridgeId = prev.selectedCartridgeId,
+                                    preferredBackend = prev.preferredBackend,
+                                    sherpaFamily = prev.sherpaFamily,
+                                    primaryVoiceId = prev.primaryVoiceId,
+                                    dialogueVoiceId = prev.dialogueVoiceId,
+                                    enableDualVoiceSplit = prev.enableDualVoiceSplit
+                                )
+                            } else {
+                                p
+                            }
+                        }
+                    } else {
+                        s.profiles
+                    }
+                    s.copy(activeProfileId = profileId, profiles = updatedProfiles)
                 }
-                s.copy(activeProfileId = profileId, profiles = updatedProfiles)
             } else {
                 s
             }
@@ -124,7 +133,7 @@ class PurrProfileRepository(filesDir: File) {
         updateState { s -> s.copy(vramResidency = transform(s.vramResidency)) }
     }
 
-    fun saveAsNewProfile(name: String) {
+    fun saveAsNewProfile(name: String, includeVoiceSetup: Boolean = true) {
         val cleanName = name.trim()
         if (cleanName.isEmpty()) return
         val newId = "custom_${cleanName.lowercase().replace(Regex("[^a-z0-9]+"), "_")}_${System.currentTimeMillis() % 10000}"
@@ -133,12 +142,51 @@ class PurrProfileRepository(filesDir: File) {
                 id = newId,
                 name = cleanName,
                 badgeTag = "CUSTOM",
-                summary = "User-saved PURR profile"
+                summary = if (includeVoiceSetup) {
+                    "User-saved PURR voice profile (engine + voices + split setup)"
+                } else {
+                    "User-saved PURR profile"
+                },
+                carriesVoiceSetup = includeVoiceSetup
             )
             s.copy(
                 activeProfileId = newId,
                 profiles = s.profiles + clone
             )
+        }
+    }
+
+    // ✨ MIKA'S FAVORITE VOICES (v2.9.0): GLOBAL heart set — survives vibe swaps " + DASH +
+    // rendered as the pinned gold section on top of every voice dropdown tray.
+    fun toggleFavoriteVoice(voiceId: String) {
+        if (voiceId.isBlank()) return
+        updateState { s ->
+            val next = if (voiceId in s.favoriteVoiceIds) s.favoriteVoiceIds - voiceId else s.favoriteVoiceIds + voiceId
+            s.copy(favoriteVoiceIds = next)
+        }
+    }
+
+    // ✨ v2.9.0: user-saved profiles are deletable; built-in vibe presets are protected " + DASH +
+    // the state is never left profileless, and deleting the active profile falls back to the first.
+    fun deleteProfile(profileId: String): Boolean {
+        var removed = false
+        updateState { s ->
+            val target = s.profiles.firstOrNull { it.id == profileId } ?: return@updateState s
+            if (target.badgeTag != "CUSTOM") return@updateState s
+            val remaining = s.profiles.filterNot { it.id == profileId }
+            if (remaining.isEmpty()) return@updateState s
+            removed = true
+            val nextActive = if (s.activeProfileId == profileId) remaining.first().id else s.activeProfileId
+            s.copy(profiles = remaining, activeProfileId = nextActive)
+        }
+        return removed
+    }
+
+    // ✨ ENHANCEMENTS MASTER BYPASS (v2.9.0): one global flag, two gates (PurrTtsService
+    // text bender + TtsBackendRouter DSP rack). Toggling is instant — the next utterance is raw.
+    fun setEnhancementsMasterBypass(enabled: Boolean) {
+        updateState { s ->
+            if (s.enhancementsMasterBypass == enabled) s else s.copy(enhancementsMasterBypass = enabled)
         }
     }
 

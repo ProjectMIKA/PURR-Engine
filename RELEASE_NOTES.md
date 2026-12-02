@@ -1,3 +1,20 @@
+# 🌌 PURR-TTS v2.9.0 // The Duet Vault
+
+### 🐾 Your voices, exactly where you left them
+
+* **❤️ Favorite voices**: tap the hand-drawn heart on any voice in a dropdown tray and it pins to the top under a gold FAVORITES divider — the same hearted shortlist in every voice list (preferred, narrator, dialogue), across every engine. Favorites are taste, not config: they survive vibe-preset swaps by design and never touch the auto-assigner's scoring.
+* **🗂️ Voice-setup profiles that actually RESTORE**: saving a profile now records the whole speech setup — engine cartridge, primary + dialogue voices, and split mode — and switching back restores all of it. The new `> ACTIVE_VOICE_PROFILE` bar sits right above `> 1. CHOOSE_TTS_ENGINE`: switch, save (with the INCLUDE VOICES toggle), and delete custom saves (built-in vibe presets are protected; deletion asks first). Saved split-voice setups finally round-trip.
+* **🎭 Split narrator & dialogue — the long-line fix**: a quoted spoken line longer than the reader's chunk used to leak into the narrator's voice the moment the chunker split it. The new PURE `PurrDialogueSession` state machine carries the open-quote state ACROSS TTS utterances (straight quotes toggle, curly/guillemet pairs classify open vs close, unclosed quotes stay dialogue), with resets on stop, idle gap, and profile change. Dialogue stays dialogue — even mid-sentence, even split across the reader's own chunk boundaries. Audiobook exports ride the same session across paragraphs.
+* **🪄 Enhancements master bypass (the glowing wand)**: a small gold sparkle-wand now pulses beside `> 1. CHOOSE_TTS_ENGINE`. One tap explains everything in MIKA's voice and can BYPASS ALL optional enhancers — slang, honorifics, stutters, sentiment acting, MIKASTOP pauses, and the whole DSP rack — instantly, without touching your voice model or the protective hygiene (emoji stripping, symbol shield, punctuation repair). The wand turns red while raw mode is on. Prefer the raw read permanently? Save it as a profile.
+* **🧪 12 new JVM tests**: `PurrDialogueSessionTest` (8 — including the exact regression: the stateless path misroutes an overflowing quoted line while the session path routes it, plus mixed straight/curly quotes, idle-gap resets, and processor voice routing) and `PurrProfileVoiceSetupTest` (4 — snapshot restore, vibe-only carry-over parity, custom-only deletion, favorites/bypass persistence round-trip).
+
+### 📦 Android APK Packages (Attached Below)
+
+1. **`PURR-Engine_V2.9.0_Android.apk`** — Signed release Android APK (`com.projectmika.purrtts`).
+
+---
+
+
 # 🌌 PURR-TTS v2.8.2 // Pure Voices
 
 ### 🐾 Neural Pure reaches the Zonos family (Gemini offload, verified)

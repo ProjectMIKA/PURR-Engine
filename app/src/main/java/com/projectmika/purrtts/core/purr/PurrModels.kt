@@ -742,7 +742,12 @@ data class PurrProfile(
     val symbolShieldConfig: SymbolShieldConfig = SymbolShieldConfig(),
     val proxyConfig: ProxyEndpointConfig = ProxyEndpointConfig(),
     val voiceDesignPrompt: String = "Warm, expressive young woman with crisp close-mic clarity and gentle natural pacing",
-    val autoBypassEnhancersForNeuralModels: Boolean = true
+    val autoBypassEnhancersForNeuralModels: Boolean = true,
+    // ✨ MIKA'S VOICE-SETUP SNAPSHOTS (v2.9.0): when true, selectProfile() restores THIS
+    // profile's stored engine + primary/dialogue voices + dual-split setup instead of carrying
+    // the previous profile's voice choices over (the built-in vibe-preset behavior). Set by the
+    // SAVE_VIBE_PRESET dialog's INCLUDE VOICES toggle so a saved split-voice setup round-trips.
+    val carriesVoiceSetup: Boolean = false
 )
 
 @Serializable
@@ -1046,7 +1051,21 @@ data class PurrForgeState(
     // ON = n_gpu_layers -1 → llama.cpp offloads every layer it can (unsupported tensor types
     // and devices without OpenCL fall back to CPU automatically, never fail-open).
     val qwen3GpuOffload: Boolean = false,
-    val vramResidency: VramResidencyConfig = VramResidencyConfig()
+    val vramResidency: VramResidencyConfig = VramResidencyConfig(),
+    // ✨ MIKA'S FAVORITE VOICES (v2.9.0): GLOBAL (not per-profile) set of hearted voice IDs
+    // so a favorite survives vibe-preset swaps and engine changes. Rendered as a pinned gold
+    // section at the top of every MikaVoiceDropdownSelector tray. Persisted via
+    // purr_forge_state.json; legacy state files decode cleanly (unknown keys ignored).
+    val favoriteVoiceIds: Set<String> = emptySet(),
+    // ✨ MIKA'S ENHANCEMENTS MASTER BYPASS (v2.9.0): one-tap GLOBAL kill switch for every
+    // OPTIONAL speech enhancer — slang/honorifics/stutters/sentiment acting/MIKASTOP pauses via
+    // the P.U.R.R. module gate in PurrTtsService, plus the whole DSP rack in TtsBackendRouter.
+    // Deliberately GLOBAL like the hardware toggles: when enhancements misbehave on one engine,
+    // Master silences them everywhere in one tap. Protective hygiene (emoji vaporizer, symbol
+    // shield, hallucination shredder) stays ON — output stays coherent spoken words (fail-soft
+    // doctrine #1). If the raw read is simply preferred, saving it as a voice profile is the
+    // persistent alternative.
+    val enhancementsMasterBypass: Boolean = false
 )
 
 /**

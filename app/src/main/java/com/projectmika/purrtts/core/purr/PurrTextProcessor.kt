@@ -218,7 +218,12 @@ object PurrTextProcessor {
         purrModuleActive: Boolean = true,
         symbolShieldModuleActive: Boolean = true,
         isChatterboxVoice: Boolean = false,
-        clonedVoices: List<ClonedVoiceProfile> = emptyList()
+        clonedVoices: List<ClonedVoiceProfile> = emptyList(),
+        // ✨ v2.9.0 DIALOGUE SESSION: when provided (system-TTS path with Dual-Voice Split
+        // active), quote state carries ACROSS onSynthesizeText utterances so a quoted spoken
+        // line longer than the incoming chunk keeps the dialogue voice. Null (or split off) =
+        // the legacy stateless per-call behavior, byte-identical for every existing caller.
+        dialogueSession: PurrDialogueSession? = null
     ): List<PurrChunk> {
         var strippedReply = normalizeTypography(REPLY_PREFIX_REGEX.replace(rawText, "")).trim()
         if (strippedReply.isEmpty()) return emptyList()
@@ -287,11 +292,19 @@ object PurrTextProcessor {
         val effectiveRules = if (purrModuleActive) customRules else emptyList()
 
         // 1. Split text into *action* (and "dialogue" only when Dual-Voice Split is enabled) BEFORE symbol stripping.
-        val roleSegments = splitIntoRoleSegments(
-            text = strippedReply,
-            actionMode = if (effectivePurrRewriting) effectiveProfile.actionHandlingMode else ActionHandlingMode.DUAL_VOICE_ROUTING,
-            splitDialogueQuotes = effectiveProfile.enableDualVoiceSplit
-        )
+        val roleSegments = if (effectiveProfile.enableDualVoiceSplit && dialogueSession != null) {
+            splitIntoRoleSegmentsWithSession(
+                text = strippedReply,
+                session = dialogueSession,
+                actionMode = if (effectivePurrRewriting) effectiveProfile.actionHandlingMode else ActionHandlingMode.DUAL_VOICE_ROUTING
+            )
+        } else {
+            splitIntoRoleSegments(
+                text = strippedReply,
+                actionMode = if (effectivePurrRewriting) effectiveProfile.actionHandlingMode else ActionHandlingMode.DUAL_VOICE_ROUTING,
+                splitDialogueQuotes = effectiveProfile.enableDualVoiceSplit
+            )
+        }
         val output = mutableListOf<PurrChunk>()
 
         for (segment in roleSegments) {
@@ -429,6 +442,9 @@ object PurrTextProcessor {
         )
 
         val combined = mutableListOf<PurrChunk>()
+        // ✨ v2.9.0: one dialogue session per export run — a quoted spoken line spanning a
+        // paragraph boundary keeps the dialogue voice (audiobooks read novels; novels do this).
+        val exportDialogueSession = PurrDialogueSession()
         for (para in paragraphs) {
             val rawParaChunks = process(
                 rawText = para,
@@ -437,7 +453,8 @@ object PurrTextProcessor {
                 purrModuleActive = purrModuleActive,
                 symbolShieldModuleActive = symbolShieldModuleActive,
                 isChatterboxVoice = isChatterboxVoice,
-                clonedVoices = clonedVoices
+                clonedVoices = clonedVoices,
+                dialogueSession = exportDialogueSession
             )
             // Always coalesce complete sentences for smooth long-form exports even if Symbol Shield is off.
             val coalesced = coalesceSentenceChunks(rawParaChunks, effectiveTarget)
@@ -541,6 +558,48 @@ object PurrTextProcessor {
             val tail = text.substring(lastIndex).trim()
             if (tail.isNotEmpty()) {
                 segments += RawRoleSegment(tail, SegmentRole.NARRATION)
+            }
+        }
+
+        return segments
+    }
+
+    /**
+     * ✨ v2.9.0 SESSION-AWARE ROLE SPLITTER ✨
+     * Carves *action* blocks first (identical to the legacy splitter — actions always read
+     * with the narrator voice, so their span can never misroute a voice), then runs every
+     * remaining plain piece through the [PurrDialogueSession] so quoted spoken lines keep the
+     * DIALOGUE voice across utterance boundaries. Quote state lives in the session and flows
+     * through the plain pieces in order; asterisk blocks are quote-transparent stage directions.
+     */
+    private fun splitIntoRoleSegmentsWithSession(
+        text: String,
+        session: PurrDialogueSession,
+        actionMode: ActionHandlingMode
+    ): List<RawRoleSegment> {
+        val segments = mutableListOf<RawRoleSegment>()
+        var lastIndex = 0
+
+        for (match in ROLE_SPLIT_ACTION_ONLY_REGEX.findAll(text)) {
+            if (match.range.first > lastIndex) {
+                for (seg in session.feed(text.substring(lastIndex, match.range.first))) {
+                    segments += RawRoleSegment(seg.text, seg.role)
+                }
+            }
+
+            val token = match.value
+            if (token.startsWith("*") && token.endsWith("*")) {
+                val inner = token.substring(1, token.length - 1).trim()
+                if (inner.isNotEmpty() || actionMode == ActionHandlingMode.STRIP_ACTIONS) {
+                    segments += RawRoleSegment(inner, SegmentRole.ACTION)
+                }
+            }
+            lastIndex = match.range.last + 1
+        }
+
+        if (lastIndex < text.length) {
+            for (seg in session.feed(text.substring(lastIndex))) {
+                segments += RawRoleSegment(seg.text, seg.role)
             }
         }
 

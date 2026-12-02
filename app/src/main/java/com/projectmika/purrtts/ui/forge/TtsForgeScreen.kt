@@ -190,6 +190,9 @@ fun TtsForgeScreen(
     }
     var cartridgeBayCategory by remember { mutableStateOf(CartridgeCategory.TTS) }
     var showSaveProfileDialog by remember { mutableStateOf(false) }
+    // ✨ v2.9.0: enhancements kill-switch dialog + pending profile delete confirm.
+    var showEnhancementsBypassDialog by remember { mutableStateOf(false) }
+    var pendingDeleteProfileId by remember { mutableStateOf<String?>(null) }
     var showCloneStudio by remember { mutableStateOf(false) }
     var showAdvancedProxy by remember { mutableStateOf(false) }
     var showSettingsSheet by remember { mutableStateOf(false) }
@@ -461,6 +464,47 @@ fun TtsForgeScreen(
                                     }
                                 }
 
+                                // ✨ MIKA'S ACTIVE VOICE PROFILE QUICK-SWITCH BAR (v2.9.0): the main
+                                // page now owns profiles — switch, save, delete. The Rulebook keeps the
+                                // deep vibe tuning; this bar answers "what setup am I running right now?"
+                                item {
+                                    MikaGlowPanel(accent = MikaColors.NeonPurple) {
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            horizontalArrangement = Arrangement.SpaceBetween,
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            Row(
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                            ) {
+                                                MikaCyberIcon(type = CyberIconType.DUAL_MASKS, tint = MikaColors.NeonPurple, size = 14.dp)
+                                                Text(
+                                                    text = "> ACTIVE_VOICE_PROFILE",
+                                                    color = MikaColors.NeonPurple,
+                                                    fontFamily = FontFamily.Monospace,
+                                                    fontWeight = FontWeight.Black,
+                                                    fontSize = 11.sp
+                                                )
+                                            }
+                                            Text(
+                                                text = "+ SAVE_PROFILE",
+                                                color = MikaColors.TerminalGreen,
+                                                fontFamily = FontFamily.Monospace,
+                                                fontWeight = FontWeight.Bold,
+                                                fontSize = 9.sp,
+                                                modifier = Modifier.clickable { showSaveProfileDialog = true }
+                                            )
+                                        }
+                                        ProfileDropdownRow(
+                                            profiles = forgeState.profiles,
+                                            activeProfile = activeProfile,
+                                            onSelect = { viewModel.selectProfile(it) },
+                                            onRequestDelete = { pendingDeleteProfileId = it }
+                                        )
+                                    }
+                                }
+
                                 // Step 1: Engine Picker (Slotted TTS Cartridges + LAN Proxy)
                                 item {
                                     MikaGlowPanel(accent = MikaColors.NeonCyan) {
@@ -476,17 +520,53 @@ fun TtsForgeScreen(
                                                 fontWeight = FontWeight.Black,
                                                 fontSize = 11.sp
                                             )
-                                            Text(
-                                                text = "+ CARTRIDGE BAY (${slottedSpecs.size}/${viewModel.mainCartridgeCatalog.size})",
-                                                color = MikaColors.TerminalGreen,
-                                                fontFamily = FontFamily.Monospace,
-                                                fontWeight = FontWeight.Bold,
-                                                fontSize = 9.sp,
-                                                modifier = Modifier.clickable {
-                                                    cartridgeBayCategory = CartridgeCategory.TTS
-                                                    activeTab = PurrTab.CARTRIDGE_BAY.ordinal
+                                            Row(
+                                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                                verticalAlignment = Alignment.CenterVertically
+                                            ) {
+                                                // ✨ v2.9.0 ENHANCEMENTS MASTER BYPASS: the glowing wand sits where
+                                                // the eye already lands — right beside CHOOSE_TTS_ENGINE. Gold pulse
+                                                // while enhancements run; steady red while raw mode is engaged.
+                                                // Fixed 26.dp slot per the FIXED-SIZE SLOT LAW.
+                                                val bypassActive = forgeState.enhancementsMasterBypass
+                                                val wandTransition = rememberInfiniteTransition(label = "enhWandPulse")
+                                                val wandGlow by wandTransition.animateFloat(
+                                                    initialValue = 0.45f,
+                                                    targetValue = 1f,
+                                                    animationSpec = infiniteRepeatable(
+                                                        animation = tween(durationMillis = 900, easing = LinearEasing),
+                                                        repeatMode = RepeatMode.Reverse
+                                                    ),
+                                                    label = "wandGlow"
+                                                )
+                                                val wandAccent = if (bypassActive) MikaColors.DangerRed else MikaColors.SsrGold
+                                                Box(
+                                                    contentAlignment = Alignment.Center,
+                                                    modifier = Modifier
+                                                        .size(26.dp)
+                                                        .clip(RoundedCornerShape(5.dp))
+                                                        .background(wandAccent.copy(alpha = if (bypassActive) 0.18f else 0.08f + 0.10f * wandGlow))
+                                                        .border(1.dp, wandAccent.copy(alpha = if (bypassActive) 0.85f else 0.35f + 0.45f * wandGlow), RoundedCornerShape(5.dp))
+                                                        .clickable { showEnhancementsBypassDialog = true }
+                                                ) {
+                                                    MikaCyberIcon(
+                                                        type = CyberIconType.WAND_SPARK,
+                                                        tint = wandAccent.copy(alpha = if (bypassActive) 0.95f else 0.5f + 0.5f * wandGlow),
+                                                        size = 14.dp
+                                                    )
                                                 }
-                                            )
+                                                Text(
+                                                    text = "+ CARTRIDGE BAY (${slottedSpecs.size}/${viewModel.mainCartridgeCatalog.size})",
+                                                    color = MikaColors.TerminalGreen,
+                                                    fontFamily = FontFamily.Monospace,
+                                                    fontWeight = FontWeight.Bold,
+                                                    fontSize = 9.sp,
+                                                    modifier = Modifier.clickable {
+                                                        cartridgeBayCategory = CartridgeCategory.TTS
+                                                        activeTab = PurrTab.CARTRIDGE_BAY.ordinal
+                                                    }
+                                                )
+                                            }
                                         }
                                         Text(
                                             text = "// Slam or download TTS engines (Kokoro, KittenTTS, Piper packs, Supertonic, Pocket, ZipVoice) in Cartridge Bay.",
@@ -550,6 +630,8 @@ fun TtsForgeScreen(
                                                 onSelectVoice = { v -> viewModel.selectPrimaryVoice(v) },
                                                 onSampleVoice = { v -> viewModel.auditionText(overrideVoice = v) },
                                                 accent = MikaColors.TerminalGreen,
+                                                favoriteVoiceIds = forgeState.favoriteVoiceIds,
+                                                onToggleFavorite = { v -> viewModel.toggleFavoriteVoice(v.id) },
                                                 onRefreshAction = if (activeCartridgeId == "rom_core_os") {
                                                     { viewModel.refreshSystemVoices() }
                                                 } else {
@@ -711,6 +793,8 @@ fun TtsForgeScreen(
                                                     onSelectVoice = { v -> viewModel.selectPrimaryVoice(v) },
                                                     onSampleVoice = { v -> viewModel.auditionText(overrideVoice = v) },
                                                     accent = MikaColors.NeonCyan,
+                                                    favoriteVoiceIds = forgeState.favoriteVoiceIds,
+                                                    onToggleFavorite = { v -> viewModel.toggleFavoriteVoice(v.id) },
                                                     onRefreshAction = if (activeCartridgeId == "rom_core_os") {
                                                         { viewModel.refreshSystemVoices() }
                                                     } else {
@@ -726,6 +810,8 @@ fun TtsForgeScreen(
                                                     onSelectVoice = { v -> viewModel.selectDialogueVoice(v) },
                                                     onSampleVoice = { v -> viewModel.auditionText(overrideVoice = v) },
                                                     accent = MikaColors.NeonPink,
+                                                    favoriteVoiceIds = forgeState.favoriteVoiceIds,
+                                                    onToggleFavorite = { v -> viewModel.toggleFavoriteVoice(v.id) },
                                                     emptyHint = emptyVoiceHint
                                                 )
 
@@ -930,11 +1016,33 @@ fun TtsForgeScreen(
 
         if (showSaveProfileDialog) {
             SaveProfileDialog(
-                onSave = { name ->
-                    viewModel.saveAsNewProfile(name)
+                onSave = { name, includeVoiceSetup ->
+                    viewModel.saveAsNewProfile(name, includeVoiceSetup)
                     showSaveProfileDialog = false
                 },
                 onDismiss = { showSaveProfileDialog = false }
+            )
+        }
+
+        // ✨ v2.9.0 ENHANCEMENTS MASTER BYPASS — MIKA explains the switch in her own voice.
+        if (showEnhancementsBypassDialog) {
+            EnhancementsBypassDialog(
+                bypassActive = forgeState.enhancementsMasterBypass,
+                onToggle = { viewModel.setEnhancementsMasterBypass(!forgeState.enhancementsMasterBypass) },
+                onDismiss = { showEnhancementsBypassDialog = false }
+            )
+        }
+
+        // ✨ v2.9.0 DELETE PROFILE confirm — a destructive tap on custom saves gets a guard.
+        pendingDeleteProfileId?.let { targetId ->
+            val targetName = forgeState.profiles.firstOrNull { it.id == targetId }?.name ?: "Profile"
+            ConfirmDeleteProfileDialog(
+                profileName = targetName,
+                onConfirm = {
+                    viewModel.deleteProfile(targetId)
+                    pendingDeleteProfileId = null
+                },
+                onDismiss = { pendingDeleteProfileId = null }
             )
         }
 
@@ -1421,10 +1529,13 @@ private fun SimpleSliderRow(
 
 @Composable
 private fun SaveProfileDialog(
-    onSave: (String) -> Unit,
+    onSave: (String, Boolean) -> Unit,
     onDismiss: () -> Unit
 ) {
     var name by remember { mutableStateOf("") }
+    // ✨ v2.9.0: INCLUDE VOICES turns the save into a full voice-setup snapshot
+    // (engine + primary/dialogue voices + dual-split mode) instead of a vibe-only preset.
+    var includeVoiceSetup by remember { mutableStateOf(true) }
     Dialog(onDismissRequest = onDismiss) {
         Column(
             modifier = Modifier
@@ -1458,11 +1569,297 @@ private fun SaveProfileDialog(
             )
             Row(
                 modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                MikaTagPill(
+                    label = if (includeVoiceSetup) "VOICES + SPLIT: INCLUDED" else "VOICES + SPLIT: TEXT ONLY",
+                    selected = includeVoiceSetup,
+                    activeColor = if (includeVoiceSetup) MikaColors.NeonPurple else MikaColors.DimText,
+                    onClick = { includeVoiceSetup = !includeVoiceSetup }
+                )
+            }
+            Text(
+                text = if (includeVoiceSetup) {
+                    "// Switching to this profile restores its saved engine, primary & dialogue voices, and split mode."
+                } else {
+                    "// Vibe-only: your current engine and voices carry over when you switch to this preset."
+                },
+                color = MikaColors.DimText,
+                fontFamily = FontFamily.Monospace,
+                fontSize = 8.5.sp,
+                lineHeight = 12.sp
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.End
             ) {
                 MikaTagPill(label = "CANCEL", selected = true, activeColor = MikaColors.DimText, onClick = onDismiss)
                 Spacer(modifier = Modifier.width(8.dp))
-                MikaTagPill(label = "SAVE", selected = true, activeColor = MikaColors.NeonPink, onClick = { onSave(name) })
+                MikaTagPill(label = "SAVE", selected = true, activeColor = MikaColors.NeonPink, onClick = { onSave(name, includeVoiceSetup) })
+            }
+        }
+    }
+}
+
+/**
+ * ✨ v2.9.0 PROFILE QUICK-SWITCH DROPDOWN ✨
+ * Same collapsed-row / expanded-tray shape as the engine selector, but for voice-setup
+ * profiles: the active setup (engine + voices + split), every saved profile, ACTIVE badge,
+ * and a delete affordance restricted to user-created CUSTOM profiles.
+ */
+@Composable
+private fun ProfileDropdownRow(
+    profiles: List<PurrProfile>,
+    activeProfile: PurrProfile,
+    onSelect: (String) -> Unit,
+    onRequestDelete: (String) -> Unit
+) {
+    var expanded by remember { mutableStateOf(false) }
+
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(6.dp))
+                .background(MikaColors.NeonPurple.copy(alpha = 0.14f))
+                .border(1.dp, MikaColors.NeonPurple, RoundedCornerShape(6.dp))
+                .clickable { expanded = !expanded }
+                .padding(horizontal = 10.dp, vertical = 9.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            MikaCyberIcon(type = CyberIconType.DUAL_MASKS, tint = MikaColors.NeonPurple, size = 14.dp)
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = "${activeProfile.name} [${activeProfile.badgeTag}]",
+                    color = MikaColors.NeonPurple,
+                    fontFamily = FontFamily.Monospace,
+                    fontWeight = FontWeight.Black,
+                    fontSize = 11.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = if (activeProfile.carriesVoiceSetup) {
+                        "// voice-setup snapshot: engine + voices + split restore with it"
+                    } else {
+                        "// vibe preset: voices carry over from your current setup"
+                    },
+                    color = MikaColors.DimText,
+                    fontFamily = FontFamily.Monospace,
+                    fontSize = 9.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+            MikaCyberIcon(
+                type = if (expanded) CyberIconType.CHEVRON_DOWN else CyberIconType.CHEVRON_RIGHT,
+                tint = MikaColors.NeonPurple,
+                size = 12.dp
+            )
+        }
+
+        if (expanded) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(6.dp))
+                    .background(MikaColors.DeepWellBg)
+                    .border(1.dp, MikaColors.NeonPurple.copy(alpha = 0.3f), RoundedCornerShape(6.dp))
+                    .padding(vertical = 4.dp)
+            ) {
+                profiles.forEach { profile ->
+                    val isSelected = profile.id == activeProfile.id
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(if (isSelected) MikaColors.NeonPurple.copy(alpha = 0.16f) else Color.Transparent)
+                            .clickable {
+                                onSelect(profile.id)
+                                expanded = false
+                            }
+                            .padding(horizontal = 12.dp, vertical = 9.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        MikaCyberIcon(
+                            type = if (isSelected) CyberIconType.CHECK else CyberIconType.DUAL_MASKS,
+                            tint = MikaColors.NeonPurple,
+                            size = 12.dp
+                        )
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = "${profile.name} [${profile.badgeTag}]",
+                                color = if (isSelected) MikaColors.NeonPurple else MikaColors.CyanWhite,
+                                fontFamily = FontFamily.Monospace,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 10.5.sp,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            Text(
+                                text = if (profile.carriesVoiceSetup) "// restores saved engine + voices + split" else "// vibe preset",
+                                color = MikaColors.DimText,
+                                fontFamily = FontFamily.Monospace,
+                                fontSize = 8.5.sp,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                        if (profile.badgeTag == "CUSTOM" && !isSelected) {
+                            Box(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(4.dp))
+                                    .border(1.dp, MikaColors.DangerRed.copy(alpha = 0.55f), RoundedCornerShape(4.dp))
+                                    .clickable { onRequestDelete(profile.id) }
+                                    .padding(horizontal = 6.dp, vertical = 3.dp)
+                            ) {
+                                MikaCyberIcon(type = CyberIconType.CLOSE, tint = MikaColors.DangerRed, size = 10.dp)
+                            }
+                        }
+                        if (isSelected) {
+                            Text(
+                                text = "ACTIVE",
+                                color = MikaColors.NeonPurple,
+                                fontFamily = FontFamily.Monospace,
+                                fontWeight = FontWeight.Black,
+                                fontSize = 8.5.sp,
+                                letterSpacing = 1.0.sp
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/**
+ * ✨ v2.9.0 ENHANCEMENTS MASTER BYPASS DIALOG ✨
+ * MIKA's own voice explains exactly what the wand mutes, what stays protected, and points at
+ * saving the raw read as a voice profile if it is a preference rather than an escape hatch.
+ */
+@Composable
+private fun EnhancementsBypassDialog(
+    bypassActive: Boolean,
+    onToggle: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    val accent = if (bypassActive) MikaColors.DangerRed else MikaColors.SsrGold
+    Dialog(onDismissRequest = onDismiss) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(12.dp))
+                .background(MikaColors.PanelBg)
+                .border(1.dp, accent, RoundedCornerShape(12.dp))
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                MikaCyberIcon(type = CyberIconType.WAND_SPARK, tint = accent, size = 15.dp)
+                Text(
+                    text = "> ENHANCEMENTS_MASTER_BYPASS",
+                    color = accent,
+                    fontFamily = FontFamily.Monospace,
+                    fontWeight = FontWeight.Black,
+                    fontSize = 12.sp
+                )
+            }
+            Text(
+                text = "Master, this switch mutes every OPTIONAL speech enhancer in one tap: the slang translator, honorifics, organic stutters, sentiment acting, MIKASTOP dramatic pauses, and the whole DSP rack (EQ, reverb, effects). Your voice model itself is untouched. What you hear becomes the raw, unmodified read.",
+                color = MikaColors.CyanWhite.copy(alpha = 0.88f),
+                fontFamily = FontFamily.Monospace,
+                fontSize = 10.sp,
+                lineHeight = 14.sp
+            )
+            Text(
+                text = "The protective hygiene stays on: emoji stripping, the symbol shield, and punctuation repair. Nothing hallucinates; it just stops performing.",
+                color = MikaColors.CyanWhite.copy(alpha = 0.88f),
+                fontFamily = FontFamily.Monospace,
+                fontSize = 10.sp,
+                lineHeight = 14.sp
+            )
+            Text(
+                text = "// Tip: if you simply prefer the un-enhanced sound, SAVE it as a voice profile instead. Raw mode and full P.U.R.R. mode sit one tap apart, and your setup round-trips.",
+                color = MikaColors.SsrGold,
+                fontFamily = FontFamily.Monospace,
+                fontSize = 9.5.sp,
+                lineHeight = 13.sp
+            )
+            Text(
+                text = if (bypassActive) "STATE: ACTIVE // raw voice mode is ON" else "STATE: OFF // full P.U.R.R. experience",
+                color = accent,
+                fontFamily = FontFamily.Monospace,
+                fontWeight = FontWeight.Black,
+                fontSize = 9.sp,
+                letterSpacing = 0.8.sp
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End
+            ) {
+                MikaTagPill(label = "CLOSE", selected = true, activeColor = MikaColors.DimText, onClick = onDismiss)
+                Spacer(modifier = Modifier.width(8.dp))
+                if (bypassActive) {
+                    MikaTagPill(label = "RESTORE ENHANCEMENTS", selected = true, activeColor = MikaColors.TerminalGreen, onClick = {
+                        onToggle()
+                        onDismiss()
+                    })
+                } else {
+                    MikaTagPill(label = "BYPASS ALL", selected = true, activeColor = MikaColors.DangerRed, onClick = {
+                        onToggle()
+                        onDismiss()
+                    })
+                }
+            }
+        }
+    }
+}
+
+/**
+ * ✨ v2.9.0 DELETE PROFILE CONFIRM ✨ custom saves only; built-ins never reach this dialog.
+ */
+@Composable
+private fun ConfirmDeleteProfileDialog(
+    profileName: String,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    Dialog(onDismissRequest = onDismiss) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(12.dp))
+                .background(MikaColors.PanelBg)
+                .border(1.dp, MikaColors.DangerRed, RoundedCornerShape(12.dp))
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Text(
+                text = "> DELETE_PROFILE?",
+                color = MikaColors.DangerRed,
+                fontFamily = FontFamily.Monospace,
+                fontWeight = FontWeight.Black,
+                fontSize = 12.sp
+            )
+            Text(
+                text = "Delete the saved profile [$profileName]? Your voices and engine choice stay untouched; only this custom save is removed.",
+                color = MikaColors.CyanWhite.copy(alpha = 0.88f),
+                fontFamily = FontFamily.Monospace,
+                fontSize = 10.sp,
+                lineHeight = 14.sp
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End
+            ) {
+                MikaTagPill(label = "CANCEL", selected = true, activeColor = MikaColors.DimText, onClick = onDismiss)
+                Spacer(modifier = Modifier.width(8.dp))
+                MikaTagPill(label = "DELETE", selected = true, activeColor = MikaColors.DangerRed, onClick = onConfirm)
             }
         }
     }
