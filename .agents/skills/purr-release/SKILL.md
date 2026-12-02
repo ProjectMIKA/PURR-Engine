@@ -72,3 +72,13 @@ signing if no keystore exists. Never commit keystores (`.gitignore` covers `*.ke
   After any tag delete/re-push recovery, ALWAYS re-publish:
   `gh release edit vX.Y.Z --draft=false --latest`, then re-verify
   `gh api repos/<owner>/<repo>/releases/latest` points at the new tag.
+
+- **v2.9.0 smoke scar (main-first gating paid off)**: the first push failed ONLY at
+  `compileDebugUnitTestKotlin` (three "Unsupported escape sequence" errors in
+  `PurrDialogueSessionTest`) while `compileDebugKotlin` passed -- the main sources were
+  fine; the generated TEST helpers carried literal backslashes inside char literals.
+  Gating main CI green BEFORE pushing the tag meant zero release damage and no tag
+  dance. Gen-tooling law: when scripting Kotlin source, build quote chars with Python
+  chr(0x22) / chr(0x201C) / chr(0x201D) -- never backslash concatenation (the command
+  layer decodes escapes and mangles them into invalid Kotlin). Kotlin char literals for
+  straight and curly quotes need NO escaping at all.
