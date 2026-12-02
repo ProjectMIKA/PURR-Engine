@@ -533,3 +533,25 @@ into `dspModuleOn` so the whole DSP rack goes transparent. Protective hygiene (e
 symbol shield, hallucination shredder, terminal punctuation) stays ON. The pulsing gold
 `WAND_SPARK` glyph beside `> 1. CHOOSE_TTS_ENGINE` turns steady red while bypassed; the
 `EnhancementsBypassDialog` is MIKA-voiced and points at saving the raw read as a profile.
+
+## v2.9.1 -- THE LOCK-IN LAW (voice-setup profiles)
+
+A SAVED custom profile (`PurrProfile.carriesVoiceSetup = true`) is immutable user data:
+the only writers are explicit acts (voice/engine dropdowns on the ACTIVE profile, SAVE, UPDATE).
+
+- **No silent drift**: `loadInitialState`, `setCartridgeSlotted`, and `updateModelState` SKIP
+  voice-field healing for `carriesVoiceSetup` profiles. An ejected engine keeps the snapshot
+  intact (router fails soft to CORE_OS); unavailability surfaces as the fail-loud restore toast
+  (`PurrProfileRepository.unavailableVoiceIds` -> `TtsForgeViewModel.selectProfile`).
+- **UPDATE = push current into profile**: `updateProfileSnapshot(profileId)` copies the ENTIRE
+  active PurrProfile onto a non-active CUSTOM profile (id/name stable, carriesVoiceSetup forced
+  true, active profile unchanged). The active custom needs no push -- it live-tracks edits.
+- **Same-name save = update in place**: `saveAsNewProfile` matches an existing CUSTOM by name
+  (case-insensitive) and overwrites it; returns true only when a NEW profile was created.
+- **OS default-voice echo guard**: AOSP clients cache the engine default voice name and echo it
+  as request.voiceName; after a profile switch the stale echo used to override the narrator
+  voice. `onGetDefaultVoiceNameFor` memoizes the issued name into
+  `PurrForgeState.lastIssuedDefaultVoiceName`; `PurrVoiceEchoGuard.resolveRequestedVoice`
+  returns null (profile wins) for stale echoes and the explicit pick otherwise.
+- **Bar scope**: the VOICE-tab `> ACTIVE_VOICE_PROFILE` tray lists DEFAULT + CUSTOM profiles
+  only; the six built-in vibe presets stay Rulebook-only (text-bender personalities).

@@ -1,3 +1,19 @@
+# 🌌 PURR-TTS v2.9.1 // The Lock-In
+
+### 🐾 Your voice profiles now actually lock in
+
+* **🔒 UPDATE locks in EVERYTHING**: configure anywhere — engine, narrator + dialogue voices, split mode, pacing, pitch, narrator balance, benders, DSP rack, symbol shield, pause timing — then tap `UPDATE` on any saved profile and it captures the whole current setup. Re-using an existing profile name on SAVE also updates it in place (no duplicates). The Active Voice Profile bar now lists only DEFAULT + your own profiles; the vibe presets keep living in the Rulebook where they act as text-bender personalities.
+* **📌 Saved profiles are drift-immune**: the boot healer, engine eject/install healing and model-install healing used to silently rewrite a saved profile's voices whenever a pack was not currently available. Custom voice-setup profiles are now never silently touched — the router fails soft while an engine is ejected, and restoring a profile whose pack is missing fails LOUD ("voice X is not installed right now") instead of quietly changing your setup.
+* **👂 The stale-echo hijack is dead**: AOSP readers cache the engine default voice name and echo it back on every utterance — after a profile switch that stale echo used to override the profile's narrator voice (the "my split voices won't apply" report). The new PURE `PurrVoiceEchoGuard` plus a persisted memo of the last issued default voice means the PROFILE wins; deliberate OS voice picks still win (system contract kept).
+* **🧪 11 new JVM tests**: the exact save -> switch -> reselect replay (engine + both voices + split + pacing + pitch + narrator balance all restored), same-name update-in-place, UPDATE-push into a non-active profile, built-in refusal, reload immunity for non-catalog voices, cartridge-eject immunity, echo-memo persistence, and the four-case `PurrVoiceEchoGuardTest`.
+
+### 📦 Android APK Packages (Attached Below)
+
+1. **`PURR-Engine_V2.9.1_Android.apk`** — Signed release Android APK (`com.projectmika.purrtts`).
+
+---
+
+
 # 🌌 PURR-TTS v2.9.0 // The Duet Vault
 
 ### 🐾 Your voices, exactly where you left them

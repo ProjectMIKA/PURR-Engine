@@ -15,6 +15,7 @@ import com.projectmika.purrtts.core.purr.PurrDspProcessor
 import com.projectmika.purrtts.core.purr.PurrProfile
 import com.projectmika.purrtts.core.purr.PurrProfileRepository
 import com.projectmika.purrtts.core.purr.PurrTextProcessor
+import com.projectmika.purrtts.core.purr.PurrVoiceEchoGuard
 import com.projectmika.purrtts.core.purr.PurrVoiceMatcher
 import com.projectmika.purrtts.engine.TtsBackendRouter
 import java.util.Locale
@@ -182,14 +183,20 @@ class PurrTtsService : TextToSpeechService() {
         if (!ensureDependencies()) return "core_os_auto"
         val repo = repository ?: return "core_os_auto"
         val profile = repo.currentProfile
-        if (profile.primaryVoiceId.isNotBlank()) return profile.primaryVoiceId
-        val targetLang = normalizeLangTag(lang, country).substringBefore('-')
-        val matched = PurrVoiceMatcher.assignVoice(
-            voices = activeEngineVoices(repo),
-            profile = profile,
-            preferredLanguage = targetLang
-        )
-        return matched?.id ?: "core_os_auto"
+        val voiceId = if (profile.primaryVoiceId.isNotBlank()) {
+            profile.primaryVoiceId
+        } else {
+            val targetLang = normalizeLangTag(lang, country).substringBefore('-')
+            PurrVoiceMatcher.assignVoice(
+                voices = activeEngineVoices(repo),
+                profile = profile,
+                preferredLanguage = targetLang
+            )?.id ?: "core_os_auto"
+        }
+        // ✨ v2.9.1: memo the issued default so a client-cached STALE echo can never
+        // override a saved profile's narrator voice (PurrVoiceEchoGuard below).
+        repo.noteDefaultVoiceIssued(voiceId)
+        return voiceId
     }
 
     override fun onStop() {
@@ -341,8 +348,14 @@ class PurrTtsService : TextToSpeechService() {
 
     private fun resolveEffectiveProfile(repo: PurrProfileRepository, request: SynthesisRequest): PurrProfile {
         val base = repo.currentProfile
-        val requestedVoice = request.voiceName
-        if (!requestedVoice.isNullOrBlank() && requestedVoice != base.primaryVoiceId) {
+        // ✨ v2.9.1 LOCK-IN LAW: an explicit OS voice pick still wins, but a STALE echo of
+        // the last-issued default voice never overrides a saved profile (PurrVoiceEchoGuard).
+        val requestedVoice = PurrVoiceEchoGuard.resolveRequestedVoice(
+            profilePrimaryVoiceId = base.primaryVoiceId,
+            requestedVoiceName = request.voiceName,
+            lastIssuedDefaultVoiceName = repo.state.value.lastIssuedDefaultVoiceName
+        )
+        if (requestedVoice != null) {
             val match = activeEngineVoices(repo).firstOrNull { it.id == requestedVoice }
             if (match != null && (repo.isCartridgeSlotted(match.cartridgeId) || match.cartridgeId == base.selectedCartridgeId)) {
                 return base.copy(

@@ -133,27 +133,108 @@ class PurrProfileRepository(filesDir: File) {
         updateState { s -> s.copy(vramResidency = transform(s.vramResidency)) }
     }
 
-    fun saveAsNewProfile(name: String, includeVoiceSetup: Boolean = true) {
+    /**
+     * ✨ v2.9.1 LOCK-IN LAW: saving under an existing CUSTOM profile name UPDATES that
+     * profile in place (stable id, no duplicates) — "lock in what I have right now".
+     * Returns true when a NEW profile was created, false when an existing one was updated.
+     */
+    fun saveAsNewProfile(name: String, includeVoiceSetup: Boolean = true): Boolean {
         val cleanName = name.trim()
-        if (cleanName.isEmpty()) return
+        if (cleanName.isEmpty()) return false
         val newId = "custom_${cleanName.lowercase().replace(Regex("[^a-z0-9]+"), "_")}_${System.currentTimeMillis() % 10000}"
+        var created = true
         updateState { s ->
-            val clone = currentProfile.copy(
-                id = newId,
-                name = cleanName,
-                badgeTag = "CUSTOM",
-                summary = if (includeVoiceSetup) {
-                    "User-saved PURR voice profile (engine + voices + split setup)"
-                } else {
-                    "User-saved PURR profile"
-                },
-                carriesVoiceSetup = includeVoiceSetup
-            )
-            s.copy(
-                activeProfileId = newId,
-                profiles = s.profiles + clone
-            )
+            val existing = s.profiles.firstOrNull {
+                it.badgeTag == "CUSTOM" && it.name.equals(cleanName, ignoreCase = true)
+            }
+            if (existing != null) {
+                created = false
+                val merged = currentProfile.copy(
+                    id = existing.id,
+                    name = existing.name,
+                    badgeTag = existing.badgeTag,
+                    summary = if (includeVoiceSetup) {
+                        "User-saved PURR voice profile (engine + voices + split setup)"
+                    } else {
+                        "User-saved PURR profile"
+                    },
+                    carriesVoiceSetup = includeVoiceSetup
+                )
+                s.copy(
+                    activeProfileId = existing.id,
+                    profiles = s.profiles.map { if (it.id == existing.id) merged else it }
+                )
+            } else {
+                val clone = currentProfile.copy(
+                    id = newId,
+                    name = cleanName,
+                    badgeTag = "CUSTOM",
+                    summary = if (includeVoiceSetup) {
+                        "User-saved PURR voice profile (engine + voices + split setup)"
+                    } else {
+                        "User-saved PURR profile"
+                    },
+                    carriesVoiceSetup = includeVoiceSetup
+                )
+                s.copy(
+                    activeProfileId = newId,
+                    profiles = s.profiles + clone
+                )
+            }
         }
+        return created
+    }
+
+    /**
+     * ✨ v2.9.1 LOCK-IN LAW: pushes the CURRENT active setup (the entire PurrProfile)
+     * into an existing CUSTOM profile — configure anywhere, tap UPDATE, it is locked.
+     * The active profile stays active; a custom that is ALREADY active live-tracks every edit and
+     * needs no snapshot. Built-in vibe presets are refused (curated defaults, not user data).
+     */
+    fun updateProfileSnapshot(profileId: String): Boolean {
+        var updated = false
+        updateState { s ->
+            val target = s.profiles.firstOrNull { it.id == profileId } ?: return@updateState s
+            if (target.badgeTag != "CUSTOM") return@updateState s
+            if (profileId == s.activeProfileId) return@updateState s
+            val current = s.profiles.firstOrNull { it.id == s.activeProfileId } ?: return@updateState s
+            val snapshot = current.copy(
+                id = target.id,
+                name = target.name,
+                badgeTag = target.badgeTag,
+                summary = "User-saved PURR voice profile (engine + voices + split setup)",
+                carriesVoiceSetup = true
+            )
+            updated = true
+            s.copy(profiles = s.profiles.map { if (it.id == profileId) snapshot else it })
+        }
+        return updated
+    }
+
+    /**
+     * ✨ v2.9.1 OS ECHO MEMO: records the default voice name handed to the framework so
+     * a stale cached echo can never override a saved profile's narrator voice (PurrVoiceEchoGuard).
+     */
+    fun noteDefaultVoiceIssued(voiceId: String) {
+        if (voiceId.isBlank()) return
+        updateState { s ->
+            if (s.lastIssuedDefaultVoiceName == voiceId) s else s.copy(lastIssuedDefaultVoiceName = voiceId)
+        }
+    }
+
+    /**
+     * ✨ v2.9.1: stored voice ids that are NOT currently available — lets the UI
+     * fail LOUD on restore instead of letting a silent healer rewrite the snapshot.
+     * OS/system and LAN-proxy pseudo-voices are always available.
+     */
+    fun unavailableVoiceIds(profile: PurrProfile): List<String> {
+        val available = allAvailableVoices().map { it.id }.toSet()
+        fun missing(id: String): Boolean =
+            id.isNotBlank() &&
+                !id.startsWith("core_os") &&
+                !id.startsWith("proxy_") &&
+                id !in available
+        return listOf(profile.primaryVoiceId, profile.dialogueVoiceId).filter(::missing)
     }
 
     // ✨ MIKA'S FAVORITE VOICES (v2.9.0): GLOBAL heart set — survives vibe swaps " + DASH +
@@ -212,6 +293,10 @@ class PurrProfileRepository(filesDir: File) {
                 null
             }
             val nextProfiles = s.profiles.map { p ->
+                // ✨ v2.9.1 LOCK-IN LAW: saved voice-setup profiles are immune to engine
+                // slot/eject healing — the snapshot keeps its engine even while ejected (the
+                // router fails soft to CORE_OS until it is re-slotted).
+                if (p.carriesVoiceSetup) return@map p
                 val needsSwitchOnEject = !slotted && p.selectedCartridgeId == cartridgeId
                 val resolvedFallback = if (needsSwitchOnEject) fallbackCart else null
                 val needsSubHeal = slotted && p.selectedCartridgeId == cartridgeId &&
@@ -564,7 +649,9 @@ class PurrProfileRepository(filesDir: File) {
                 val preferredForBundle = avail.filter { it.requiredSubCartridgeId == specId }
                     .ifEmpty { voicesForHub }
                 val healedProfiles = provisional.profiles.map { p ->
+                    // ✨ v2.9.1: custom voice-setup profiles never auto-heal voice fields.
                     if (p.id == provisional.activeProfileId &&
+                        !p.carriesVoiceSetup &&
                         p.selectedCartridgeId == targetHub &&
                         (p.primaryVoiceId == "core_os_auto" || avail.none { it.id == p.primaryVoiceId })
                     ) {
@@ -890,7 +977,10 @@ class PurrProfileRepository(filesDir: File) {
                 // Isolate primary & dialogue voices strictly to cloneFixed.selectedCartridgeId (and heal Manga Cast bleed)
                 val cartVoices = nonMangaVoices.filter { it.cartridgeId == cloneFixed.selectedCartridgeId }
                     .ifEmpty { PurrDefaultPresets.builtInVoices().filter { it.cartridgeId == cloneFixed.selectedCartridgeId } }
-                if (cartVoices.isEmpty()) {
+                // ✨ v2.9.1 LOCK-IN LAW: a user-SAVED voice-setup profile is never silently
+                // rewritten at boot. Its stored engine/voices are sacred; an unavailable pack surfaces
+                // as the honest restore warning (TtsForgeViewModel) instead of silent drift.
+                if (cloneFixed.carriesVoiceSetup || cartVoices.isEmpty()) {
                     cloneFixed
                 } else {
                     val isCoreOsSysPrimary = cloneFixed.selectedCartridgeId == "rom_core_os" &&

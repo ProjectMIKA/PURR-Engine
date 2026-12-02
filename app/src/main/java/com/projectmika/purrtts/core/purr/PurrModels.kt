@@ -1065,7 +1065,14 @@ data class PurrForgeState(
     // shield, hallucination shredder) stays ON — output stays coherent spoken words (fail-soft
     // doctrine #1). If the raw read is simply preferred, saving it as a voice profile is the
     // persistent alternative.
-    val enhancementsMasterBypass: Boolean = false
+    val enhancementsMasterBypass: Boolean = false,
+    // ✨ v2.9.1 OS DEFAULT-VOICE ECHO MEMO: the last voice name handed to the framework
+    // via onGetDefaultVoiceNameFor(). AOSP readers CACHE that name and echo it back as
+    // SynthesisRequest.voiceName on every utterance — after a profile switch the echo is
+    // STALE and used to silently override the profile's narrator voice in resolveEffectiveProfile.
+    // PurrVoiceEchoGuard compares against this memo and lets the PROFILE win. Persisted so a
+    // service restart does not re-open the hijack window.
+    val lastIssuedDefaultVoiceName: String = ""
 )
 
 /**
@@ -1076,6 +1083,34 @@ data class PurrForgeState(
  * comma-stripping & micro-chunking make them sound worse, so PURR enhancers automatically switch
  * to Neural Pure Mode when active.
  */
+/**
+ * ✨ v2.9.1 VOICE-SETUP LOCK-IN LAW " + SPARK +
+ * `resolveEffectiveProfile` honors `SynthesisRequest.voiceName` so apps that deliberately
+ * `setVoice()` keep working. But AOSP clients also echo the engine’s DEFAULT voice name back
+ * on every request, and readers cache it at session start — after the user switches to a
+ * saved voice profile, that stale echo no longer matches the profile and used to OVERRIDE the
+ * profile’s narrator voice (the "my split voices won’t apply" report). This guard is the
+ * pure decision: a requested voice equal to the last-issued default is an ECHO and never
+ * overrides the profile; any other requested voice is an explicit pick and wins (OS contract).
+ */
+object PurrVoiceEchoGuard {
+
+    /**
+     * Returns the voice id the request is allowed to override with, or null when the profile
+     * primary should win (blank request, request already equals the primary, or stale echo).
+     */
+    fun resolveRequestedVoice(
+        profilePrimaryVoiceId: String,
+        requestedVoiceName: String?,
+        lastIssuedDefaultVoiceName: String
+    ): String? {
+        if (requestedVoiceName.isNullOrBlank()) return null
+        if (requestedVoiceName == profilePrimaryVoiceId) return null
+        if (lastIssuedDefaultVoiceName.isNotBlank() && requestedVoiceName == lastIssuedDefaultVoiceName) return null
+        return requestedVoiceName
+    }
+}
+
 object PurrNeuralBypass {
 
     private val ADVANCED_CARTRIDGES = setOf(

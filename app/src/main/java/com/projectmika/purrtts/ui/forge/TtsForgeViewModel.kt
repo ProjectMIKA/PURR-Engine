@@ -487,17 +487,39 @@ class TtsForgeViewModel(application: Application) : AndroidViewModel(application
 
     fun selectProfile(profileId: String) {
         repository.selectProfile(profileId)
-        showToast("Preset [${repository.currentProfile.name}] active!")
+        val profile = repository.currentProfile
+        // ✨ v2.9.1: fail LOUD when a saved setup references voices that are not
+        // installed right now — the snapshot stays untouched, but the user must know why it
+        // sounds different.
+        val missing = if (profile.carriesVoiceSetup) repository.unavailableVoiceIds(profile) else emptyList()
+        showToast(
+            when {
+                missing.isNotEmpty() -> "Profile [${profile.name}] applied — voice ${missing.first()} is not installed right now"
+                profile.carriesVoiceSetup -> "Voice profile [${profile.name}] active // locked setup restored"
+                else -> "Preset [${profile.name}] active!"
+            }
+        )
     }
 
     fun saveAsNewProfile(name: String, includeVoiceSetup: Boolean = true) {
-        repository.saveAsNewProfile(name, includeVoiceSetup)
+        val created = repository.saveAsNewProfile(name, includeVoiceSetup)
         showToast(
-            if (includeVoiceSetup) {
-                "Saved voice profile [$name] // engine + voices + split setup restored with it"
-            } else {
-                "Saved preset [$name]"
+            when {
+                !created -> "Profile [${name.trim()}] updated in place // current setup locked in"
+                includeVoiceSetup -> "Saved voice profile [$name] // engine + voices + split setup locked in"
+                else -> "Saved preset [$name]"
             }
+        )
+    }
+
+    // ✨ v2.9.1 LOCK-IN LAW: push the CURRENT active setup into an existing custom
+    // profile — configure anywhere, tap UPDATE on your profile, it is locked.
+    fun updateProfileSnapshot(profileId: String) {
+        val updated = repository.updateProfileSnapshot(profileId)
+        val name = repository.state.value.profiles.firstOrNull { it.id == profileId }?.name ?: "Profile"
+        showToast(
+            if (updated) "Profile [$name] updated with the current setup"
+            else "Profile [$name] is already active and live-tracks your edits"
         )
     }
 

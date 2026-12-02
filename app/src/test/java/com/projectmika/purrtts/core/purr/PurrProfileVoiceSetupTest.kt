@@ -104,4 +104,161 @@ class PurrProfileVoiceSetupTest {
             dir.deleteRecursively()
         }
     }
+
+    // ✨ v2.9.1 LOCK-IN LAW ''—'' the exact reported replay: save a split setup, configure
+    // elsewhere, re-select the custom profile, EVERYTHING speech-related returns.
+    @Test
+    fun `saved split setup survives save switch reselect replay`() {
+        val (repo, dir) = newRepo()
+        try {
+            repo.updateActiveProfile {
+                it.copy(
+                    enableDualVoiceSplit = true,
+                    primaryVoiceId = "voice_n",
+                    dialogueVoiceId = "voice_d",
+                    baseSpeed = 0.9f,
+                    basePitch = 1.05f,
+                    narrationRateMultiplier = 0.88f,
+                    narrationVolumeMultiplier = 0.62f
+                )
+            }
+            assertTrue(repo.saveAsNewProfile("Duet", includeVoiceSetup = true))
+            val customId = repo.currentProfile.id
+
+            repo.selectProfile("gachaswipe_default")
+            repo.updateActiveProfile {
+                it.copy(
+                    enableDualVoiceSplit = false,
+                    primaryVoiceId = "voice_x",
+                    dialogueVoiceId = "voice_y",
+                    baseSpeed = 1.2f,
+                    basePitch = 0.95f,
+                    narrationRateMultiplier = 1.0f,
+                    narrationVolumeMultiplier = 1.0f
+                )
+            }
+
+            repo.selectProfile(customId)
+            val restored = repo.currentProfile
+            assertTrue(restored.enableDualVoiceSplit)
+            assertEquals("voice_n", restored.primaryVoiceId)
+            assertEquals("voice_d", restored.dialogueVoiceId)
+            assertEquals(0.9f, restored.baseSpeed, 0.0001f)
+            assertEquals(1.05f, restored.basePitch, 0.0001f)
+            assertEquals(0.88f, restored.narrationRateMultiplier, 0.0001f)
+            assertEquals(0.62f, restored.narrationVolumeMultiplier, 0.0001f)
+        } finally {
+            dir.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun `same-name save updates the existing custom profile in place`() {
+        val (repo, dir) = newRepo()
+        try {
+            repo.updateActiveProfile { it.copy(primaryVoiceId = "voice_one") }
+            assertTrue(repo.saveAsNewProfile("Locked", includeVoiceSetup = true))
+            val stableId = repo.currentProfile.id
+            val profileCount = repo.state.value.profiles.size
+
+            repo.updateActiveProfile { it.copy(primaryVoiceId = "voice_two", baseSpeed = 0.85f) }
+            assertFalse(repo.saveAsNewProfile("locked", includeVoiceSetup = true))
+
+            assertEquals(stableId, repo.currentProfile.id)
+            assertEquals(profileCount, repo.state.value.profiles.size)
+            assertEquals("voice_two", repo.currentProfile.primaryVoiceId)
+            assertEquals(0.85f, repo.currentProfile.baseSpeed, 0.0001f)
+        } finally {
+            dir.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun `updateProfileSnapshot pushes the active setup into a non-active custom`() {
+        val (repo, dir) = newRepo()
+        try {
+            repo.updateActiveProfile { it.copy(primaryVoiceId = "voice_a") }
+            repo.saveAsNewProfile("Target", includeVoiceSetup = true)
+            val targetId = repo.currentProfile.id
+
+            repo.selectProfile("gachaswipe_default")
+            repo.updateActiveProfile { it.copy(primaryVoiceId = "voice_b", baseSpeed = 0.8f) }
+
+            assertTrue(repo.updateProfileSnapshot(targetId))
+            val target = repo.state.value.profiles.first { it.id == targetId }
+            assertEquals("voice_b", target.primaryVoiceId)
+            assertEquals(0.8f, target.baseSpeed, 0.0001f)
+            // The active profile is untouched by an update-push.
+            assertEquals("gachaswipe_default", repo.state.value.activeProfileId)
+        } finally {
+            dir.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun `updateProfileSnapshot refuses built-in profiles`() {
+        val (repo, dir) = newRepo()
+        try {
+            repo.updateActiveProfile { it.copy(primaryVoiceId = "voice_a") }
+            repo.saveAsNewProfile("Mine", includeVoiceSetup = true)
+            assertFalse(repo.updateProfileSnapshot("gachaswipe_default"))
+        } finally {
+            dir.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun `custom snapshot survives a repository reload with non-catalog voices`() {
+        val (repo, dir) = newRepo()
+        try {
+            repo.updateActiveProfile { it.copy(primaryVoiceId = "voice_saved", dialogueVoiceId = "voice_saved_d") }
+            repo.saveAsNewProfile("ReloadLock", includeVoiceSetup = true)
+
+            val reloaded = PurrProfileRepository(dir)
+            val restored = reloaded.state.value.profiles.first { it.name == "ReloadLock" }
+            assertEquals("voice_saved", restored.primaryVoiceId)
+            assertEquals("voice_saved_d", restored.dialogueVoiceId)
+        } finally {
+            dir.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun `custom snapshot is immune to cartridge slot healing`() {
+        val (repo, dir) = newRepo()
+        try {
+            repo.updateActiveProfile {
+                it.copy(
+                    selectedCartridgeId = "rom_kokoro_sherpa",
+                    primaryVoiceId = "af_bella",
+                    dialogueVoiceId = "af_sarah",
+                    enableDualVoiceSplit = true
+                )
+            }
+            repo.saveAsNewProfile("Immune", includeVoiceSetup = true)
+            val customId = repo.currentProfile.id
+
+            repo.setCartridgeSlotted("rom_kokoro_sherpa", false)
+
+            val snapshot = repo.state.value.profiles.first { it.id == customId }
+            assertEquals("rom_kokoro_sherpa", snapshot.selectedCartridgeId)
+            assertEquals("af_bella", snapshot.primaryVoiceId)
+            assertEquals("af_sarah", snapshot.dialogueVoiceId)
+            assertTrue(snapshot.enableDualVoiceSplit)
+        } finally {
+            dir.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun `default voice echo memo persists across repository instances`() {
+        val (repo, dir) = newRepo()
+        try {
+            repo.noteDefaultVoiceIssued("af_bella")
+            val reloaded = PurrProfileRepository(dir)
+            assertEquals("af_bella", reloaded.state.value.lastIssuedDefaultVoiceName)
+        } finally {
+            dir.deleteRecursively()
+        }
+    }
 }

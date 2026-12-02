@@ -500,6 +500,7 @@ fun TtsForgeScreen(
                                             profiles = forgeState.profiles,
                                             activeProfile = activeProfile,
                                             onSelect = { viewModel.selectProfile(it) },
+                                            onUpdate = { viewModel.updateProfileSnapshot(it) },
                                             onRequestDelete = { pendingDeleteProfileId = it }
                                         )
                                     }
@@ -1580,10 +1581,17 @@ private fun SaveProfileDialog(
             }
             Text(
                 text = if (includeVoiceSetup) {
-                    "// Switching to this profile restores its saved engine, primary & dialogue voices, and split mode."
+                    "// Locks EVERYTHING speech: engine, primary + dialogue voices, split mode, pacing, pitch, narrator balance, benders, DSP rack, symbol shield and pause timing. Switching back restores all of it."
                 } else {
-                    "// Vibe-only: your current engine and voices carry over when you switch to this preset."
+                    "// Text-bender preset only: your current engine and voices carry over when you switch to it."
                 },
+                color = MikaColors.DimText,
+                fontFamily = FontFamily.Monospace,
+                fontSize = 8.5.sp,
+                lineHeight = 12.sp
+            )
+            Text(
+                text = "// Reusing an existing profile name updates it in place — no duplicates.",
                 color = MikaColors.DimText,
                 fontFamily = FontFamily.Monospace,
                 fontSize = 8.5.sp,
@@ -1612,6 +1620,7 @@ private fun ProfileDropdownRow(
     profiles: List<PurrProfile>,
     activeProfile: PurrProfile,
     onSelect: (String) -> Unit,
+    onUpdate: (String) -> Unit,
     onRequestDelete: (String) -> Unit
 ) {
     var expanded by remember { mutableStateOf(false) }
@@ -1668,7 +1677,69 @@ private fun ProfileDropdownRow(
                     .border(1.dp, MikaColors.NeonPurple.copy(alpha = 0.3f), RoundedCornerShape(6.dp))
                     .padding(vertical = 4.dp)
             ) {
-                profiles.forEach { profile ->
+                // ✨ v2.9.1: the bar lists ONLY the built-in DEFAULT baseline + the user's
+                // own saved voice profiles. Vibe presets keep living in the Rulebook where they act
+                // as text-bender personalities.
+                val defaultSelected = activeProfile.id == DEFAULT_PROFILE_ID
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(if (defaultSelected) MikaColors.NeonPurple.copy(alpha = 0.16f) else Color.Transparent)
+                        .clickable {
+                            onSelect(DEFAULT_PROFILE_ID)
+                            expanded = false
+                        }
+                        .padding(horizontal = 12.dp, vertical = 9.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    MikaCyberIcon(
+                        type = if (defaultSelected) CyberIconType.CHECK else CyberIconType.DUAL_MASKS,
+                        tint = MikaColors.NeonPurple,
+                        size = 12.dp
+                    )
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "DEFAULT",
+                            color = if (defaultSelected) MikaColors.NeonPurple else MikaColors.CyanWhite,
+                            fontFamily = FontFamily.Monospace,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 10.5.sp,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Text(
+                            text = "// built-in baseline benders, your current voices carry over",
+                            color = MikaColors.DimText,
+                            fontFamily = FontFamily.Monospace,
+                            fontSize = 8.5.sp,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                    if (defaultSelected) {
+                        Text(
+                            text = "ACTIVE",
+                            color = MikaColors.NeonPurple,
+                            fontFamily = FontFamily.Monospace,
+                            fontWeight = FontWeight.Black,
+                            fontSize = 8.5.sp,
+                            letterSpacing = 1.0.sp
+                        )
+                    }
+                }
+                val customProfiles = profiles.filter { it.badgeTag == "CUSTOM" }
+                if (customProfiles.isEmpty()) {
+                    Text(
+                        text = "// No saved voice profiles yet — tap + SAVE_PROFILE to lock in your current setup.",
+                        color = MikaColors.DimText,
+                        fontFamily = FontFamily.Monospace,
+                        fontSize = 8.5.sp,
+                        lineHeight = 12.sp,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                    )
+                }
+                customProfiles.forEach { profile ->
                     val isSelected = profile.id == activeProfile.id
                     Row(
                         modifier = Modifier
@@ -1705,6 +1776,25 @@ private fun ProfileDropdownRow(
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
+                        }
+                        if (!isSelected) {
+                            // ✨ v2.9.1 LOCK-IN: pushes the CURRENT setup into this profile.
+                            Box(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(4.dp))
+                                    .border(1.dp, MikaColors.TerminalGreen.copy(alpha = 0.55f), RoundedCornerShape(4.dp))
+                                    .clickable { onUpdate(profile.id) }
+                                    .padding(horizontal = 6.dp, vertical = 3.dp)
+                            ) {
+                                Text(
+                                    text = "UPDATE",
+                                    color = MikaColors.TerminalGreen,
+                                    fontFamily = FontFamily.Monospace,
+                                    fontWeight = FontWeight.Black,
+                                    fontSize = 8.sp,
+                                    letterSpacing = 0.5.sp
+                                )
+                            }
                         }
                         if (profile.badgeTag == "CUSTOM" && !isSelected) {
                             Box(
@@ -2162,3 +2252,6 @@ private fun QuickResidencyFlushDialog(
         }
     }
 }
+
+// ✨ v2.9.1: the built-in baseline profile the DEFAULT row maps to.
+private const val DEFAULT_PROFILE_ID = "gachaswipe_default"
