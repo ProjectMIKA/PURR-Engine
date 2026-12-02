@@ -14,9 +14,9 @@ import org.junit.Test
  */
 class PurrDialogueSessionTest {
 
-    private val dq = '\'"'
-    private val ldq = '\'“'
-    private val rdq = '\'”'
+    private val dq = '"'
+    private val ldq = '“'
+    private val rdq = '”'
 
     @Test
     fun `complete quote pair inside one utterance classifies as dialogue`() {
