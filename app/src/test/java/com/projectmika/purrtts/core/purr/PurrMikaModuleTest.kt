@@ -35,7 +35,19 @@ class PurrMikaModuleTest {
 
     @Test
     fun `letter law pronounces letter-prefixed real words correctly`() {
-        assertEquals("ecks-ray", PurrTextProcessor.pronounceLetterHyphenPrefixes("X-ray"))
+        // Letter-name compounds already read correctly on every engine - the law must not
+        // touch them (only stutter-shaped prefixes are rescued).
+        assertEquals("X-ray", PurrTextProcessor.pronounceLetterHyphenPrefixes("X-ray"))
+        assertEquals("T-shirt", PurrTextProcessor.pronounceLetterHyphenPrefixes("T-shirt"))
+        assertEquals("V-neck", PurrTextProcessor.pronounceLetterHyphenPrefixes("V-neck"))
+    }
+
+    @Test
+    fun `letter law leaves vowel stutters for the organic stutter translator`() {
+        // "O-oh" is a vowel stutter: the letter name ("oh") already IS the right sound, and
+        // the organic stutter translator owns that path (-> "oh-oh" when stutters are on).
+        assertEquals("O-oh", PurrTextProcessor.pronounceLetterHyphenPrefixes("O-oh"))
+        assertEquals("A-ah", PurrTextProcessor.pronounceLetterHyphenPrefixes("A-ah"))
     }
 
     // -------------------- catalog + shipped voices --------------------

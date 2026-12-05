@@ -48,10 +48,10 @@ class PurrPremiumCatalogTest {
         assertEquals(8, appsModules.size)
         val expectedAppCodes = (1..7).map { idx -> "APP-%02d".format(idx) } + "CLN-05"
         assertEquals(expectedAppCodes.sorted(), appsModules.map { it.romCode }.sorted())
-        assertEquals(6, toolsModules.size)
+        assertEquals(7, toolsModules.size)
         assertEquals(
-            (1..6).map { idx -> "TOOL-%02d".format(idx) },
-            toolsModules.map { it.romCode }
+            ((1..6).map { idx -> "TOOL-%02d".format(idx) } + "MIKA-01").sorted(),
+            toolsModules.map { it.romCode }.sorted()
         )
         val defaultState = PurrForgeState()
         val themeTool = toolsModules.first { it.id == "tool_theme_engine" }

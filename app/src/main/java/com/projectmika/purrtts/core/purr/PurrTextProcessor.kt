@@ -637,10 +637,6 @@ object PurrTextProcessor {
             clean = regex.replace(clean) { rule.replacement }
         }
 
-        // MIKA'S LETTER-PREFIX PRONUNCIATION LAW (v2.10.0): always-on, runs before the
-        // compound-hyphen normalizer so "W-wait" -> "wuh-wait" (never "double u wait").
-        clean = pronounceLetterHyphenPrefixes(clean)
-
         // Normalize compound non-stutter hyphenated words (co-worker -> co worker, twenty-five -> twenty five)
         if (profile.enableSymbolShield) {
             clean = COMPOUND_HYPHEN_REGEX.replace(clean) { m ->
@@ -653,6 +649,14 @@ object PurrTextProcessor {
                 if (isHonorific || isDigraphStutter) m.value else "$left "
             }
         }
+
+        // MIKA'S LETTER-PREFIX PRONUNCIATION LAW (v2.10.0): always-on phonetic rescue for
+        // stutter-shaped consonant prefixes the clone engines read as LETTER NAMES
+        // ("W-wait" -> "wuh-wait", never "double u wait"). Runs AFTER the compound-hyphen
+        // normalizer so its 2+ letter output ("wuh-wait") can never be re-split into two
+        // words; letter-name compounds ("X-ray", "T-shirt", "V-neck") and vowel prefixes
+        // ("O-oh", "U-turn") are deliberately untouched - those already read correctly.
+        clean = pronounceLetterHyphenPrefixes(clean)
 
         if (profile.enableStutters) {
             // Organic Stutter Translator: strictly repeated-letter stutters (`w-what` -> `wuh-what`, `th-that` -> `thuh-that`)
@@ -719,16 +723,22 @@ object PurrTextProcessor {
 
     // =====================================================================================
     // MIKA'S LETTER-PREFIX PRONUNCIATION LAW (v2.10.0)
-    // An author-written single-letter stutter ("W-wait", "B-but") must never be read as a
+    // A stutter-shaped single-letter prefix ("W-wait", "B-but") must never be read as a
     // LETTER NAME ("double u wait") - the classic Qwen3 clone failure Master caught in the
-    // 0.6B A/B. Runs ALWAYS-ON (a pronunciation aid like slang, not style injection), so it
-    // survives the Neural Pure bypass. Two-letter prefixes ("co-worker") are untouched.
+    // 0.6B A/B. Fires only when the following word starts with the SAME letter (a stutter,
+    // not a letter-name compound) and only for consonants (vowels already read correctly).
+    // Runs ALWAYS-ON (a pronunciation aid like slang, not style injection) so it survives
+    // the Neural Pure bypass even with the stutter bender switched off. Two-letter prefixes
+    // ("co-worker") are untouched.
     // =====================================================================================
-    private val LETTER_HYPHEN_PREFIX_REGEX = Regex("\\b([A-Za-z])-(?=[A-Za-z])")
+    private val LETTER_HYPHEN_PREFIX_REGEX =
+        Regex("\\b([A-Za-z])-(?=\\1)", RegexOption.IGNORE_CASE)
+    private val VOWEL_LETTERS = setOf("a", "e", "i", "o", "u")
 
     fun pronounceLetterHyphenPrefixes(input: String): String =
         LETTER_HYPHEN_PREFIX_REGEX.replace(input) { m ->
-            val sound = PHONETIC_STUTTER_MAP[m.groupValues[1].lowercase()]
+            val letter = m.groupValues[1].lowercase()
+            val sound = if (letter in VOWEL_LETTERS) null else PHONETIC_STUTTER_MAP[letter]
             if (sound != null) "$sound-" else m.value
         }
 
