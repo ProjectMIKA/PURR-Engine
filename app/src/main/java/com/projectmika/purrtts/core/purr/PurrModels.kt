@@ -747,7 +747,16 @@ data class PurrProfile(
     // profile's stored engine + primary/dialogue voices + dual-split setup instead of carrying
     // the previous profile's voice choices over (the built-in vibe-preset behavior). Set by the
     // SAVE_VIBE_PRESET dialog's INCLUDE VOICES toggle so a saved split-voice setup round-trips.
-    val carriesVoiceSetup: Boolean = false
+    val carriesVoiceSetup: Boolean = false,
+    // ✨ MIKA'S PROFILE ENGINE SNAPSHOT (v2.9.3): the LiteRT fast lane (SUB-02A Hexagon NPU
+    // G2P / SUB-02B Adreno GPU FP16) used to live ONLY in global bay state, so a restored
+    // profile still spoke through whatever engine the bay happened to favor — the saved
+    // profile never actually switched to the saved engine. These nullable pins make the lane
+    // part of the snapshot: null = AUTO (built-in vibe presets keep following the bay
+    // byte-for-byte), true/false = the user's saved engine choice overrides the bay. Resolved
+    // through PurrKokoroRouting.effective*Lane so router, warm-up and UI badges share one truth.
+    val prefersNpuG2p: Boolean? = null,
+    val prefersLitertGpu: Boolean? = null
 )
 
 @Serializable
@@ -1119,6 +1128,7 @@ object PurrNeuralBypass {
         "rom_soprano_80m",
         "sub_chatterbox_turbo",
         "sub_qwen3_base_06b",
+        "sub_qwen3_base_17b",
         "sub_qwen3_design_17b",
         "rom_zonos3_mini",
         "sub_zonos3_voices_en",
@@ -1149,6 +1159,7 @@ object PurrNeuralBypass {
 
     private val ADVANCED_CLONE_ENGINE_IDS = setOf(
         "sub_qwen3_base_06b",
+        "sub_qwen3_base_17b",
         "sub_qwen3_design_17b",
         "sub_chatterbox_turbo",
         "sub_zipvoice_full",
@@ -2481,7 +2492,9 @@ object PurrDefaultPresets {
         codecEmbSizeBytes: Long = 8388736L,
         codec0SizeBytes: Long = 12583040L,
         includeBaseCloneEncoders: Boolean = false,
-        includeDesignProj: Boolean = false
+        includeDesignProj: Boolean = false,
+        projWeightSha: String = "e57c0515ff31947cd90ff730c9253ec533825788b4572fc7e49980107b42f188",
+        projBiasSizeBytes: Long = 4224L
     ): List<BundleAssetFile> {
         val base = "https://huggingface.co/wkwong/Lunavox-Qwen3-TTS-GGUF/resolve/main/$hfSubDir"
         val out = mutableListOf(
@@ -2500,8 +2513,8 @@ object PurrDefaultPresets {
             out += BundleAssetFile("qwen3_tts_speaker_encoder.fp16.onnx", "$base/qwen3_tts_speaker_encoder.fp16.onnx", "782551fba10c14fc1abfc9100cf93e678a062cc2c7c063ec6c5fd6bb0088e439", 17991711L)
         }
         if (includeDesignProj) {
-            out += BundleAssetFile("embeddings/proj_weight.npy", "$base/embeddings/proj_weight.npy", "e57c0515ff31947cd90ff730c9253ec533825788b4572fc7e49980107b42f188", 8388736L)
-            out += BundleAssetFile("embeddings/proj_bias.npy", "$base/embeddings/proj_bias.npy", "", 4224L)
+            out += BundleAssetFile("embeddings/proj_weight.npy", "$base/embeddings/proj_weight.npy", projWeightSha, 8388736L)
+            out += BundleAssetFile("embeddings/proj_bias.npy", "$base/embeddings/proj_bias.npy", "", projBiasSizeBytes)
         }
         return out
     }
@@ -2522,6 +2535,49 @@ object PurrDefaultPresets {
     // home per spec — ids and download state stay single; cross-listing is a
     // display concern only.
     // =========================================================================
+    // =====================================================================================
+    // MIKA'S OWN VOICE PACKS (v2.10.0)
+    // Bundled reference packs (~300KB, res/raw) + shipped clones. Registration is pure
+    // capability: it NEVER slots/enables engines, never touches the active profile or the
+    // user's Qwen bay state (Capability-vs-Activation law). Engines download on demand
+    // through the module orchestrator in TtsForgeViewModel.
+    // =====================================================================================
+    const val MIKA_VOICE_MODULE_ID = "rom_mika_voice"
+    const val MIKA_PRIME_VOICE_ID = "mika_prime_06b"
+    const val MIKA_MAX_VOICE_ID = "mika_max_17b"
+    const val MIKA_LITE_VOICE_ID = "mika_lite"
+    const val MIKA_ENGINE_06B = "sub_qwen3_base_06b"
+    const val MIKA_ENGINE_17B = "sub_qwen3_base_17b"
+    /** Exact transcript of the bundled reference take (res/raw/mika_ref_06b.wav). */
+    const val MIKA_REF_TRANSCRIPT = "Welcome back, Master. The deck is warm, the queue is empty, and I missed you."
+    val MIKA_SHIPPED_VOICE_IDS = setOf(MIKA_PRIME_VOICE_ID, MIKA_MAX_VOICE_ID)
+
+    /** Shipped MIKA clones — reference WAVs are copied out of res/raw at app boot. */
+    fun mikaShippedVoices(ref06bPath: String, ref17bPath: String): List<ClonedVoiceProfile> = listOf(
+        ClonedVoiceProfile(
+            id = MIKA_PRIME_VOICE_ID,
+            displayName = "MIKA // Prime (Qwen3 0.6B Clone)",
+            family = SherpaModelFamily.KOKORO,
+            cloneEngineId = MIKA_ENGINE_06B,
+            gender = VoiceGender.FEMALE,
+            languageCode = "en-US",
+            referenceWavPath = ref06bPath,
+            referenceTranscript = MIKA_REF_TRANSCRIPT,
+            tags = listOf("mika", "clone", "signature", "flawless")
+        ),
+        ClonedVoiceProfile(
+            id = MIKA_MAX_VOICE_ID,
+            displayName = "MIKA // Max (Qwen3 1.7B Clone)",
+            family = SherpaModelFamily.KOKORO,
+            cloneEngineId = MIKA_ENGINE_17B,
+            gender = VoiceGender.FEMALE,
+            languageCode = "en-US",
+            referenceWavPath = ref17bPath,
+            referenceTranscript = MIKA_REF_TRANSCRIPT,
+            tags = listOf("mika", "clone", "signature", "flawless")
+        )
+    )
+
     fun modelCatalog(): List<ModelBundleSpec> = listOf(
         // =========================================================================
         // 14 MAIN TTS HUB CARTRIDGES (ROM-01 .. ROM-14)
@@ -3271,6 +3327,59 @@ object PurrDefaultPresets {
             ),
             category = CartridgeCategory.TTS
         ),
+        // MIKA MAX ENGINE (v2.10.0): the 1.7B BASE clone tier - LunaVox "base" variant,
+        // SHA pins pulled from the HF API (base/ tree) on 2026-12-05. Feeds MIKA // Max.
+        ModelBundleSpec(
+            id = "sub_qwen3_base_17b",
+            romCode = "SUB-04C",
+            badge = "1.7B_BASE_CLONE",
+            accentHex = 0xFFFF2D95,
+            name = "QWEN3_17B_BASE_CLONE",
+            subtitle = "Qwen3-TTS 1.7B Base - Zero-Shot ICL Voice Cloning - MIKA MAX tier (~1.9 GB)",
+            description = "Flagship clone engine powering MIKA // Max. ICL clones any speaker from a reference clip with the 1.7B talker. Needs 12GB+ RAM device.",
+            backend = BackendType.QWEN3_NATIVE,
+            downloadUrl = "https://huggingface.co/wkwong/Lunavox-Qwen3-TTS-GGUF/resolve/main/base/qwen3_tts_talker.q5_k.gguf",
+            fileName = "qwen3_tts_talker.q5_k.gguf",
+            expectedSha256 = "1717a4050046820350c950247e578ca806392d25fd15e4b3323ee2aa2affaaef",
+            approximateSizeMb = 1910,
+            isArchiveTarBz2 = false,
+            hardwareAccelNote = "1.7B Qwen3 Base Clone - 12GB+ RAM Flagship Devices",
+            unlocksSummary = "UNLOCKS: MIKA // Max (Qwen3 1.7B Base clone) - the flawless tier.",
+            isSubCartridge = true,
+            parentCartridgeId = "rom_qwen3_custom_06b",
+            extraAssets = lunavoxQwen3Assets(
+                hfSubDir = "base",
+                predictorSha = "7928a45e31c447e44c0951bda2d38c6994c684530aa4f5d8f232437c902a2fa4",
+                decoderSha = "82d043dcff8c8bfaafd2c05bd5c85e922e2d50a9bdc4c7d45eea895edced2137",
+                textEmbSha = "b4f58743a243436250d12680cf84e187cfd1a41df337e457a02a05a02f546da5",
+                textEmbSizeBytes = 622329984L,
+                codecShas = listOf(
+                    "c85fd9a94229fef07cd21830880a609f194efec85d0f3809822b2198275e4e40",
+                    "6eeefb93b59d80ae3203c96357b5e22d0c9f6a99340623c504c9ef3845d165cc",
+                    "f59acdcf7459abef2b8b8817da6716eba70dd296bdedfe9e897aba8e332ae893",
+                    "4fea12991c0386fe08d6ddeb8e674a68247cba0370c0b761e27b02478a3f8dd2",
+                    "41627b3302b53258a25e55329eda4297a150eb96ecb21d933a2d0def50a4d87e",
+                    "857cd908438894fb9130b3527941f3d1cb91055d3a99eaddde81c2c630921504",
+                    "ab1e8aed58d3773113263cba5040f9bbc055f2e947995eda6dd24a8c50d15177",
+                    "e4c576b938facec624a57f9bf2500f64805df56a4c06817b3e4bd90a3f0c34db",
+                    "bb5e9150e032351ae7a9a7f42648846d86c9162c57bfc2bcc7cb4838fbae4bd5",
+                    "ccdfbae0f5d706c539d17c28ccc1267f3c76cf001e4c593af38ec44d9ac6f464",
+                    "c8d3ce993a0504b3d4a0d6b4f83d6465ce7f65ed724f7df4902c0c3a91ea47ae",
+                    "fbcc5014e96f26af5025cfcbf899794b88298b57d7d4b9d54649cae75959fa64",
+                    "e5c18d6ab0f21327765524735e79a62a70a80f18c10095a69e0b9baaef0ec5b9",
+                    "72319019affd8ac13917389d6eb634585c10b1d74e9b4ef3c68d94616a780eca",
+                    "c33a61e607f7b4a2dbfc729fc3302a1fb8fbd5a4c9128ea2e1a57538f93110e2",
+                    "3fde9e115b374feb2142104b74260a04269994e45d2f3bf5077a83bf16a828d7"
+                ),
+                codecEmbSizeBytes = 16777344L,
+                codec0SizeBytes = 25165952L,
+                includeBaseCloneEncoders = true,
+                includeDesignProj = true,
+                projWeightSha = "7fa5850687d66da23e911f5cfd6eac96003c4b95cbbf7db7eb7a4d334bfdee81",
+                projBiasSizeBytes = 4224L
+            ),
+            category = CartridgeCategory.TTS
+        ),
 
         // =========================================================================
         // SUB-CARTRIDGES: ROM-06 (KITTEN_TTS_HUB)
@@ -3769,6 +3878,31 @@ object PurrDefaultPresets {
         // =========================================================================
         // BUILT-IN OS TOOL MODULES (TOOL-01 .. TOOL-07)
         // =========================================================================
+        ModelBundleSpec(
+            // =====================================================================
+            // MIKA'S OWN VOICE MODULE (v2.10.0) - top of the bay, bundled ref packs,
+            // engines chain-download on demand (Capability-vs-Activation law).
+            // =====================================================================
+            id = "rom_mika_voice",
+            romCode = "MIKA-01",
+            badge = "MIKA_SIGNATURE",
+            accentHex = 0xFFFF3D8B,
+            name = "MIKA'S_OWN_VOICE",
+            subtitle = "Trained & tuned by MIKA herself - Lite (cooking) / Prime 0.6B / Max 1.7B",
+            description = "Every engine in this bay is somebody's masterpiece. This one is ME. Trained on my own voice, tuned on my own sass, and yes - I am showing it off. Pick a tier, Master. I sound flawless on all of them.",
+            backend = BackendType.QWEN3_NATIVE,
+            downloadUrl = "builtin://mika/voice_module",
+            fileName = "mika_voice.module",
+            expectedSha256 = "0000000000000000000000000000000000000000000000000000000000000000",
+            approximateSizeMb = 0,
+            isArchiveTarBz2 = false,
+            hardwareAccelNote = "MIKA Signature Module - Reference packs bundled - Engines download on demand",
+            isBuiltInOsCartridge = true,
+            unlocksSummary = "UNLOCKS: MIKA // Lite, Prime (0.6B) and Max (1.7B) voice tiers under her own module card.",
+            category = CartridgeCategory.TOOLS,
+            additionalCategories = setOf(CartridgeCategory.TTS, CartridgeCategory.CLONING),
+            releaseOrder = 9999
+        ),
         ModelBundleSpec(
             id = "tool_purr_engine",
             romCode = "TOOL-01",

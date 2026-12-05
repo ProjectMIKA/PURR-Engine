@@ -73,4 +73,74 @@ class PurrKokoroRoutingTest {
             assertNull(id, PurrKokoroRouting.resolveHardwareBadge(id, npuChipOn = true, gpuChipOn = true))
         }
     }
+
+    // PROFILE ENGINE SNAPSHOT (v2.9.3): a null pin is AUTO - the legacy global behavior.
+    @Test
+    fun `auto lane follows bay chips and smart offload`() {
+        assertTrue(PurrKokoroRouting.effectiveNpuLane(profilePin = null, chipEnabled = true, smartOffload = false))
+        assertTrue(PurrKokoroRouting.effectiveNpuLane(profilePin = null, chipEnabled = false, smartOffload = true))
+        assertFalse(PurrKokoroRouting.effectiveNpuLane(profilePin = null, chipEnabled = false, smartOffload = false))
+
+        assertTrue(
+            PurrKokoroRouting.effectiveGpuLane(
+                profilePin = null,
+                chipEnabled = true,
+                smartOffload = false,
+                hasAdrenoOpenCl = false,
+                weightsPresent = false
+            )
+        )
+        assertTrue(
+            PurrKokoroRouting.effectiveGpuLane(
+                profilePin = null,
+                chipEnabled = false,
+                smartOffload = true,
+                hasAdrenoOpenCl = true,
+                weightsPresent = true
+            )
+        )
+        assertFalse(
+            PurrKokoroRouting.effectiveGpuLane(
+                profilePin = null,
+                chipEnabled = false,
+                smartOffload = true,
+                hasAdrenoOpenCl = false,
+                weightsPresent = true
+            )
+        )
+        assertFalse(
+            PurrKokoroRouting.effectiveGpuLane(
+                profilePin = null,
+                chipEnabled = false,
+                smartOffload = false,
+                hasAdrenoOpenCl = true,
+                weightsPresent = true
+            )
+        )
+    }
+
+    // PROFILE ENGINE SNAPSHOT (v2.9.3): an explicit saved pin wins over the bay in BOTH directions.
+    @Test
+    fun `explicit profile pins override the bay`() {
+        assertFalse(PurrKokoroRouting.effectiveNpuLane(profilePin = false, chipEnabled = true, smartOffload = true))
+        assertTrue(PurrKokoroRouting.effectiveNpuLane(profilePin = true, chipEnabled = false, smartOffload = false))
+        assertFalse(
+            PurrKokoroRouting.effectiveGpuLane(
+                profilePin = false,
+                chipEnabled = true,
+                smartOffload = true,
+                hasAdrenoOpenCl = true,
+                weightsPresent = true
+            )
+        )
+        assertTrue(
+            PurrKokoroRouting.effectiveGpuLane(
+                profilePin = true,
+                chipEnabled = false,
+                smartOffload = false,
+                hasAdrenoOpenCl = false,
+                weightsPresent = false
+            )
+        )
+    }
 }

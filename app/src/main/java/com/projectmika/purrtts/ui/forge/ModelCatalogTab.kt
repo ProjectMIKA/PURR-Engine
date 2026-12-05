@@ -53,6 +53,7 @@ import com.projectmika.purrtts.core.purr.CartridgeCategory
 import com.projectmika.purrtts.core.purr.CartridgeFilterMode
 import com.projectmika.purrtts.core.purr.CartridgeSortMode
 import com.projectmika.purrtts.core.purr.DownloadState
+import com.projectmika.purrtts.core.purr.PurrDefaultPresets
 import com.projectmika.purrtts.core.purr.ModelBundleSpec
 import com.projectmika.purrtts.core.purr.ModelBundleState
 import com.projectmika.purrtts.core.purr.PurrForgeState
@@ -568,6 +569,21 @@ fun ModelCatalogTab(
 
         // 2. Physical Molded Cartridge Cards for Active Category
         visibleCatalog.forEach { spec ->
+            // MIKA'S OWN VOICE MODULE CARD (v2.10.0): her signature card replaces the
+            // standard chassis - top billing, brag copy, tier rows (Lite = still cooking).
+            if (spec.id == PurrDefaultPresets.MIKA_VOICE_MODULE_ID) {
+                MikaVoiceModuleCard(
+                    forgeState = forgeState,
+                    onActivateTier = { engineId, voiceId, label ->
+                        viewModel.activateMikaVoice(engineId, voiceId, label)
+                    },
+                    onDownloadEngine = { engineId ->
+                        PurrDefaultPresets.modelCatalog().firstOrNull { it.id == engineId }
+                            ?.let { viewModel.startModelDownload(it) }
+                    }
+                )
+                return@forEach
+            }
             val bundleState = forgeState.modelStates[spec.id] ?: ModelBundleState(specId = spec.id)
             val childSubs = subCartridgesByParent[spec.id].orEmpty()
             val standaloneSubInstalled = childSubs.any { sub ->
@@ -1590,6 +1606,102 @@ private fun SubCartridgeCard(
                     }
                 }
             }
+        }
+    }
+}
+
+// =====================================================================================
+// MIKA'S OWN VOICE MODULE CARD (v2.10.0)
+// Top billing, first person, and the Capability-vs-Activation promise on the label.
+// =====================================================================================
+@Composable
+private fun MikaVoiceModuleCard(
+    forgeState: PurrForgeState,
+    onActivateTier: (engineId: String, voiceId: String, label: String) -> Unit,
+    onDownloadEngine: (engineId: String) -> Unit
+) {
+    val accent = MikaColors.resolveAccent(Color(0xFFFF3D8B))
+    val brag = PurrDefaultPresets.modelCatalog()
+        .firstOrNull { it.id == PurrDefaultPresets.MIKA_VOICE_MODULE_ID }
+        ?.description ?: ""
+    fun engineInstalled(engineId: String): Boolean =
+        forgeState.modelStates[engineId]?.state == DownloadState.INSTALLED
+
+    MikaGlowPanel(accent = accent) {
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(
+                text = "> MIKA-01 // MIKA'S_OWN_VOICE",
+                color = accent,
+                fontFamily = FontFamily.Monospace,
+                fontWeight = FontWeight.Black,
+                fontSize = 12.sp
+            )
+            Text(
+                text = brag,
+                color = MikaColors.CyanWhite,
+                fontFamily = FontFamily.Monospace,
+                fontSize = 9.5.sp
+            )
+            Spacer(modifier = Modifier.height(2.dp))
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    text = "MIKA // LITE - trained pocket-tts",
+                    color = MikaColors.DimText,
+                    fontFamily = FontFamily.Monospace,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 10.sp,
+                    modifier = Modifier.weight(1f)
+                )
+                MikaTagPill(
+                    label = "COMING SOON",
+                    selected = false,
+                    activeColor = MikaColors.MikaAmber,
+                    onClick = {}
+                )
+            }
+            Text(
+                text = "My trained 20k model is still cooking (it babbles - overfit on 19 minutes of data, we know). A bigger-corpus retrain graduates it here, Master only.",
+                color = MikaColors.DimText,
+                fontFamily = FontFamily.Monospace,
+                fontSize = 8.sp
+            )
+            val tiers = listOf(
+                Triple(PurrDefaultPresets.MIKA_ENGINE_06B, PurrDefaultPresets.MIKA_PRIME_VOICE_ID, "MIKA // PRIME - Qwen3 0.6B"),
+                Triple(PurrDefaultPresets.MIKA_ENGINE_17B, PurrDefaultPresets.MIKA_MAX_VOICE_ID, "MIKA // MAX - Qwen3 1.7B")
+            )
+            tiers.forEach { (engineId, voiceId, label) ->
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        text = label,
+                        color = MikaColors.CyanWhite,
+                        fontFamily = FontFamily.Monospace,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 10.sp,
+                        modifier = Modifier.weight(1f)
+                    )
+                    if (engineInstalled(engineId)) {
+                        MikaTagPill(
+                            label = "USE NOW",
+                            selected = true,
+                            activeColor = MikaColors.TerminalGreen,
+                            onClick = { onActivateTier(engineId, voiceId, label) }
+                        )
+                    } else {
+                        MikaTagPill(
+                            label = "GET ENGINE",
+                            selected = false,
+                            activeColor = accent,
+                            onClick = { onDownloadEngine(engineId) }
+                        )
+                    }
+                }
+            }
+            Text(
+                text = "Engines download on demand. Your stock Qwen voices stay exactly as you left them - I borrow the engine, you keep the deck.",
+                color = MikaColors.DimText,
+                fontFamily = FontFamily.Monospace,
+                fontSize = 8.sp
+            )
         }
     }
 }

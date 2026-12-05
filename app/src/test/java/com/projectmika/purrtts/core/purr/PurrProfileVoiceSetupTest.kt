@@ -4,6 +4,7 @@ import java.io.File
 import java.nio.file.Files
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -257,6 +258,92 @@ class PurrProfileVoiceSetupTest {
             repo.noteDefaultVoiceIssued("af_bella")
             val reloaded = PurrProfileRepository(dir)
             assertEquals("af_bella", reloaded.state.value.lastIssuedDefaultVoiceName)
+        } finally {
+            dir.deleteRecursively()
+        }
+    }
+
+    // PROFILE ENGINE SNAPSHOT (v2.9.3): the LiteRT lane is part of the saved setup - the
+    // profile must speak through the exact engine it was saved on, across bay drift + reboots.
+    @Test
+    fun `saved voice profile pins and restores the kokoro engine lane`() {
+        val (repo, dir) = newRepo()
+        try {
+            repo.updateModelState(
+                "rom_kokoro_litert",
+                ModelBundleState("rom_kokoro_litert", DownloadState.INSTALLED, true, "/gpu")
+            )
+            repo.updateActiveProfile {
+                it.copy(
+                    selectedCartridgeId = "rom_kokoro_sherpa",
+                    preferredBackend = BackendType.SHERPA_ONNX,
+                    primaryVoiceId = "af_bella"
+                )
+            }
+            assertTrue(repo.saveAsNewProfile("GpuLock", includeVoiceSetup = true))
+            val customId = repo.currentProfile.id
+            assertEquals(true, repo.currentProfile.prefersLitertGpu)
+
+            // The bay drifts while a built-in vibe preset is active.
+            repo.selectProfile("gachaswipe_default")
+            repo.setSubCartridgeEnabled("rom_kokoro_litert", false)
+            assertFalse("rom_kokoro_litert" in repo.state.value.enabledSubCartridges)
+
+            // Restoring the snapshot re-lights the saved lane.
+            repo.selectProfile(customId)
+            assertEquals(true, repo.currentProfile.prefersLitertGpu)
+            assertTrue("rom_kokoro_litert" in repo.state.value.enabledSubCartridges)
+
+            // The pin survives an app restart (carriesVoiceSetup profiles skip boot healing).
+            val reloaded = PurrProfileRepository(dir)
+            assertEquals(true, reloaded.state.value.profiles.first { it.id == customId }.prefersLitertGpu)
+        } finally {
+            dir.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun `chip toggle live-tracks the active custom but never pins built-in vibes`() {
+        val (repo, dir) = newRepo()
+        try {
+            repo.updateModelState(
+                "rom_kokoro_npu_g2p",
+                ModelBundleState("rom_kokoro_npu_g2p", DownloadState.INSTALLED, true, "/npu")
+            )
+            // Built-in active: the bay toggle stays global, the vibe preset stays AUTO.
+            repo.setSubCartridgeEnabled("rom_kokoro_npu_g2p", true)
+            assertNull(repo.currentProfile.prefersNpuG2p)
+
+            // Saving while the chip is lit pins it; toggling while active live-tracks.
+            repo.saveAsNewProfile("NpuLock", includeVoiceSetup = true)
+            assertEquals(true, repo.currentProfile.prefersNpuG2p)
+            repo.setSubCartridgeEnabled("rom_kokoro_npu_g2p", false)
+            assertEquals(false, repo.currentProfile.prefersNpuG2p)
+            assertFalse("rom_kokoro_npu_g2p" in repo.state.value.enabledSubCartridges)
+        } finally {
+            dir.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun `selecting a saved profile re-slots its ejected engine cartridge`() {
+        val (repo, dir) = newRepo()
+        try {
+            repo.updateModelState(
+                "rom_piper",
+                ModelBundleState("rom_piper", DownloadState.INSTALLED, true, "/piper")
+            )
+            repo.selectEngineCartridge("rom_piper")
+            assertTrue(repo.saveAsNewProfile("PiperLock", includeVoiceSetup = true))
+            val customId = repo.currentProfile.id
+
+            repo.setCartridgeSlotted("rom_piper", false)
+            assertFalse(repo.isCartridgeSlotted("rom_piper"))
+            repo.selectProfile("gachaswipe_default")
+
+            assertTrue(repo.selectProfile(customId))
+            assertTrue(repo.isCartridgeSlotted("rom_piper"))
+            assertEquals("rom_piper", repo.currentProfile.selectedCartridgeId)
         } finally {
             dir.deleteRecursively()
         }

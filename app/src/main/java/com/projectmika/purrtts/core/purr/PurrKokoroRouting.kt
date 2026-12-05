@@ -42,4 +42,25 @@ object PurrKokoroRouting {
             npuChipOn -> "NPU"
             else -> null
         }
+
+    /**
+     * ✨ PROFILE ENGINE SNAPSHOT LAW (v2.9.3) ✨
+     * Resolve the EFFECTIVE LiteRT fast-lane state for a profile. An explicit profile pin
+     * (saved with the voice-setup snapshot) WINS over the bay; null = AUTO = the legacy global
+     * behavior (bay chip enabled, or experimental smart-offload inference). These are pure
+     * intent resolvers — the router's hard readiness gates (isNpuG2pReady / weights file
+     * present) still apply downstream, so a pinned lane can never drive hardware that is not
+     * actually installed. Router synth, router warm-up, voice badges and the engine-tray suffix
+     * all resolve through these two functions: one truth, no drift.
+     */
+    fun effectiveNpuLane(profilePin: Boolean?, chipEnabled: Boolean, smartOffload: Boolean): Boolean =
+        profilePin ?: (chipEnabled || smartOffload)
+
+    fun effectiveGpuLane(
+        profilePin: Boolean?,
+        chipEnabled: Boolean,
+        smartOffload: Boolean,
+        hasAdrenoOpenCl: Boolean,
+        weightsPresent: Boolean
+    ): Boolean = profilePin ?: (chipEnabled || (smartOffload && hasAdrenoOpenCl && weightsPresent))
 }

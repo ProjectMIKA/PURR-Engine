@@ -36,6 +36,7 @@ import com.projectmika.purrtts.core.purr.CartridgeFilterMode
 import com.projectmika.purrtts.core.purr.CartridgeSortMode
 import com.projectmika.purrtts.core.purr.ClonedVoiceProfile
 import com.projectmika.purrtts.core.purr.DownloadState
+import com.projectmika.purrtts.core.purr.PurrDefaultPresets
 import com.projectmika.purrtts.core.purr.ExportedAudioFile
 import com.projectmika.purrtts.core.purr.HardwareProfile
 import com.projectmika.purrtts.core.purr.HardwareStatusBadge
@@ -350,23 +351,40 @@ class TtsForgeViewModel(application: Application) : AndroidViewModel(application
         repository.allAvailableVoices(includeMangaClones)
 
     /**
-     * ✨ v2.9.2 HARDWARE VOICE BADGES (issue #2) ✨
-     * Maps voiceId -> "GPU" | "NPU" for every voice the router will ACTUALLY hand to the
-     * LiteRT fast lane. Same inputs as TtsBackendRouter's npuChipOn/gpuChipOn (chip enabled
-     * + INSTALLED, or smart offload on Adreno with the weights present) resolved through the
-     * shared PurrKokoroRouting law — so the badge can never claim acceleration the voice
-     * won't get. Non-English Kokoro voices ride sherpa/eSpeak and correctly show no badge.
+     * PROFILE ENGINE SNAPSHOT (v2.9.3): the EFFECTIVE LiteRT lane for the ACTIVE profile -
+     * a saved pin wins over the bay; null = AUTO = legacy chip/smart-offload behavior.
+     * Shared by the voice badges and the engine-tray suffix, so no UI surface can claim
+     * acceleration the router will not deliver (v2.9.2 badge-truth law).
      */
-    fun hardwareVoiceBadges(): Map<String, String> {
+    fun effectiveKokoroLane(): Pair<Boolean, Boolean> {
         val state = repository.state.value
+        val profile = repository.currentProfile
         val smart = state.smartHardwareOffload
         val litertChipOn = "rom_kokoro_litert" in state.enabledSubCartridges &&
             state.modelStates["rom_kokoro_litert"]?.state == DownloadState.INSTALLED
         val npuChipOn = "rom_kokoro_npu_g2p" in state.enabledSubCartridges &&
             state.modelStates["rom_kokoro_npu_g2p"]?.state == DownloadState.INSTALLED
-        val gpuEffective = litertChipOn ||
-            (smart && hardwareProfile.hasAdrenoOpenCl && backendRouter.liteRtEngine.kokoroModelFile.exists())
-        val npuEffective = (npuChipOn || smart) && backendRouter.liteRtEngine.isNpuG2pReady
+        val npuEffective = PurrKokoroRouting.effectiveNpuLane(profile.prefersNpuG2p, npuChipOn, smart) &&
+            backendRouter.liteRtEngine.isNpuG2pReady
+        val gpuEffective = PurrKokoroRouting.effectiveGpuLane(
+            profilePin = profile.prefersLitertGpu,
+            chipEnabled = litertChipOn,
+            smartOffload = smart,
+            hasAdrenoOpenCl = hardwareProfile.hasAdrenoOpenCl,
+            weightsPresent = backendRouter.liteRtEngine.kokoroModelFile.exists()
+        )
+        return npuEffective to gpuEffective
+    }
+
+    /**
+     * ✨ v2.9.2 HARDWARE VOICE BADGES (issue #2) ✨
+     * Maps voiceId -> "GPU" | "NPU" for every voice the router will ACTUALLY hand to the
+     * LiteRT fast lane. Inputs come from effectiveKokoroLane() (profile pins folded in), so
+     * the badge can never claim acceleration the voice won't get. Non-English Kokoro voices
+     * ride sherpa/eSpeak and correctly show no badge.
+     */
+    fun hardwareVoiceBadges(): Map<String, String> {
+        val (npuEffective, gpuEffective) = effectiveKokoroLane()
         if (!gpuEffective && !npuEffective) return emptyMap()
         return allAvailableVoices().mapNotNull { voice ->
             PurrKokoroRouting.resolveHardwareBadge(
@@ -515,16 +533,34 @@ class TtsForgeViewModel(application: Application) : AndroidViewModel(application
     }
 
     fun selectProfile(profileId: String) {
-        repository.selectProfile(profileId)
+        val reSlotted = repository.selectProfile(profileId)
         val profile = repository.currentProfile
         // ✨ v2.9.1: fail LOUD when a saved setup references voices that are not
         // installed right now — the snapshot stays untouched, but the user must know why it
         // sounds different.
         val missing = if (profile.carriesVoiceSetup) repository.unavailableVoiceIds(profile) else emptyList()
+        // PROFILE ENGINE SNAPSHOT (v2.9.3): a pinned LiteRT lane whose pack is gone must say so.
+        val laneState = repository.state.value
+        val laneNote = if (profile.carriesVoiceSetup) {
+            when {
+                profile.prefersLitertGpu == true &&
+                    laneState.modelStates["rom_kokoro_litert"]?.state != DownloadState.INSTALLED ->
+                    " // GPU lane pack missing - CPU fallback"
+                profile.prefersNpuG2p == true &&
+                    laneState.modelStates["rom_kokoro_npu_g2p"]?.state != DownloadState.INSTALLED ->
+                    " // NPU G2P pack missing - CPU fallback"
+                else -> ""
+            }
+        } else {
+            ""
+        }
         showToast(
             when {
                 missing.isNotEmpty() -> "Profile [${profile.name}] applied — voice ${missing.first()} is not installed right now"
-                profile.carriesVoiceSetup -> "Voice profile [${profile.name}] active // locked setup restored"
+                profile.carriesVoiceSetup && reSlotted ->
+                    "Voice profile [${profile.name}] active // locked setup restored + engine re-slotted$laneNote"
+                profile.carriesVoiceSetup ->
+                    "Voice profile [${profile.name}] active // locked setup restored$laneNote"
                 else -> "Preset [${profile.name}] active!"
             }
         )
@@ -932,6 +968,38 @@ class TtsForgeViewModel(application: Application) : AndroidViewModel(application
         viewModelScope.launch { backendRouter.onUtteranceComplete() }
         _auditionProgress.value = null
         _isPlayingPreview.value = false
+    }
+
+    /**
+     * MIKA'S OWN VOICE (v2.10.0) - Capability-vs-Activation law.
+     * Selecting a MIKA tier downloads ONLY the missing engine cartridge (chain via the
+     * standard resumable pipeline), then activates HER voice setup. The stock Qwen
+     * speaker wall, the bay state and every other profile are left exactly as the user
+     * had them.
+     */
+    fun activateMikaVoice(engineSpecId: String, voiceId: String, tierLabel: String) {
+        val state = repository.state.value
+        val installed = state.modelStates[engineSpecId]?.state == DownloadState.INSTALLED
+        if (!installed) {
+            val spec = PurrDefaultPresets.modelCatalog().firstOrNull { it.id == engineSpecId }
+            if (spec == null) {
+                showToast("[MIKA] Tier engine spec missing - tell Master, I need my hardware.")
+                return
+            }
+            startModelDownload(spec)
+        }
+        repository.updateActiveProfile { p ->
+            p.copy(
+                selectedCartridgeId = engineSpecId,
+                preferredBackend = BackendType.QWEN3_NATIVE,
+                primaryVoiceId = voiceId
+            )
+        }
+        val sizeMb = PurrDefaultPresets.modelCatalog().firstOrNull { it.id == engineSpecId }?.approximateSizeMb ?: 0
+        showToast(
+            if (installed) "[MIKA] $tierLabel engaged. Flawless, as promised. Nyaa~"
+            else "[MIKA] $tierLabel queued - engine downloading (${sizeMb}MB). I speak the moment it lands."
+        )
     }
 
     fun startModelDownload(spec: ModelBundleSpec) {

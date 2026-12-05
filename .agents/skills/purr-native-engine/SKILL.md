@@ -571,3 +571,36 @@ the only writers are explicit acts (voice/engine dropdowns on the ACTIVE profile
   returns null (profile wins) for stale echoes and the explicit pick otherwise.
 - **Bar scope**: the VOICE-tab `> ACTIVE_VOICE_PROFILE` tray lists DEFAULT + CUSTOM profiles
   only; the six built-in vibe presets stay Rulebook-only (text-bender personalities).
+
+## v2.9.3 -- THE PROFILE ENGINE SNAPSHOT LAW (a profile restores its ENGINE, not just its voices)
+
+The v2.9.0/v2.9.1 snapshot restored profile FIELDS, but the real Kokoro engine was still chosen
+per-utterance from GLOBAL bay state (`enabledSubCartridges` + `smartHardwareOffload`): every base
+Kokoro voice descriptor lives under `rom_kokoro_sherpa`, so `preferredBackend` was always
+`SHERPA_ONNX` and a profile could not record "I was on the LiteRT GPU / NPU G2P lane". Selecting a
+profile therefore kept speaking through whatever engine the bay favored -- along with a second
+gap: an installed-but-EJECTED saved engine never came back on select (tray showed
+`NO_ENGINE_SELECTED`, speech failed soft to CORE_OS silently -- `unavailableVoiceIds` only checks
+INSTALL, never slot state).
+
+- **Profile fields**: `PurrProfile.prefersNpuG2p` / `prefersLitertGpu` (nullable). `null` = AUTO =
+  byte-identical legacy behavior (built-in vibe presets keep following the bay); `true`/`false` =
+  a saved engine-setup snapshot whose pin WINS over the bay.
+- **One truth**: `PurrKokoroRouting.effectiveNpuLane` / `effectiveGpuLane` (pure, JVM-tested).
+  `TtsBackendRouter` (synth + `warmSelectedProfile`), `TtsForgeViewModel.effectiveKokoroLane`
+  (voice badges) and the engine-tray `[NPU]`/`[GPU]` suffix all resolve through it -- badge truth
+  == router truth now extends to the tray.
+- **SAVE / UPDATE materialize the lane**: `snapshotLanePrefs` pins whatever lane is live at save
+  time (an existing pin wins; otherwise bay chip state + smart offload is saved as INTENT).
+  Readiness gates (`isNpuG2pReady`, weights file present) stay runtime concerns -- a pin never
+  fabricates hardware; the router still fails soft to sherpa/CPU.
+- **Chip toggles live-track the active custom** (`setSubCartridgeEnabled` mirrors ONLY the two
+  lane chips into the active `carriesVoiceSetup` profile). Install-time auto-enables
+  (`updateModelState`) deliberately do NOT mirror -- downloading hardware never rewrites a setup.
+- **Select = actually switch**: `selectProfile` re-slots the snapshot's engine cartridge when
+  INSTALLED-but-ejected (top-level -> `slottedCartridges`; SUB -> `enabledSubCartridges` + its
+  parent hub) and re-lights the saved lane chips, returning `true` so the toast can say "engine
+  re-slotted". Missing downloads remain fail-loud (restore toast + GPU/NPU lane-pack warning).
+- Global hardware laws unchanged: `smartHardwareOffload` / `qwen3GpuOffload` stay device-level.
+- Guarded by `PurrKokoroRoutingTest` (AUTO-vs-pin matrix) and `PurrProfileVoiceSetupTest` (lane
+  round-trip + reload, chip live-track, engine re-slot).

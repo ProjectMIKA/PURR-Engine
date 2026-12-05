@@ -13,6 +13,7 @@ object PurrCloneEngineMap {
     /** Auto-slotted parent cartridge for a clone engine (the deck the voice lives under). */
     fun targetCartridge(engineId: String): String = when (engineId) {
         "sub_qwen3_base_06b" -> "sub_qwen3_base_06b"
+        "sub_qwen3_base_17b" -> "sub_qwen3_base_17b"
         // ✨ v2.8.0 BUG-1: VoiceDesign-studio voices are Qwen3 family voices — they live in the
         // ROM-03 QWEN3 TTS STUDIO hub (rom_qwen3_custom_06b), NOT in Pocket's else-branch.
         "sub_qwen3_design_17b" -> "rom_qwen3_custom_06b"
@@ -27,6 +28,7 @@ object PurrCloneEngineMap {
     /** Backend that actually synthesizes this clone engine. */
     fun targetBackend(engineId: String): BackendType = when (engineId) {
         "sub_qwen3_base_06b" -> BackendType.QWEN3_NATIVE
+        "sub_qwen3_base_17b" -> BackendType.QWEN3_NATIVE
         "sub_qwen3_design_17b" -> BackendType.QWEN3_NATIVE
         "sub_chatterbox_turbo" -> BackendType.ONNX_NATIVE
         "sub_zonos3_clone" -> BackendType.ZONOS3_NATIVE
@@ -43,6 +45,7 @@ object PurrCloneEngineMap {
     /** Short engine label for the voice card ("Clone (X) // Name"). */
     fun engineLabel(engineId: String, family: SherpaModelFamily): String = when (engineId) {
         "sub_qwen3_base_06b" -> "Qwen3 0.6B Base"
+        "sub_qwen3_base_17b" -> "Qwen3 1.7B Base"
         "sub_qwen3_design_17b" -> "Qwen3 1.7B VoiceDesign"
         "sub_chatterbox_turbo" -> "Chatterbox-Turbo"
         "sub_pocket_fp32" -> "Pocket FP32"

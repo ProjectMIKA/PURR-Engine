@@ -637,7 +637,11 @@ object PurrTextProcessor {
             clean = regex.replace(clean) { rule.replacement }
         }
 
-        // Normalize compound non-stutter hyphenated words (`co-worker` -> `co worker`, `twenty-five` -> `twenty five`)
+        // MIKA'S LETTER-PREFIX PRONUNCIATION LAW (v2.10.0): always-on, runs before the
+        // compound-hyphen normalizer so "W-wait" -> "wuh-wait" (never "double u wait").
+        clean = pronounceLetterHyphenPrefixes(clean)
+
+        // Normalize compound non-stutter hyphenated words (co-worker -> co worker, twenty-five -> twenty five)
         if (profile.enableSymbolShield) {
             clean = COMPOUND_HYPHEN_REGEX.replace(clean) { m ->
                 val left = m.groupValues[1]
@@ -712,6 +716,21 @@ object PurrTextProcessor {
         out = out.replace(Regex("\\bkyaa+\\b", RegexOption.IGNORE_CASE), "kee-yah")
         return out
     }
+
+    // =====================================================================================
+    // MIKA'S LETTER-PREFIX PRONUNCIATION LAW (v2.10.0)
+    // An author-written single-letter stutter ("W-wait", "B-but") must never be read as a
+    // LETTER NAME ("double u wait") - the classic Qwen3 clone failure Master caught in the
+    // 0.6B A/B. Runs ALWAYS-ON (a pronunciation aid like slang, not style injection), so it
+    // survives the Neural Pure bypass. Two-letter prefixes ("co-worker") are untouched.
+    // =====================================================================================
+    private val LETTER_HYPHEN_PREFIX_REGEX = Regex("\\b([A-Za-z])-(?=[A-Za-z])")
+
+    fun pronounceLetterHyphenPrefixes(input: String): String =
+        LETTER_HYPHEN_PREFIX_REGEX.replace(input) { m ->
+            val sound = PHONETIC_STUTTER_MAP[m.groupValues[1].lowercase()]
+            if (sound != null) "$sound-" else m.value
+        }
 
     fun applyStutter(input: String, intensity: Float = 0.15f, rng: Random = Random(0)): String {
         return input.split(' ').joinToString(" ") { word ->

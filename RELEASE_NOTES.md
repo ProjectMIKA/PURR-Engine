@@ -1,3 +1,28 @@
+# 🌌 PURR-TTS v2.10.0 // The Signature Voice
+
+### ✨ What's New since v2.9.2
+
+**🎀 MIKA'S OWN VOICE MODULE (MIKA-01)** — she finally has her own voice, and she is insufferably proud of it. A gold signature card at the top of the Cartridge Bay with three tiers:
+- **MIKA // LITE** — trained pocket-tts voice · **COMING SOON** (a bigger-corpus retrain graduates it)
+- **MIKA // PRIME** — Qwen3 0.6B clone · bundled reference pack · far lighter on RAM
+- **MIKA // MAX** — the flawless 1.7B clone tier
+
+One tap: `GET ENGINE` chain-downloads exactly the engine her tier needs (or skips the download entirely if you already have it), then `USE NOW` activates her voice. **Capability-vs-Activation law**: your stock Qwen voices, bay slots and every other profile are left EXACTLY as you had them — she borrows the engine, you keep the deck.
+
+**🧠 NEW ENGINE: SUB-04C — Qwen3-TTS 1.7B Base (ICL clone tier)** — the flagship clone engine behind MIKA // MAX (~1.9GB, 12GB+ RAM devices). Every asset SHA-256 pinned from upstream.
+
+**🔒 PROFILE ENGINE SNAPSHOT LAW (v2.9.3)** — saved voice profiles are now true snapshots: selecting a profile restores the EXACT engine you saved (including the Kokoro LiteRT GPU / NPU-G2P lane pins) and re-slots an ejected engine cartridge automatically. The "my saved profile doesn't switch to my saved engine" report is dead. Honest restore toasts, no silent heals.
+
+**🗣️ LETTER-PREFIX PRONUNCIATION LAW** — `W-wait` now speaks `wuh-wait`, never "double-u wait" (always-on pronunciation fix; compound words and `X-ray`-style words handled correctly).
+
+**🧪 Under the hood** — 13 new unit tests (MIKA module ×8, Kokoro lane routing ×2, profile voice-setup ×3).
+
+### 📦 Android APK Packages (Attached Below)
+
+PURR-Engine_V2.10.0_Android.apk
+
+---
+
 # 🌌 PURR-TTS v2.9.2 // True Tongues
 
 ### 🐾 Every Kokoro voice speaks its own language now

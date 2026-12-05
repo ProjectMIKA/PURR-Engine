@@ -244,6 +244,17 @@ fun TtsForgeScreen(
     ) {
         viewModel.backendRouter.selectedEngineTargetLabel(activeProfile, forgeState)
     }
+    // PROFILE ENGINE SNAPSHOT (v2.9.3): the engine tray must show the lane the ACTIVE profile
+    // will actually drive (pin wins over bay), not raw bay chips - a CPU-pinned profile must
+    // never advertise acceleration it will not get (v2.9.2 badge-truth law, extended to trays).
+    val (kokoroLaneNpu, kokoroLaneGpu) = remember(
+        activeProfile,
+        forgeState.enabledSubCartridges,
+        forgeState.modelStates,
+        forgeState.smartHardwareOffload
+    ) {
+        viewModel.effectiveKokoroLane()
+    }
 
     val isImeVisible = WindowInsets.ime.getBottom(LocalDensity.current) > 0
 
@@ -582,6 +593,8 @@ fun TtsForgeScreen(
                                             slottedSpecs = slottedSpecs,
                                             activeCartridgeId = activeCartridgeId,
                                             forgeState = forgeState,
+                                            kokoroLaneNpu = kokoroLaneNpu,
+                                            kokoroLaneGpu = kokoroLaneGpu,
                                             onSelect = { viewModel.selectEngineCartridge(it) }
                                         )
 
@@ -1163,16 +1176,18 @@ private fun EngineDropdownSelector(
     slottedSpecs: List<ModelBundleSpec>,
     activeCartridgeId: String?,
     forgeState: PurrForgeState,
+    kokoroLaneNpu: Boolean,
+    kokoroLaneGpu: Boolean,
     onSelect: (String) -> Unit
 ) {
     var expanded by remember { mutableStateOf(false) }
 
     fun chipSuffixFor(spec: ModelBundleSpec): String = when (spec.id) {
         "rom_kokoro_sherpa" -> {
-            val npuActive = "rom_kokoro_npu_g2p" in forgeState.enabledSubCartridges &&
-                forgeState.modelStates["rom_kokoro_npu_g2p"]?.state == DownloadState.INSTALLED
-            val gpuActive = "rom_kokoro_litert" in forgeState.enabledSubCartridges &&
-                forgeState.modelStates["rom_kokoro_litert"]?.state == DownloadState.INSTALLED
+            // PROFILE ENGINE SNAPSHOT (v2.9.3): suffix = the effective lane for the ACTIVE
+            // profile, so a CPU-pinned snapshot never shows a [GPU] it will not use.
+            val npuActive = kokoroLaneNpu
+            val gpuActive = kokoroLaneGpu
             when {
                 npuActive && gpuActive -> " [NPU+GPU]"
                 npuActive -> " [NPU]"

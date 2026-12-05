@@ -55,7 +55,11 @@ class PurrProfileRepository(filesDir: File) {
             return s.profiles.firstOrNull { it.id == s.activeProfileId } ?: s.profiles.first()
         }
 
-    fun selectProfile(profileId: String) {
+    // PROFILE ENGINE SNAPSHOT (v2.9.3): returns true when the selected voice-setup profile's
+    // engine cartridge had to be re-slotted into the bay (installed but ejected) so the UI can
+    // say so out loud instead of leaving the user to wonder why the engine never switched.
+    fun selectProfile(profileId: String): Boolean {
+        var reSlottedEngine = false
         updateState { s ->
             if (s.profiles.any { it.id == profileId }) {
                 // ✨ VOICE-SETUP SNAPSHOTS (v2.9.0): a profile saved with INCLUDE VOICES
@@ -64,7 +68,55 @@ class PurrProfileRepository(filesDir: File) {
                 // the legacy carry-over behavior below so a vibe swap never yanks the engine away.
                 val target = s.profiles.first { it.id == profileId }
                 if (target.carriesVoiceSetup) {
-                    s.copy(activeProfileId = profileId)
+                    // PROFILE ENGINE SNAPSHOT (v2.9.3): selecting a saved profile must actually
+                    // SWITCH to the saved engine. The bay is global hardware state; the profile
+                    // is the setup. Re-slot the snapshot's engine cartridge when the model is
+                    // installed but ejected, and re-light the snapshot's LiteRT lane chips, so
+                    // the saved engine (not the bay's current mood) drives synthesis. Missing
+                    // downloads stay fail-loud via the restore toast, never auto-healed.
+                    var nextSlotted = s.slottedCartridges
+                    var nextSubs = s.enabledSubCartridges
+                    val engineId = target.selectedCartridgeId
+                    val engineSpec = PurrDefaultPresets.modelCatalog().firstOrNull { it.id == engineId }
+                    val engineInstalled = s.modelStates[engineId]?.state == DownloadState.INSTALLED
+                    when {
+                        engineSpec == null -> Unit
+                        engineSpec.isSubCartridge -> {
+                            if (engineInstalled && engineId !in nextSubs) {
+                                nextSubs = nextSubs + engineId
+                                reSlottedEngine = true
+                            }
+                            val parentId = engineSpec.parentCartridgeId
+                            if (!parentId.isNullOrBlank() &&
+                                s.modelStates[parentId]?.state == DownloadState.INSTALLED &&
+                                parentId !in nextSlotted
+                            ) {
+                                nextSlotted = nextSlotted + parentId
+                                reSlottedEngine = true
+                            }
+                        }
+                        else -> if (engineInstalled && engineId !in nextSlotted) {
+                            nextSlotted = nextSlotted + engineId
+                            reSlottedEngine = true
+                        }
+                    }
+                    if (target.prefersLitertGpu == true &&
+                        s.modelStates["rom_kokoro_litert"]?.state == DownloadState.INSTALLED &&
+                        "rom_kokoro_litert" !in nextSubs
+                    ) {
+                        nextSubs = nextSubs + "rom_kokoro_litert"
+                    }
+                    if (target.prefersNpuG2p == true &&
+                        s.modelStates["rom_kokoro_npu_g2p"]?.state == DownloadState.INSTALLED &&
+                        "rom_kokoro_npu_g2p" !in nextSubs
+                    ) {
+                        nextSubs = nextSubs + "rom_kokoro_npu_g2p"
+                    }
+                    s.copy(
+                        activeProfileId = profileId,
+                        slottedCartridges = nextSlotted,
+                        enabledSubCartridges = nextSubs
+                    )
                 } else {
                     // Preserve user's selected engine/voice choice when switching PURR vibe presets
                     val prev = s.profiles.firstOrNull { it.id == s.activeProfileId }
@@ -92,6 +144,7 @@ class PurrProfileRepository(filesDir: File) {
                 s
             }
         }
+        return reSlottedEngine
     }
 
     fun updateActiveProfile(transform: (PurrProfile) -> PurrProfile) {
@@ -134,6 +187,19 @@ class PurrProfileRepository(filesDir: File) {
     }
 
     /**
+     * PROFILE ENGINE SNAPSHOT (v2.9.3): materialize the LiteRT lane the user is actually on
+     * into a voice-setup snapshot. An explicit pin on the source profile wins (the active
+     * custom live-tracks the bay); otherwise the bay chip state + experimental smart offload
+     * is captured as saved INTENT. The router's hard readiness gates still decide what runs.
+     */
+    private fun snapshotLanePrefs(source: PurrProfile, state: PurrForgeState): Pair<Boolean, Boolean> = Pair(
+        source.prefersNpuG2p
+            ?: ("rom_kokoro_npu_g2p" in state.enabledSubCartridges || state.smartHardwareOffload),
+        source.prefersLitertGpu
+            ?: ("rom_kokoro_litert" in state.enabledSubCartridges || state.smartHardwareOffload)
+    )
+
+    /**
      * ✨ v2.9.1 LOCK-IN LAW: saving under an existing CUSTOM profile name UPDATES that
      * profile in place (stable id, no duplicates) — "lock in what I have right now".
      * Returns true when a NEW profile was created, false when an existing one was updated.
@@ -147,9 +213,18 @@ class PurrProfileRepository(filesDir: File) {
             val existing = s.profiles.firstOrNull {
                 it.badgeTag == "CUSTOM" && it.name.equals(cleanName, ignoreCase = true)
             }
+            // PROFILE ENGINE SNAPSHOT (v2.9.3): a voice-setup save pins the LiteRT lane the
+            // user is ACTUALLY on right now; vibe-only saves keep AUTO (null).
+            val lanePrefs: Pair<Boolean?, Boolean?> = if (includeVoiceSetup) {
+                snapshotLanePrefs(currentProfile, s)
+            } else {
+                null to null
+            }
             if (existing != null) {
                 created = false
                 val merged = currentProfile.copy(
+                    prefersNpuG2p = lanePrefs.first,
+                    prefersLitertGpu = lanePrefs.second,
                     id = existing.id,
                     name = existing.name,
                     badgeTag = existing.badgeTag,
@@ -166,6 +241,8 @@ class PurrProfileRepository(filesDir: File) {
                 )
             } else {
                 val clone = currentProfile.copy(
+                    prefersNpuG2p = lanePrefs.first,
+                    prefersLitertGpu = lanePrefs.second,
                     id = newId,
                     name = cleanName,
                     badgeTag = "CUSTOM",
@@ -198,7 +275,11 @@ class PurrProfileRepository(filesDir: File) {
             if (target.badgeTag != "CUSTOM") return@updateState s
             if (profileId == s.activeProfileId) return@updateState s
             val current = s.profiles.firstOrNull { it.id == s.activeProfileId } ?: return@updateState s
+            // PROFILE ENGINE SNAPSHOT (v2.9.3): UPDATE locks in the current lane too.
+            val lanePrefs = snapshotLanePrefs(current, s)
             val snapshot = current.copy(
+                prefersNpuG2p = lanePrefs.first,
+                prefersLitertGpu = lanePrefs.second,
                 id = target.id,
                 name = target.name,
                 badgeTag = target.badgeTag,
@@ -408,6 +489,19 @@ class PurrProfileRepository(filesDir: File) {
         }
     }
 
+    /**
+     * MIKA'S OWN VOICE (v2.10.0) - Capability-vs-Activation law: registering the bundled
+     * shipped clones grants CAPABILITY only. It never slots/enables engine cartridges,
+     * never touches the active profile, and never disturbs the user's Qwen bay state.
+     * Idempotent: a shipped clone deleted by the user is re-registered on the next boot.
+     */
+    fun ensureShippedClones(voices: List<ClonedVoiceProfile>) {
+        val existing = _state.value.clonedVoices.map { it.id }.toSet()
+        val missing = voices.filter { it.id !in existing }
+        if (missing.isEmpty()) return
+        updateState { s -> s.copy(clonedVoices = s.clonedVoices + missing) }
+    }
+
     fun updateDiscoveredSystemVoices(voices: List<VoiceDescriptor>) {
         _discoveredSystemVoices.value = voices
     }
@@ -600,7 +694,30 @@ class PurrProfileRepository(filesDir: File) {
     fun setSubCartridgeEnabled(subSpecId: String, enabled: Boolean) {
         updateState { s ->
             val nextEnabled = if (enabled) s.enabledSubCartridges + subSpecId else s.enabledSubCartridges - subSpecId
-            s.copy(enabledSubCartridges = nextEnabled)
+            // PROFILE ENGINE SNAPSHOT (v2.9.3): the LiteRT lane chips ARE engine selection for
+            // Kokoro voices. While a saved voice-setup profile is active, a chip toggle
+            // live-tracks into that profile's snapshot (the active custom live-tracks every
+            // edit, v2.9.1 law) so the bay and the saved engine can never disagree. Built-in
+            // vibe presets stay AUTO (null) and keep following the bay byte-for-byte.
+            // Install-time auto-enables (updateModelState) deliberately do NOT mirror:
+            // downloading hardware must never rewrite a saved setup.
+            val activeCarriesSetup = s.profiles.firstOrNull { it.id == s.activeProfileId }?.carriesVoiceSetup == true
+            val isLaneChip = subSpecId == "rom_kokoro_npu_g2p" || subSpecId == "rom_kokoro_litert"
+            val nextProfiles = if (activeCarriesSetup && isLaneChip) {
+                s.profiles.map { p ->
+                    if (p.id == s.activeProfileId) {
+                        when (subSpecId) {
+                            "rom_kokoro_npu_g2p" -> p.copy(prefersNpuG2p = enabled)
+                            else -> p.copy(prefersLitertGpu = enabled)
+                        }
+                    } else {
+                        p
+                    }
+                }
+            } else {
+                s.profiles
+            }
+            s.copy(enabledSubCartridges = nextEnabled, profiles = nextProfiles)
         }
     }
 
@@ -736,6 +853,15 @@ class PurrProfileRepository(filesDir: File) {
         val sysVoices = _discoveredSystemVoices.value
         val cloned = state.clonedVoices
             .filter { includeMangaClones || !it.isMangaOnly }
+            // MIKA (v2.10.0): shipped voice tiers surface only when their engine is
+            // installed - the voice list must never advertise a voice that cannot speak.
+            .filter { c ->
+                if (c.id !in PurrDefaultPresets.MIKA_SHIPPED_VOICE_IDS) {
+                    true
+                } else {
+                    state.modelStates[c.resolvedCloneEngineId]?.state == DownloadState.INSTALLED
+                }
+            }
             .map { c ->
                 val engineId = c.resolvedCloneEngineId
                 // ✨ v2.7.2: resolve through ONE map so new engines can never drift into Pocket.

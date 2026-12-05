@@ -48,6 +48,8 @@ class Qwen3TtsEngine(
 
         const val SPEC_CUSTOM_06B = "rom_qwen3_custom_06b"
         const val SPEC_BASE_CLONE_06B = "sub_qwen3_base_06b"
+        // MIKA MAX (v2.10.0): 1.7B Base ICL clone tier.
+        const val SPEC_BASE_CLONE_17B = "sub_qwen3_base_17b"
         const val SPEC_DESIGN_17B = "sub_qwen3_design_17b"
 
         // Matches Qwen3-TTS `model_profile.json` language IDs
@@ -136,7 +138,7 @@ class Qwen3TtsEngine(
             File(dir, "model_profile.json").exists() &&
             File(dir, "qwen3_tts_decoder.fp16.onnx").exists()
         if (!baseOk) return false
-        return if (specId == SPEC_BASE_CLONE_06B) {
+        return if (specId == SPEC_BASE_CLONE_06B || specId == SPEC_BASE_CLONE_17B) {
             File(dir, "qwen3_tts_speaker_encoder.fp16.onnx").exists() &&
                 File(dir, "qwen3_tts_codec_encoder.fp16.onnx").exists()
         } else {
@@ -147,15 +149,17 @@ class Qwen3TtsEngine(
     fun isSpecReadyForVoice(voiceId: String): Boolean {
         val cleanVoiceId = voiceId.substringAfter(':')
         val cloned = clonedVoicesProvider().firstOrNull {
-            it.id == cleanVoiceId && it.resolvedCloneEngineId == SPEC_BASE_CLONE_06B
+            it.id == cleanVoiceId &&
+                (it.resolvedCloneEngineId == SPEC_BASE_CLONE_06B || it.resolvedCloneEngineId == SPEC_BASE_CLONE_17B)
         }
-        val targetSpec = if (cloned != null) SPEC_BASE_CLONE_06B else resolveSpecForVoice(cleanVoiceId)
+        val targetSpec = if (cloned != null) cloned.resolvedCloneEngineId else resolveSpecForVoice(cleanVoiceId)
         return isSpecDownloaded(targetSpec)
     }
 
     override val isModelReady: Boolean
         get() = isSpecDownloaded(SPEC_CUSTOM_06B) ||
             isSpecDownloaded(SPEC_BASE_CLONE_06B) ||
+            isSpecDownloaded(SPEC_BASE_CLONE_17B) ||
             isSpecDownloaded(SPEC_DESIGN_17B)
 
     override suspend fun warmup(profile: PurrProfile) {
@@ -166,6 +170,7 @@ class Qwen3TtsEngine(
                 .firstOrNull { it.id == cleanVoiceId }?.resolvedCloneEngineId
             val targetSpec = when (activeCloneEngine) {
                 SPEC_BASE_CLONE_06B -> SPEC_BASE_CLONE_06B
+                SPEC_BASE_CLONE_17B -> SPEC_BASE_CLONE_17B
                 SPEC_DESIGN_17B -> SPEC_DESIGN_17B
                 else -> resolveSpecForVoice(cleanVoiceId)
             }
@@ -214,13 +219,13 @@ class Qwen3TtsEngine(
             // ✨ v2.8.0 BUG-1: base clones AND VoiceDesign-studio clones both resolve through here.
             val clonedVoice = clonedVoicesProvider().firstOrNull {
                 it.id == cleanVoiceId &&
-                    (it.resolvedCloneEngineId == SPEC_BASE_CLONE_06B || it.resolvedCloneEngineId == SPEC_DESIGN_17B)
+                    (it.resolvedCloneEngineId == SPEC_BASE_CLONE_06B || it.resolvedCloneEngineId == SPEC_BASE_CLONE_17B || it.resolvedCloneEngineId == SPEC_DESIGN_17B)
             }
             val isDesignClone = clonedVoice?.resolvedCloneEngineId == SPEC_DESIGN_17B
             val targetSpec = when {
                 clonedVoice == null -> resolveSpecForVoice(cleanVoiceId)
                 isDesignClone -> SPEC_DESIGN_17B
-                else -> SPEC_BASE_CLONE_06B
+                else -> clonedVoice.resolvedCloneEngineId
             }
             val nThreads = Runtime.getRuntime().availableProcessors().coerceIn(2, 6)
 
@@ -464,6 +469,7 @@ class Qwen3TtsEngine(
         val base = when (specId) {
             SPEC_DESIGN_17B -> "Qwen3 1.7B Design"
             SPEC_BASE_CLONE_06B -> "Qwen3 0.6B Clone"
+            SPEC_BASE_CLONE_17B -> "Qwen3 1.7B Clone"
             else -> "Qwen3 0.6B"
         }
         return "$base (${if (useGpu) "GPU" else "CPU"})"

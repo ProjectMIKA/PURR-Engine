@@ -1,6 +1,7 @@
 package com.projectmika.purrtts
 
 import android.app.Application
+import com.projectmika.purrtts.core.purr.PurrDefaultPresets
 import com.projectmika.purrtts.core.purr.PurrProfileRepository
 import com.projectmika.purrtts.core.purr.VramResidencyPolicy
 import com.projectmika.purrtts.engine.ModelCatalogManager
@@ -44,6 +45,7 @@ class PurrApplication : Application() {
         backendRouter = TtsBackendRouter(this, repository)
         modelCatalogManager = ModelCatalogManager(this, repository)
         audiobookManager = AudiobookConstructorManager(this, repository, backendRouter)
+        ensureMikaVoicePacks()
 
         appScope.launch {
             repository.state
@@ -57,6 +59,29 @@ class PurrApplication : Application() {
                 .collect { shouldRun ->
                     PurrKeepWarmService.syncWithState(this@PurrApplication, shouldRun)
                 }
+        }
+    }
+
+    /**
+     * MIKA'S OWN VOICE (v2.10.0): copy the bundled reference takes out of res/raw once,
+     * then register the shipped clones through the capability-only path. Errors are
+     * swallowed - a missing pack must never crash boot (fail-soft law).
+     */
+    private fun ensureMikaVoicePacks() {
+        runCatching {
+            val dir = java.io.File(filesDir, "cloned_refs").apply { mkdirs() }
+            val ref06b = java.io.File(dir, "mika_ref_06b.wav")
+            val ref17b = java.io.File(dir, "mika_ref_17b.wav")
+            listOf(ref06b to R.raw.mika_ref_06b, ref17b to R.raw.mika_ref_17b).forEach { (target, resId) ->
+                if (!target.exists() || target.length() <= 44L) {
+                    resources.openRawResource(resId).use { input ->
+                        target.outputStream().use { out -> input.copyTo(out) }
+                    }
+                }
+            }
+            repository.ensureShippedClones(
+                PurrDefaultPresets.mikaShippedVoices(ref06b.absolutePath, ref17b.absolutePath)
+            )
         }
     }
 }

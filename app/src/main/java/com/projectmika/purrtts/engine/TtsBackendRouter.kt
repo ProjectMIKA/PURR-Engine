@@ -241,12 +241,23 @@ class TtsBackendRouter(
                 // sherpa-onnx eSpeak path, which derives the language from the voice-ID prefix.
                 val isLiteRtEligible = isKokoroVoice && PurrKokoroRouting.isLiteRtEligibleKokoroVoice(cleanVoiceId)
                 val smartOffload = repository.state.value.smartHardwareOffload
+                // PROFILE ENGINE SNAPSHOT (v2.9.3): the saved profile's LiteRT lane pins WIN
+                // over the bay; null = AUTO = legacy global behavior (PurrKokoroRouting law).
                 val npuChipOn = isLiteRtEligible &&
-                    (repository.isSubCartridgeEnabled("rom_kokoro_npu_g2p") || smartOffload) &&
+                    PurrKokoroRouting.effectiveNpuLane(
+                        profilePin = profile.prefersNpuG2p,
+                        chipEnabled = repository.isSubCartridgeEnabled("rom_kokoro_npu_g2p"),
+                        smartOffload = smartOffload
+                    ) &&
                     liteRtEngine.isNpuG2pReady
                 val gpuChipOn = isLiteRtEligible &&
-                    (repository.isSubCartridgeEnabled("rom_kokoro_litert") ||
-                        (smartOffload && hardwareProfile.hasAdrenoOpenCl && liteRtEngine.kokoroModelFile.exists()))
+                    PurrKokoroRouting.effectiveGpuLane(
+                        profilePin = profile.prefersLitertGpu,
+                        chipEnabled = repository.isSubCartridgeEnabled("rom_kokoro_litert"),
+                        smartOffload = smartOffload,
+                        hasAdrenoOpenCl = hardwareProfile.hasAdrenoOpenCl,
+                        weightsPresent = liteRtEngine.kokoroModelFile.exists()
+                    )
 
                 var litertOut: SynthesisOutcome? = null
                 if (npuChipOn || gpuChipOn) {
@@ -590,9 +601,15 @@ class TtsBackendRouter(
                         val cleanId = profile.primaryVoiceId.substringAfter(':')
                         val isKokoroVoice = cleanId.matches(Regex("^[abjefhipz][fm]_[a-z]+$"))
                         val smartOffload = state.smartHardwareOffload
+                        // PROFILE ENGINE SNAPSHOT (v2.9.3): warm the engine the profile pins.
                         val gpuChipOn = isKokoroVoice &&
-                            (repository.isSubCartridgeEnabled("rom_kokoro_litert") ||
-                                (smartOffload && hardwareProfile.hasAdrenoOpenCl && liteRtEngine.kokoroModelFile.exists()))
+                            PurrKokoroRouting.effectiveGpuLane(
+                                profilePin = profile.prefersLitertGpu,
+                                chipEnabled = repository.isSubCartridgeEnabled("rom_kokoro_litert"),
+                                smartOffload = smartOffload,
+                                hasAdrenoOpenCl = hardwareProfile.hasAdrenoOpenCl,
+                                weightsPresent = liteRtEngine.kokoroModelFile.exists()
+                            )
                         if (gpuChipOn && liteRtEngine.kokoroModelFile.exists()) {
                             sherpaEngine.evictResources()
                             liteRtEngine.warmup(profile)
