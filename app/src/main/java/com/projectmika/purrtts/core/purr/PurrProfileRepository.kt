@@ -865,7 +865,15 @@ class PurrProfileRepository(filesDir: File) {
             .map { c ->
                 val engineId = c.resolvedCloneEngineId
                 // ✨ v2.7.2: resolve through ONE map so new engines can never drift into Pocket.
-                val cartId = PurrCloneEngineMap.targetCartridge(engineId)
+                // ✨ v2.10.2 HOME LAW: MIKA's shipped tiers belong to HER module card - without
+                // this re-home the preferred-voice picker filtered them out entirely
+                // (cartridgeId pointed at the Qwen hub) and the UI showed "No voices found".
+                // Custom user clones of the same engines still group under the Qwen hub.
+                val cartId = if (c.id in PurrDefaultPresets.MIKA_SHIPPED_VOICE_IDS) {
+                    PurrDefaultPresets.MIKA_VOICE_MODULE_ID
+                } else {
+                    PurrCloneEngineMap.targetCartridge(engineId)
+                }
                 val requiredSub = PurrCloneEngineMap.requiredSubCartridge(engineId)
                 val backend = PurrCloneEngineMap.targetBackend(engineId)
                 val engineTag = PurrCloneEngineMap.engineLabel(engineId, c.family)

@@ -659,3 +659,31 @@ INSTALL, never slot state).
 - Test-law updates in the same change: PurrPremiumCatalogTest (19 TTS mains, MIKA-1 first, 6 tools),
   PurrMikaModuleTest (TTS home + identity + leads-the-bay assert), PurrTextProcessorTest
   (rom_mika_voice out of the expected TOOLS set).
+
+## v2.10.2 -- THE PAWPRINT STRIKES TWICE: REAL CHASSIS + THE TWO INVISIBLE BUGS (2026-12-05)
+
+- **MIKA-1 renders through the STANDARD main-card path**. The bespoke `MikaVoiceModuleCard` is
+  GONE - her card is the exact hub pipeline (code strip, status pill, SLAM strip, gold 16-pin edge
+  connector, socket footer, expansion drawer) plus exactly three specials: `Modifier.mikaRgbSignatureBorder`
+  (DRAW-phase: infinite transition State read inside `drawBehind` + `shape.createOutline` +
+  `drawOutline(brush)` - composition-phase reads would recompose the whole bay at 60fps), the
+  PAW_PRINT glyph inside her code chip, and `MikaTierChips` inside her drawer (seeded open via
+  `expandedSubMenus` initial value). Identity: name = MIKA'S_OWN_VOICE, badge = MIKA_SIGNATURE -
+  the pawprint is a GLYPH, never a spelled-out name (Master vetoed v2.10.1's literal reading).
+- **THE PER-TREE PIN LAW (download-scar)**: `lunavoxQwen3Assets` hardcoded the speaker encoder pin
+  from `base_small` (782551fb.../17,991,711 B) - but `base/` ships a DIFFERENT file
+  (b4df6ba9.../24,285,215 B). Every MAX install downloaded ~2.3GB then failed SHA verification.
+  Speaker pins are now parameters; specs including encoders MUST pass their own tree's pin.
+  Verify pins against the live HF API (`/api/models/<repo>/tree/main/<subdir>`), NEVER from a
+  directory listing's visual order.
+- **THE INVISIBLE-FAILURE LAW (UI)**: v2.10.1's tier chips rendered FAILED as a plain GET ENGINE -
+  a user could not tell a dead button from a dead download. Any custom action row MUST surface
+  `state == FAILED` + `errorMessage` + a RETRY. MikaTierChips now shows progress notes, failure
+  reasons and RETRY.
+- **THE VOICE-HOME LAW (picker)**: `computeAvailableVoices` maps clone voices to
+  `PurrCloneEngineMap.targetCartridge(engineId)` - so MIKA's shipped tiers landed under the Qwen
+  hub and the preferred-voice picker (`allVoices.filter { cartridgeId == activeCartridgeId }`)
+  showed zero. MIKA_SHIPPED_VOICE_IDS now re-home to `rom_mika_voice`; custom clones of the same
+  engines keep the Qwen hub. Any new shipped-voice module MUST re-home the same way.
+- Tests: PurrMikaModuleTest gained the home-law test and a per-tree speaker-pin test (16 unique
+  64-hex codec pins, tiers never share a speaker pin).

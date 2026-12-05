@@ -61,8 +61,9 @@ class PurrMikaModuleTest {
         assertEquals(CartridgeCategory.TTS, spec.category)
         assertTrue("no cross-listing: one home only", spec.additionalCategories.isEmpty())
         assertEquals("MIKA-1", spec.romCode)
-        assertEquals("PAWPRINT", spec.badge)
-        assertEquals("MIKA_PAWPRINT", spec.name)
+        // v2.10.2: the pawprint is a GLYPH, not a spelled-out name - identity restored.
+        assertEquals("MIKA_SIGNATURE", spec.badge)
+        assertEquals("MIKA'S_OWN_VOICE", spec.name)
         val firstTtsMain = PurrDefaultPresets.modelCatalog()
             .first { !it.isSubCartridge && it.category == CartridgeCategory.TTS }
         assertEquals("MIKA-1 must lead the TTS bay", PurrDefaultPresets.MIKA_VOICE_MODULE_ID, firstTtsMain.id)
@@ -88,6 +89,62 @@ class PurrMikaModuleTest {
         assertEquals(PurrDefaultPresets.MIKA_ENGINE_06B, prime.resolvedCloneEngineId)
         assertEquals(PurrDefaultPresets.MIKA_ENGINE_17B, max.resolvedCloneEngineId)
         assertEquals(PurrDefaultPresets.MIKA_REF_TRANSCRIPT, prime.referenceTranscript)
+    }
+
+    @Test
+    fun `shipped mika tiers home under her module cartridge`() {
+        // v2.10.2 HOME LAW: the preferred-voice picker filters by cartridgeId. Before the
+        // re-home these descriptors pointed at the Qwen hub and the module card rendered
+        // "No voices found for MIKA..." even while her engine was installed and speaking.
+        val (repo, dir) = newRepo()
+        try {
+            repo.ensureShippedClones(PurrDefaultPresets.mikaShippedVoices("/x/a.wav", "/x/b.wav"))
+            repo.updateModelState(
+                PurrDefaultPresets.MIKA_ENGINE_06B,
+                ModelBundleState(
+                    PurrDefaultPresets.MIKA_ENGINE_06B,
+                    DownloadState.INSTALLED,
+                    sha256Verified = true,
+                    localPath = "/models/x"
+                )
+            )
+            val visibleTiers = repo.allAvailableVoices()
+                .filter { it.id in PurrDefaultPresets.MIKA_SHIPPED_VOICE_IDS }
+            assertEquals(1, visibleTiers.size) // PRIME only - MAX engine still missing
+            visibleTiers.forEach { descriptor ->
+                assertEquals(
+                    "MIKA tier must home under rom_mika_voice",
+                    PurrDefaultPresets.MIKA_VOICE_MODULE_ID,
+                    descriptor.cartridgeId
+                )
+            }
+        } finally {
+            dir.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun `17b base engine pins a per-tree speaker encoder`() {
+        // v2.10.2 SHA LAW: base/ and base_small/ ship DIFFERENT speaker encoders. The
+        // shared helper's literal (base_small pin) made every MAX install fail verification
+        // after the full multi-GB download - invisible on the old tier chips.
+        val catalog = PurrDefaultPresets.modelCatalog()
+        val maxSpec = catalog.first { it.id == PurrDefaultPresets.MIKA_ENGINE_17B }
+        val primeSpec = catalog.first { it.id == PurrDefaultPresets.MIKA_ENGINE_06B }
+        fun speakerPin(spec: ModelBundleSpec): String =
+            spec.extraAssets.first { it.relativePath == "qwen3_tts_speaker_encoder.fp16.onnx" }.expectedSha256
+        assertEquals(
+            "b4df6ba9da2b06cb8cf9c85abc74c6434e4ea5ef6b8da8c2d013788c83896a5c",
+            speakerPin(maxSpec)
+        )
+        assertTrue(
+            "tiers must NOT share a speaker-encoder pin (different trees)",
+            speakerPin(maxSpec) != speakerPin(primeSpec)
+        )
+        val codecPins = maxSpec.extraAssets.filter { it.relativePath.contains("codec_embedding_") }
+        assertEquals(16, codecPins.size)
+        assertEquals(16, codecPins.map { it.expectedSha256 }.toSet().size)
+        assertTrue(codecPins.all { it.expectedSha256.length == 64 })
     }
 
     // -------------------- capability-vs-activation --------------------

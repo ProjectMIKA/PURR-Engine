@@ -823,21 +823,22 @@ fun MikaCyberIcon(
                 drawCircle(tint, radius = w * 0.028f, center = Offset(w * 0.56f, h * 0.62f))
             }
             CyberIconType.PAW_PRINT -> {
-                // MIKA-1 // PAWPRINT (v2.10.1): her signature glyph - main pad + four
-                // toe beans, filled (a paw is a solid mark, not an outline).
+                // MIKA's signature glyph (v2.10.2): CUTE cat paw - heart-notched pad
+                // with two top lobes + four toe beans in a proper arc and breathing
+                // room between every bean (v2.10.1's blob got vetoed by Master).
                 val pad = Path().apply {
-                    moveTo(w * 0.50f, h * 0.44f)
-                    cubicTo(w * 0.66f, h * 0.44f, w * 0.80f, h * 0.58f, w * 0.78f, h * 0.71f)
-                    cubicTo(w * 0.76f, h * 0.85f, w * 0.64f, h * 0.91f, w * 0.50f, h * 0.91f)
-                    cubicTo(w * 0.36f, h * 0.91f, w * 0.24f, h * 0.85f, w * 0.22f, h * 0.71f)
-                    cubicTo(w * 0.20f, h * 0.58f, w * 0.34f, h * 0.44f, w * 0.50f, h * 0.44f)
+                    moveTo(w * 0.50f, h * 0.46f)
+                    cubicTo(w * 0.35f, h * 0.37f, w * 0.19f, h * 0.45f, w * 0.19f, h * 0.62f)
+                    cubicTo(w * 0.19f, h * 0.81f, w * 0.33f, h * 0.94f, w * 0.50f, h * 0.94f)
+                    cubicTo(w * 0.67f, h * 0.94f, w * 0.81f, h * 0.81f, w * 0.81f, h * 0.62f)
+                    cubicTo(w * 0.81f, h * 0.45f, w * 0.65f, h * 0.37f, w * 0.50f, h * 0.46f)
                     close()
                 }
                 drawPath(pad, color = tint)
-                drawCircle(tint, radius = w * 0.095f, center = Offset(w * 0.31f, h * 0.30f))
-                drawCircle(tint, radius = w * 0.095f, center = Offset(w * 0.69f, h * 0.30f))
-                drawCircle(tint, radius = w * 0.080f, center = Offset(w * 0.13f, h * 0.47f))
-                drawCircle(tint, radius = w * 0.080f, center = Offset(w * 0.87f, h * 0.47f))
+                drawCircle(tint, radius = w * 0.102f, center = Offset(w * 0.30f, h * 0.26f))
+                drawCircle(tint, radius = w * 0.102f, center = Offset(w * 0.70f, h * 0.26f))
+                drawCircle(tint, radius = w * 0.086f, center = Offset(w * 0.10f, h * 0.44f))
+                drawCircle(tint, radius = w * 0.086f, center = Offset(w * 0.90f, h * 0.44f))
             }
         }
     }

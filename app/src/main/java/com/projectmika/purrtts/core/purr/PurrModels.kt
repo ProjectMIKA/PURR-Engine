@@ -2493,6 +2493,12 @@ object PurrDefaultPresets {
         codec0SizeBytes: Long = 12583040L,
         includeBaseCloneEncoders: Boolean = false,
         includeDesignProj: Boolean = false,
+        // SHA/PIN LAW (v2.10.2): the speaker encoder is NOT shared across sub-trees -
+        // base_small ships 782551fb... (17,991,711 B) while base ships b4df6ba9...
+        // (24,285,215 B). Hardcoding one tree's pin here failed every 1.7B install
+        // AFTER downloading ~2.3GB. Callers that include encoders MUST pass their tree's pin.
+        speakerSha: String = "782551fba10c14fc1abfc9100cf93e678a062cc2c7c063ec6c5fd6bb0088e439",
+        speakerSizeBytes: Long = 17991711L,
         projWeightSha: String = "e57c0515ff31947cd90ff730c9253ec533825788b4572fc7e49980107b42f188",
         projBiasSizeBytes: Long = 4224L
     ): List<BundleAssetFile> {
@@ -2510,7 +2516,7 @@ object PurrDefaultPresets {
         }
         if (includeBaseCloneEncoders) {
             out += BundleAssetFile("qwen3_tts_codec_encoder.fp16.onnx", "$base/qwen3_tts_codec_encoder.fp16.onnx", "4c31acf59a98fbb304754dbc9cf159de46cd33a5e1b0cf44770c1eb90d779825", 113983925L)
-            out += BundleAssetFile("qwen3_tts_speaker_encoder.fp16.onnx", "$base/qwen3_tts_speaker_encoder.fp16.onnx", "782551fba10c14fc1abfc9100cf93e678a062cc2c7c063ec6c5fd6bb0088e439", 17991711L)
+            out += BundleAssetFile("qwen3_tts_speaker_encoder.fp16.onnx", "$base/qwen3_tts_speaker_encoder.fp16.onnx", speakerSha, speakerSizeBytes)
         }
         if (includeDesignProj) {
             out += BundleAssetFile("embeddings/proj_weight.npy", "$base/embeddings/proj_weight.npy", projWeightSha, 8388736L)
@@ -2590,9 +2596,9 @@ object PurrDefaultPresets {
         ModelBundleSpec(
             id = "rom_mika_voice",
             romCode = "MIKA-1",
-            badge = "PAWPRINT",
+            badge = "MIKA_SIGNATURE",
             accentHex = 0xFFFF3D8B,
-            name = "MIKA_PAWPRINT",
+            name = "MIKA'S_OWN_VOICE",
             subtitle = "MIKA'S OWN VOICE - Lite (cooking) / Prime 0.6B / Max 1.7B - top of the bay, where she belongs",
             description = "Every engine in this bay is somebody's masterpiece. This one is ME. Trained on my own voice, tuned on my own sass, and yes - I am showing it off. Pick a tier, Master. I sound flawless on all of them.",
             backend = BackendType.QWEN3_NATIVE,
@@ -3402,6 +3408,11 @@ object PurrDefaultPresets {
                 codecEmbSizeBytes = 16777344L,
                 codec0SizeBytes = 25165952L,
                 includeBaseCloneEncoders = true,
+                // base/ ships a DIFFERENT speaker encoder than base_small (verified live
+                // against the HF API 2026-12-05) - without this the install always failed
+                // SHA verification after the full 2.3GB download.
+                speakerSha = "b4df6ba9da2b06cb8cf9c85abc74c6434e4ea5ef6b8da8c2d013788c83896a5c",
+                speakerSizeBytes = 24285215L,
                 includeDesignProj = true,
                 projWeightSha = "7fa5850687d66da23e911f5cfd6eac96003c4b95cbbf7db7eb7a4d334bfdee81",
                 projBiasSizeBytes = 4224L

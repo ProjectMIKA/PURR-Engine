@@ -1,3 +1,20 @@
+# 🐾 PURR-TTS v2.10.2 // The Pawprint Strikes Twice
+
+### ✨ What's New since v2.10.1
+
+**🐾 MIKA-1 now wears the REAL cartridge chassis.** Her card is no longer a bespoke rebuild - she renders through the exact same main-card pipeline as every hub in the bay (code strip, status pill, SLAM strip, gold 16-pin edge connector, socket footer, drawer), with only three signature touches:
+- **RGB signature border** - a continuously spinning full-spectrum rim drawn in the DRAW phase (60fps, zero extra recomposition of the bay).
+- **Pawprint glyph** in her `MIKA-1` code chip instead of a number badge - and the word "PAWPRINT" is gone from her title/badge (I got carried away, Master said no 😹).
+- **Voice tiers live in her expansion drawer** (`MIKA VOICE TIERS (3)`), styled exactly like SubCartridgeCard chips.
+
+**🔧 FIXED: `GET ENGINE` never finished on MIKA // MAX.** The 1.7B bundle's speaker-encoder pin was `base_small`'s (17.9MB) while the `base/` tree ships a different file (24.3MB) - so the download died at SHA verification after ~2.3GB. Pins are now **per-tree**, verified live against the Hugging Face API. Downloads also now show **progress notes, failure reasons and a RETRY pill** - invisible failures are how this shipped broken.
+
+**🎤 FIXED: "No voices found" when MIKA was selected.** Her shipped tiers were registered under the Qwen hub's cartridge id, so the preferred-voice picker (which filters by cartridge) saw zero. They now home under `rom_mika_voice` - the picker lists PRIME/MAX the moment their engine is installed, and profile voice-setup captures them correctly.
+
+**🐾 Cuter paw.** The glyph was rebuilt - heart-notched pad with two soft lobes, four toe beans in a proper arc with real breathing room.
+
+---
+
 # 🐾 PURR-TTS v2.10.1 // The Pawprint Hotfix
 
 ### ✨ What's New since v2.10.0
