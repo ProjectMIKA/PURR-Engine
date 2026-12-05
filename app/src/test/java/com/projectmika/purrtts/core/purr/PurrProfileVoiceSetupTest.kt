@@ -271,7 +271,12 @@ class PurrProfileVoiceSetupTest {
         try {
             repo.updateModelState(
                 "rom_kokoro_litert",
-                ModelBundleState("rom_kokoro_litert", DownloadState.INSTALLED, true, "/gpu")
+                ModelBundleState(
+                    "rom_kokoro_litert",
+                    DownloadState.INSTALLED,
+                    sha256Verified = true,
+                    localPath = "/gpu"
+                )
             )
             repo.updateActiveProfile {
                 it.copy(
@@ -308,7 +313,12 @@ class PurrProfileVoiceSetupTest {
         try {
             repo.updateModelState(
                 "rom_kokoro_npu_g2p",
-                ModelBundleState("rom_kokoro_npu_g2p", DownloadState.INSTALLED, true, "/npu")
+                ModelBundleState(
+                    "rom_kokoro_npu_g2p",
+                    DownloadState.INSTALLED,
+                    sha256Verified = true,
+                    localPath = "/npu"
+                )
             )
             // Built-in active: the bay toggle stays global, the vibe preset stays AUTO.
             repo.setSubCartridgeEnabled("rom_kokoro_npu_g2p", true)
@@ -331,7 +341,12 @@ class PurrProfileVoiceSetupTest {
         try {
             repo.updateModelState(
                 "rom_piper",
-                ModelBundleState("rom_piper", DownloadState.INSTALLED, true, "/piper")
+                ModelBundleState(
+                    "rom_piper",
+                    DownloadState.INSTALLED,
+                    sha256Verified = true,
+                    localPath = "/piper"
+                )
             )
             repo.selectEngineCartridge("rom_piper")
             assertTrue(repo.saveAsNewProfile("PiperLock", includeVoiceSetup = true))

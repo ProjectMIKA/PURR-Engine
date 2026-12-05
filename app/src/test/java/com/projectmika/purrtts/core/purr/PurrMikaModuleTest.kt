@@ -103,7 +103,12 @@ class PurrMikaModuleTest {
             )
             repo.updateModelState(
                 PurrDefaultPresets.MIKA_ENGINE_06B,
-                ModelBundleState(PurrDefaultPresets.MIKA_ENGINE_06B, DownloadState.INSTALLED, true, "/models/x")
+                ModelBundleState(
+                    PurrDefaultPresets.MIKA_ENGINE_06B,
+                    DownloadState.INSTALLED,
+                    sha256Verified = true,
+                    localPath = "/models/x"
+                )
             )
             assertTrue(
                 "MIKA must surface once the engine is installed",
