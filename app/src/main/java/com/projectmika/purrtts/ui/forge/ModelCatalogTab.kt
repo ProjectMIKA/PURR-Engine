@@ -50,9 +50,12 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.drawOutline
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -618,7 +621,7 @@ fun ModelCatalogTab(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .then(if (isMikaModule) Modifier.mikaRgbSignatureBorder(chassisShape) else Modifier)
+                        .then(if (isMikaModule) Modifier.mikaRgbSignatureBorder() else Modifier)
                         .clip(chassisShape)
                         .background(
                             Brush.verticalGradient(
@@ -1697,11 +1700,12 @@ private fun mikaRgbBorderBrush(phase: Float): Brush {
  * ✨ THE RGB SIGNATURE BORDER (v2.10.2) ✨
  * Draw-phase animation: the infinite transition's State is read inside `drawBehind`,
  * so the sweep repaints at 60fps WITHOUT recomposing the cartridge bay (a
- * composition-phase brush read would re-run every card every frame). The stroke is
- * placed before `.clip()` in the chassis chain so the full width renders as a rim.
+ * composition-phase brush read would re-run every card every frame). The rim is a
+ * per-corner rounded rect (10dp top / 3dp bottom - the chassis silhouette) stroked
+ * with the phase-spun sweep brush. Placed before `.clip()` so the full width renders.
  */
 @Composable
-private fun Modifier.mikaRgbSignatureBorder(shape: Shape, width: Dp = 2.dp): Modifier {
+private fun Modifier.mikaRgbSignatureBorder(width: Dp = 2.dp): Modifier {
     val transition = rememberInfiniteTransition(label = "mikaRgbBorder")
     val phase = transition.animateFloat(
         initialValue = 0f,
@@ -1710,9 +1714,19 @@ private fun Modifier.mikaRgbSignatureBorder(shape: Shape, width: Dp = 2.dp): Mod
         label = "mikaRgbBorderPhase"
     )
     return this.drawBehind {
-        val outline = shape.createOutline(size, layoutDirection, this)
-        drawOutline(
-            outline = outline,
+        val rim = Path().apply {
+            addRoundRect(
+                RoundRect(
+                    rect = Rect(Offset.Zero, size),
+                    topLeft = CornerRadius(10.dp.toPx()),
+                    topRight = CornerRadius(10.dp.toPx()),
+                    bottomRight = CornerRadius(3.dp.toPx()),
+                    bottomLeft = CornerRadius(3.dp.toPx())
+                )
+            )
+        }
+        drawPath(
+            path = rim,
             brush = mikaRgbBorderBrush(phase.value),
             style = Stroke(width = width.toPx())
         )
