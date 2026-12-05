@@ -604,3 +604,32 @@ INSTALL, never slot state).
 - Global hardware laws unchanged: `smartHardwareOffload` / `qwen3GpuOffload` stay device-level.
 - Guarded by `PurrKokoroRoutingTest` (AUTO-vs-pin matrix) and `PurrProfileVoiceSetupTest` (lane
   round-trip + reload, chip live-track, engine re-slot).
+
+## v2.10.0 -- MIKA'S OWN VOICE MODULE + THE LETTER-PREFIX LAW (2026-12-05)
+
+- `rom_mika_voice` (MIKA-01, TOOLS category, built-in OS cartridge, releaseOrder 9999) hosts the
+  three MIKA tiers. Count law: the TOOLS rack is now TOOL-01..06 + MIKA-01 = 7 entries; catalog
+  tests that pin exact TOOLS sets must list `rom_mika_voice` (PurrPremiumCatalogTest + PurrTextProcessorTest).
+- New engine spec `sub_qwen3_base_17b` (SUB-04C): the 1.7B-Base ICL clone tier behind MIKA // MAX.
+  `Qwen3TtsEngine` clone resolution is 3-way now (06B / 17B / legacy) - keep all three in sync when
+  touching download / ready / warmup / label paths.
+- Shipped clone packs: `PurrApplication.ensureMikaVoicePacks()` copies `res/raw/mika_ref_*.wav` to
+  `filesDir/cloned_refs` at boot; `PurrProfileRepository.ensureShippedClones()` registers CAPABILITY
+  only (never slots, never enables, never touches profiles - Capability-vs-Activation law). Voice
+  gating: MIKA clones appear in `allAvailableVoices()` ONLY when their engine is INSTALLED.
+- LETTER-PREFIX PRONUNCIATION LAW (`PurrTextProcessor.pronounceLetterHyphenPrefixes`): rescues
+  stutter-shaped consonant prefixes that clone engines read as letter names (W-wait -> wuh-wait).
+  Three laws learned the hard way:
+  1. ORDER: it must run AFTER the compound-hyphen normalizer. Running before it lets
+     `COMPOUND_HYPHEN_REGEX` re-split the law's 2+ letter output ("oh-oh" -> "oh oh",
+     "wuh-wait" -> "wuh wait") and silently kills the rescue.
+  2. SCOPE: consonants only, and only when the following word starts with the SAME letter
+     (`\b([A-Za-z])-(?=\1)`). Vowel stutters ("O-oh") and letter-name compounds ("X-ray",
+     "T-shirt", "V-neck") already read correctly - transforming them breaks the bender
+     independence tests (slang-only profile must NOT produce "oh-oh").
+  3. The organic stutter translator produces the same phonetic form when enableStutters is on;
+     the law is the always-on net for Neural Pure / stutter-off profiles, so the two paths must
+     stay idempotent on each other's output.
+- Test-construction scar: `ModelBundleState` positional arg #3 is `downloadedBytes: Long` -
+  tests must use named args (`sha256Verified = true, localPath = "..."`), never
+  `(id, state, true, "/path")`. compileDebugUnitTestKotlin is the gate that catches it.

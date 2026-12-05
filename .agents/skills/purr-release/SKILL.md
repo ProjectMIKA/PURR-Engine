@@ -82,3 +82,12 @@ signing if no keystore exists. Never commit keystores (`.gitignore` covers `*.ke
   chr(0x22) / chr(0x201C) / chr(0x201D) -- never backslash concatenation (the command
   layer decodes escapes and mangles them into invalid Kotlin). Kotlin char literals for
   straight and curly quotes need NO escaping at all.
+
+- **v2.10.0 tag-CI 429 scar (2026-12-05)**: the `Fetch Prebuilt sherpa-onnx Android JNI AAR`
+  step died twice with `curl: (22) HTTP 429` - GitHub rate-limited the unauthenticated release-asset
+  download after three heavy CI runs in one hour. It is INFRA, not code: the green main-run
+  artifact is already the signed APK. Fix at release speed:
+  `gh run download <green-main-run-id> -n PURR-Engine-Release-APK -D /tmp/apk_art` (the artifact is
+  pre-named `PURR-Engine_VX.Y.Z_Android.apk`), then `gh release upload vX.Y.Z <apk> --clobber` and
+  verify `releases/latest`. Leave the red tag-run for a later `gh run rerun --failed`; never block
+  a release on infra throttling.
