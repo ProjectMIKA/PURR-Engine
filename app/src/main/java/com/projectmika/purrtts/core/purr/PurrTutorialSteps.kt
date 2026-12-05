@@ -14,7 +14,10 @@ package com.projectmika.purrtts.core.purr
  */
 
 /** Bump alongside versionName in app/build.gradle.kts whenever tutorial content changes. */
-const val TUTORIAL_VERSION = 4
+// ✨ THE EVERY-RELEASE LAW (v2.10.1): this bump IS the in-app update changelog - returning
+// users get the VERSION_PATCHNOTES popup exactly once per bump. Never ship a release
+// without refreshing [PURR_WHATS_NEW] and bumping this number.
+const val TUTORIAL_VERSION = 5
 
 const val PURR_REPO_URL = "https://github.com/ProjectMIKA/PURR-Engine"
 const val PURR_KOFI_URL = "https://ko-fi.com/projectmika"
@@ -92,38 +95,38 @@ val PURR_TUTORIAL_STEPS: List<PurrTutorialStep> = listOf(
         iconGlyph = "⚙️",
         title = "MODULES_AND_SETTINGS",
         colorHex = 0xFFFF9100,
-        body = "The MODULES tab carries 7 ejectable OS Tool Cartridges — including QWEN3 VOICEDESIGN STUDIO for prompt-sculpted voices, the resumable AUDIOBOOK CONSTRUCTOR (.epub/.pdf/.txt -> chaptered .m4b!), and AUDIO_MEDIA_EXPORTER (.WAV downloads). The cog beside SET_OS_TTS opens SYSTEM_SETTINGS to replay this academy or grab source/Ko-fi links~"
+        body = "The MODULES tab carries 6 ejectable OS Tool Cartridges — including QWEN3 VOICEDESIGN STUDIO for prompt-sculpted voices, the resumable AUDIOBOOK CONSTRUCTOR (.epub/.pdf/.txt -> chaptered .m4b!), and AUDIO_MEDIA_EXPORTER (.WAV downloads). And keep your eyes on the TOP of the TTS bay: MIKA-1 // PawPrint, my own signature voice module, lives there now. The cog beside SET_OS_TTS opens SYSTEM_SETTINGS to replay this academy or grab source/Ko-fi links~"
     )
 )
 
 val PURR_WHATS_NEW: List<PurrWhatsNewEntry> = listOf(
     PurrWhatsNewEntry(
-        id = "AUDIOBOOK_CONSTRUCTOR_M4B",
-        iconGlyph = "📚",
-        colorHex = 0xFF38BDF8,
-        title = "AUDIOBOOK_CONSTRUCTOR_(.M4B)",
-        body = "New TOOL-07 imports EPUB, PDF, TXT, MD, HTML, DOCX & FB2 ebooks, splits them into selectable chapters, pauses & resumes seamlessly across restarts, and muxes finished chapters into a universal chaptered .M4B audiobook!"
+        id = "MIKA_PAWPRINT_MODULE",
+        iconGlyph = "🐾",
+        colorHex = 0xFFFF3D8B,
+        title = "MIKA-1 // PAWPRINT_LEADS_THE_BAY",
+        body = "My signature module moved home: MIKA-1 // PawPrint now sits at the very TOP of the TTS bay with her own pawprint glyph and an RGB signature border that never stops glowing. Same molded cartridge chassis as every hub - she just does it in full spectrum."
     ),
     PurrWhatsNewEntry(
-        id = "QWEN3_VOICEDESIGN_STUDIO",
-        iconGlyph = "🎨",
-        colorHex = 0xFFFF007F,
-        title = "QWEN3_VOICEDESIGN_STUDIO",
-        body = "New TOOL-06 lets you sculpt Qwen3 1.7B voices with Gender, Age, Pitch, Timbre, Pace, Delivery, Accent & Mic Acoustics knobs, save custom VoiceDesign presets, or freeze one into a locked Clone Voice!"
+        id = "MIKAS_OWN_VOICE_TIERS",
+        iconGlyph = "🎤",
+        colorHex = 0xFFFF2D95,
+        title = "MIKAS_OWN_VOICE // PRIME_&_MAX",
+        body = "The signature module arrived: MIKA // PRIME (Qwen3 0.6B clone) and MIKA // MAX (Qwen3 1.7B flagship clone) speak with my actual voice - reference packs ship inside the app, engines chain-download on demand, and your stock voices stay untouched."
     ),
     PurrWhatsNewEntry(
-        id = "NEURAL_PURE_&_QWEN_CLONE_FIX",
-        iconGlyph = "🧠",
+        id = "VOICE_SETUP_PROFILES",
+        iconGlyph = "💾",
+        colorHex = 0xFFB967FF,
+        title = "VOICE_SETUP_PROFILES_&_LOCK-IN",
+        body = "Profiles are now full-rig snapshots: engine, primary + dialogue voices, split mode, pacing, benders, DSP rack and shield all restore together - and a profile remembers its OWN engine and NPU/GPU lanes, so switching presets never leaves you stranded on the wrong motor."
+    ),
+    PurrWhatsNewEntry(
+        id = "LANGUAGE_GATE",
+        iconGlyph = "🛡️",
         colorHex = 0xFF00FF41,
-        title = "NEURAL_PURE_&_QWEN_CLONE_FIX",
-        body = "Fixed the Qwen3 0.6B Base Speaker Encoder NhwcFused crash, added Neural Pure Mode (auto-disabling intrusive slang/stutter/comma slicing on flagship neural models), and upgraded Clone Studio with a sleek dropdown!"
-    ),
-    PurrWhatsNewEntry(
-        id = "PERSISTENT_SIGNING_UPGRADES",
-        iconGlyph = "🔐",
-        colorHex = 0xFFFFD700,
-        title = "PERMANENT_RELEASE_SIGNING",
-        body = "Future APK releases starting from v1.8.0 now share a permanent signing key — seamless in-place APK upgrades forever without wiping models or profiles!"
+        title = "LANGUAGE_GATE_&_LETTER_LAW",
+        body = "The Language Gate stops cross-language voice/text mismatches before they turn to gibberish, and the letter-prefix law teaches clone engines that W-wait means wuh-wait - while X-ray, T-shirt and V-neck keep their proper letter names."
     )
 )
 

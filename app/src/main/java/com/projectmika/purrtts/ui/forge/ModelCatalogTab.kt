@@ -3,8 +3,12 @@ package com.projectmika.purrtts.ui.forge
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
@@ -42,7 +46,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -569,8 +575,9 @@ fun ModelCatalogTab(
 
         // 2. Physical Molded Cartridge Cards for Active Category
         visibleCatalog.forEach { spec ->
-            // MIKA'S OWN VOICE MODULE CARD (v2.10.0): her signature card replaces the
-            // standard chassis - top billing, brag copy, tier rows (Lite = still cooking).
+            // MIKA'S OWN VOICE MODULE CARD (v2.10.1): same molded chassis as every main
+            // card, but hers wears the RGB signature border + PAWPRINT glyph - tier rows
+            // styled as sub-cartridge chips (Lite = still cooking).
             if (spec.id == PurrDefaultPresets.MIKA_VOICE_MODULE_ID) {
                 MikaVoiceModuleCard(
                     forgeState = forgeState,
@@ -1614,87 +1621,340 @@ private fun SubCartridgeCard(
 // MIKA'S OWN VOICE MODULE CARD (v2.10.0)
 // Top billing, first person, and the Capability-vs-Activation promise on the label.
 // =====================================================================================
+// ✨ MIKA RGB SIGNATURE RAMP (v2.10.1): full-spectrum sweep for her card border only.
+// First color == last color so the rotating sweep never shows a seam.
+private val MIKA_RGB_RAMP = listOf(
+    Color(0xFFFF3D8B), // mika pink
+    Color(0xFFB537F2), // violet
+    Color(0xFF2D7CFF), // blue
+    Color(0xFF00E5FF), // cyan
+    Color(0xFF00FF41), // green
+    Color(0xFFFFD700), // gold
+    Color(0xFFFF6B35), // ember
+    Color(0xFFFF3D8B)  // wrap-around == first (seamless loop)
+)
+
+/** Rainbow color at fractional ramp position [t] (wraps, lerps between stops). */
+private fun mikaRgbColorAt(t: Float): Color {
+    val segments = MIKA_RGB_RAMP.size - 1
+    val wrapped = ((t % segments) + segments) % segments
+    val index = wrapped.toInt()
+    return lerp(MIKA_RGB_RAMP[index], MIKA_RGB_RAMP[index + 1], wrapped - index)
+}
+
+/** Sweep-gradient border brush spun to [phase] (0 .. ramp segments). */
+private fun mikaRgbBorderBrush(phase: Float): Brush {
+    val segments = MIKA_RGB_RAMP.size - 1
+    val stops = (0..segments).map { j -> j.toFloat() / segments to mikaRgbColorAt(phase + j) }
+    return Brush.sweepGradient(*stops.toTypedArray())
+}
+
 @Composable
 private fun MikaVoiceModuleCard(
     forgeState: PurrForgeState,
     onActivateTier: (engineId: String, voiceId: String, label: String) -> Unit,
     onDownloadEngine: (engineId: String) -> Unit
 ) {
+    // ✨ MIKA RGB SIGNATURE (v2.10.1): her card is the only one in the bay allowed to
+    // glow in full spectrum - a continuously spinning sweep-gradient border. The ramp
+    // is phase-shifted every frame (start color == end color keeps the sweep seamless).
     val accent = MikaColors.resolveAccent(Color(0xFFFF3D8B))
-    val brag = PurrDefaultPresets.modelCatalog()
-        .firstOrNull { it.id == PurrDefaultPresets.MIKA_VOICE_MODULE_ID }
-        ?.description ?: ""
+    val spec = remember {
+        PurrDefaultPresets.modelCatalog().firstOrNull { it.id == PurrDefaultPresets.MIKA_VOICE_MODULE_ID }
+    }
+    val activeProfile = forgeState.profiles.firstOrNull { it.id == forgeState.activeProfileId }
+    val rgbTransition = rememberInfiniteTransition(label = "mikaRgb")
+    val rgbPhase by rgbTransition.animateFloat(
+        initialValue = 0f,
+        targetValue = (MIKA_RGB_RAMP.size - 1).toFloat(),
+        animationSpec = infiniteRepeatable(tween(3800, easing = LinearEasing)),
+        label = "mikaRgbPhase"
+    )
     fun engineInstalled(engineId: String): Boolean =
         forgeState.modelStates[engineId]?.state == DownloadState.INSTALLED
+    fun tierActive(voiceId: String): Boolean = activeProfile?.primaryVoiceId == voiceId
 
-    MikaGlowPanel(accent = accent) {
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    // Molded Cartridge Chassis - the SAME silhouette as every main card in the bay
+    // (grip ridges, screw boss, M.I.K.A.-ROM plate, code strip, molded body), except
+    // hers wears the RGB signature border and never reads as ejected.
+    val chassisShape = RoundedCornerShape(topStart = 10.dp, topEnd = 10.dp, bottomStart = 3.dp, bottomEnd = 3.dp)
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .shadow(elevation = 12.dp, shape = chassisShape, spotColor = accent.copy(alpha = 0.40f))
+            .clip(chassisShape)
+            .background(
+                Brush.verticalGradient(
+                    listOf(MikaColors.HousingTop, MikaColors.CardViolet, MikaColors.PanelBg)
+                )
+            )
+            .border(2.dp, mikaRgbBorderBrush(rgbPhase), chassisShape)
+            .padding(start = 12.dp, end = 12.dp, top = 10.dp)
+    ) {
+        // Grip Ridges + Screw Boss (standard chassis row)
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(12.dp)
+                    .clip(CircleShape)
+                    .background(MikaColors.PanelBg)
+                    .border(1.dp, MikaColors.SubtleBorder, CircleShape),
+                contentAlignment = Alignment.Center
+            ) {
+                MikaCyberIcon(type = CyberIconType.SCREW_BOSS, tint = MikaColors.DimText, size = 9.dp)
+            }
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Box(modifier = Modifier.fillMaxWidth().height(2.dp).background(accent.copy(alpha = 0.35f)))
+                Box(modifier = Modifier.fillMaxWidth().height(2.dp).background(accent.copy(alpha = 0.22f)))
+                Box(modifier = Modifier.fillMaxWidth().height(2.dp).background(accent.copy(alpha = 0.35f)))
+            }
             Text(
-                text = "> MIKA-01 // MIKA'S_OWN_VOICE",
+                text = "M.I.K.A.-ROM",
                 color = accent,
                 fontFamily = FontFamily.Monospace,
                 fontWeight = FontWeight.Black,
-                fontSize = 12.sp
+                fontSize = 8.sp,
+                letterSpacing = 1.0.sp
             )
-            Text(
-                text = brag,
-                color = MikaColors.CyanWhite,
-                fontFamily = FontFamily.Monospace,
-                fontSize = 9.5.sp
-            )
-            Spacer(modifier = Modifier.height(2.dp))
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        }
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        // Code strip: a pawprint glyph instead of a bay number - there is only one of her.
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(accent.copy(alpha = 0.16f))
+                .padding(horizontal = 10.dp, vertical = 5.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(3.dp),
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(3.dp))
+                        .background(MikaColors.VoidBg.copy(alpha = 0.55f))
+                        .padding(horizontal = 5.dp, vertical = 1.dp)
+                ) {
+                    MikaCyberIcon(type = CyberIconType.PAW_PRINT, tint = Color(0xFFFF6EB8), size = 11.dp)
+                    Text(
+                        text = spec?.romCode ?: "MIKA-1",
+                        color = Color(0xFFFF6EB8),
+                        fontFamily = FontFamily.Monospace,
+                        fontWeight = FontWeight.Black,
+                        fontSize = 10.sp
+                    )
+                }
                 Text(
-                    text = "MIKA // LITE - trained pocket-tts",
-                    color = MikaColors.DimText,
+                    text = "// ${spec?.badge ?: "PAWPRINT"} • BUILT-IN",
+                    color = MikaColors.CyanWhite,
                     fontFamily = FontFamily.Monospace,
                     fontWeight = FontWeight.Bold,
-                    fontSize = 10.sp,
-                    modifier = Modifier.weight(1f)
-                )
-                MikaTagPill(
-                    label = "COMING SOON",
-                    selected = false,
-                    activeColor = MikaColors.MikaAmber,
-                    onClick = {}
+                    fontSize = 9.sp
                 )
             }
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                modifier = Modifier
+                    .clip(RoundedCornerShape(3.dp))
+                    .background(MikaColors.DeepWellBg)
+                    .border(1.dp, MikaColors.TerminalGreen, RoundedCornerShape(3.dp))
+                    .padding(horizontal = 6.dp, vertical = 2.dp)
+            ) {
+                Box(modifier = Modifier.size(6.dp).clip(CircleShape).background(MikaColors.TerminalGreen))
+                Text(
+                    text = "SIGNATURE",
+                    color = MikaColors.TerminalGreen,
+                    fontFamily = FontFamily.Monospace,
+                    fontWeight = FontWeight.Black,
+                    fontSize = 8.sp
+                )
+            }
+        }
+
+        // Cartridge Title & Specs Body (standard chassis body)
+        Column(
+            modifier = Modifier.padding(10.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
             Text(
-                text = "My trained 20k model is still cooking (it babbles - overfit on 19 minutes of data, we know). A bigger-corpus retrain graduates it here, Master only.",
-                color = MikaColors.DimText,
+                text = spec?.name ?: "MIKA_PAWPRINT",
+                color = MikaColors.PrimaryText,
                 fontFamily = FontFamily.Monospace,
-                fontSize = 8.sp
+                fontWeight = FontWeight.Black,
+                fontSize = 13.sp
             )
-            val tiers = listOf(
-                Triple(PurrDefaultPresets.MIKA_ENGINE_06B, PurrDefaultPresets.MIKA_PRIME_VOICE_ID, "MIKA // PRIME - Qwen3 0.6B"),
-                Triple(PurrDefaultPresets.MIKA_ENGINE_17B, PurrDefaultPresets.MIKA_MAX_VOICE_ID, "MIKA // MAX - Qwen3 1.7B")
+            Text(
+                text = spec?.subtitle ?: "",
+                color = accent,
+                fontFamily = FontFamily.Monospace,
+                fontWeight = FontWeight.Bold,
+                fontSize = 10.sp
             )
-            tiers.forEach { (engineId, voiceId, label) ->
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(
+                text = spec?.description ?: "",
+                color = MikaColors.CyanWhite.copy(alpha = 0.72f),
+                fontFamily = FontFamily.Monospace,
+                fontSize = 9.5.sp,
+                lineHeight = 13.sp
+            )
+            if (!spec?.unlocksSummary.isNullOrBlank()) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 4.dp)
+                        .clip(RoundedCornerShape(4.dp))
+                        .background(accent.copy(alpha = 0.10f))
+                        .border(1.dp, accent.copy(alpha = 0.45f), RoundedCornerShape(4.dp))
+                        .padding(horizontal = 8.dp, vertical = 5.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    MikaCyberIcon(type = CyberIconType.CHECK, tint = accent, size = 11.dp)
                     Text(
-                        text = label,
-                        color = MikaColors.CyanWhite,
+                        text = spec?.unlocksSummary ?: "",
+                        color = accent,
                         fontFamily = FontFamily.Monospace,
                         fontWeight = FontWeight.Bold,
-                        fontSize = 10.sp,
+                        fontSize = 9.5.sp,
+                        lineHeight = 13.sp,
                         modifier = Modifier.weight(1f)
                     )
-                    if (engineInstalled(engineId)) {
-                        MikaTagPill(
-                            label = "USE NOW",
-                            selected = true,
-                            activeColor = MikaColors.TerminalGreen,
-                            onClick = { onActivateTier(engineId, voiceId, label) }
+                }
+            }
+
+            // ✨ VOICE TIERS - rendered as sub-cartridge chips (SubCartridgeCard style):
+            // molded mini-chassis, [ACTIVE] bolt when her voice is the live primary.
+            Text(
+                text = "// VOICE_TIERS",
+                color = MikaColors.DimText,
+                fontFamily = FontFamily.Monospace,
+                fontWeight = FontWeight.Black,
+                fontSize = 8.5.sp,
+                modifier = Modifier.padding(top = 4.dp)
+            )
+            val tierEngine = { engineId: String ->
+                PurrDefaultPresets.modelCatalog().firstOrNull { it.id == engineId }
+            }
+            val tiers = listOf(
+                Triple(PurrDefaultPresets.MIKA_ENGINE_06B, PurrDefaultPresets.MIKA_PRIME_VOICE_ID, "MIKA // PRIME"),
+                Triple(PurrDefaultPresets.MIKA_ENGINE_17B, PurrDefaultPresets.MIKA_MAX_VOICE_ID, "MIKA // MAX")
+            )
+            tiers.forEach { (engineId, voiceId, label) ->
+                val engineSpec = tierEngine(engineId)
+                val engineState = forgeState.modelStates[engineId]
+                val busy = engineState?.state == DownloadState.DOWNLOADING ||
+                    engineState?.state == DownloadState.VERIFYING ||
+                    engineState?.state == DownloadState.EXTRACTING
+                val isActive = tierActive(voiceId)
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(6.dp))
+                        .background(if (isActive) accent.copy(alpha = 0.10f) else MikaColors.PanelBg)
+                        .border(
+                            width = if (isActive) 1.5.dp else 1.dp,
+                            color = if (isActive) accent else MikaColors.SubtleBorder,
+                            shape = RoundedCornerShape(6.dp)
                         )
-                    } else {
-                        MikaTagPill(
-                            label = "GET ENGINE",
-                            selected = false,
-                            activeColor = accent,
-                            onClick = { onDownloadEngine(engineId) }
+                        .padding(9.dp),
+                    verticalArrangement = Arrangement.spacedBy(5.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "$label | ${engineSpec?.badge ?: "CLONE"} • ${engineSpec?.approximateSizeMb ?: 0}MB",
+                            color = accent,
+                            fontFamily = FontFamily.Monospace,
+                            fontWeight = FontWeight.Black,
+                            fontSize = 9.sp
+                        )
+                        when {
+                            isActive -> {
+                                MikaCyberIcon(type = CyberIconType.BOLT_ACCEL, tint = MikaColors.TerminalGreen, size = 10.dp)
+                                Text(
+                                    text = "[ACTIVE]",
+                                    color = MikaColors.TerminalGreen,
+                                    fontFamily = FontFamily.Monospace,
+                                    fontWeight = FontWeight.Black,
+                                    fontSize = 8.5.sp
+                                )
+                            }
+                            engineInstalled(engineId) -> {
+                                MikaTagPill(
+                                    label = "USE NOW",
+                                    selected = true,
+                                    activeColor = MikaColors.TerminalGreen,
+                                    onClick = { onActivateTier(engineId, voiceId, label) }
+                                )
+                            }
+                            else -> {
+                                MikaTagPill(
+                                    label = if (busy) "GETTING ENGINE" else "GET ENGINE",
+                                    selected = false,
+                                    activeColor = accent,
+                                    onClick = { if (!busy) onDownloadEngine(engineId) }
+                                )
+                            }
+                        }
+                    }
+                    if (busy) {
+                        LinearProgressIndicator(
+                            progress = { engineState?.progressFraction ?: 0f },
+                            color = accent,
+                            trackColor = accent.copy(alpha = 0.18f),
+                            modifier = Modifier.fillMaxWidth()
                         )
                     }
                 }
+            }
+            // LITE tier - still cooking, honest placeholder chip (same molded style).
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(6.dp))
+                    .background(MikaColors.PanelBg)
+                    .border(1.dp, MikaColors.SubtleBorder, RoundedCornerShape(6.dp))
+                    .padding(9.dp),
+                verticalArrangement = Arrangement.spacedBy(5.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "MIKA // LITE | POCKET_TTS",
+                        color = MikaColors.DimText,
+                        fontFamily = FontFamily.Monospace,
+                        fontWeight = FontWeight.Black,
+                        fontSize = 9.sp
+                    )
+                    Text(
+                        text = "[COMING SOON]",
+                        color = MikaColors.DimText,
+                        fontFamily = FontFamily.Monospace,
+                        fontWeight = FontWeight.Black,
+                        fontSize = 8.5.sp
+                    )
+                }
+                Text(
+                    text = "My trained 20k model is still cooking (it babbles - overfit on 19 minutes of data, we know). A bigger-corpus retrain graduates it here, Master only.",
+                    color = MikaColors.DimText,
+                    fontFamily = FontFamily.Monospace,
+                    fontSize = 8.sp,
+                    lineHeight = 11.sp
+                )
             }
             Text(
                 text = "Engines download on demand. Your stock Qwen voices stay exactly as you left them - I borrow the engine, you keep the deck.",

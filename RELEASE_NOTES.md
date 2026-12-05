@@ -1,3 +1,18 @@
+# 🐾 PURR-TTS v2.10.1 // The Pawprint Hotfix
+
+### ✨ What's New since v2.10.0
+
+**🐾 MIKA-1 // PAWPRINT — the signature module comes home.** MIKA's voice module no longer masquerades as a tool: she now lives in the **TTS bay**, at the very top, with her own identity:
+- **New code: `MIKA-1`** — she does not share the ROM numbering (there is only one of her), and her card carries a **custom pawprint glyph** instead of a bay number.
+- **RGB signature border** — her cartridge chassis is the same molded hardware as every other main card, except hers wears a continuously spinning full-spectrum border. Subtle? No. Correct? Absolutely.
+- **Voice tiers render as sub-cartridge chips** (same style as every SUB module in the bay): MIKA // PRIME and MIKA // MAX with `GET ENGINE` / `USE NOW` / live `[ACTIVE]` bolt + download progress, and MIKA // LITE as an honest COMING SOON chip.
+
+**📜 THE IN-APP UPDATE CHANGELOG IS BACK.** `TUTORIAL_VERSION` bumps to 5 — returning users get the VERSION_PATCHNOTES academy popup exactly once, now carrying fresh WHATS_NEW highlight cards (the previous cards were frozen in the v1.8.x era): the MIKA module, her voice tiers, voice-setup profiles & the engine lock-in law, and the Language Gate + letter-prefix law. This now ships with **every** release.
+
+**🔧 Under the hood:** the TTS rack test law now reads `MIKA-1` + `ROM-01..ROM-18`; the TOOLS rack is `TOOL-01..TOOL-06` again; module taxonomy doc comments reflect the real counts. No engine, voice or profile behavior changed — this is a pure taxonomy + presentation hotfix.
+
+---
+
 # 🌌 PURR-TTS v2.10.0 // The Signature Voice
 
 ### ✨ What's New since v2.9.2

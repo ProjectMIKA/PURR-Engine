@@ -313,7 +313,8 @@ class PurrTextProcessorTest {
             "tool_symbol_shield",
             "tool_theme_engine"
         )
-        val expectedTools = defaultSlottedTools + setOf("tool_openai_vision_api", "tool_vram_residency", "rom_mika_voice")
+        // ✨ v2.10.1: rom_mika_voice moved home to TTS (MIKA-1) - TOOLS rack is TOOL-01..06.
+        val expectedTools = defaultSlottedTools + setOf("tool_openai_vision_api", "tool_vram_residency")
         val tools = catalog.filter { !it.isSubCartridge && it.category == CartridgeCategory.TOOLS }
         assertEquals(expectedTools, tools.map { it.id }.toSet())
         assertTrue(defaultSlottedTools.all { it in defaultState.slottedCartridges })

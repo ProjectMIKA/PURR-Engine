@@ -633,3 +633,29 @@ INSTALL, never slot state).
 - Test-construction scar: `ModelBundleState` positional arg #3 is `downloadedBytes: Long` -
   tests must use named args (`sha256Verified = true, localPath = "..."`), never
   `(id, state, true, "/path")`. compileDebugUnitTestKotlin is the gate that catches it.
+
+## v2.10.1 -- THE PAWPRINT HOTFIX: MIKA-1 LEADS THE TTS BAY (2026-12-05)
+
+- **Taxonomy move**: `rom_mika_voice` canonical home is now `CartridgeCategory.TTS` (was TOOLS),
+  `additionalCategories = emptySet()` (one home, no cross-lists), and the spec is the FIRST entry
+  of `modelCatalog()` so BAY_ORDER puts her at the top; `releaseOrder = 9999` keeps her first in
+  NEWEST sort too. Identity: `romCode = "MIKA-1"`, `badge = "PAWPRINT"`, `name = "MIKA_PAWPRINT"`.
+  Rack law: TTS mains = MIKA-1 + ROM-01..ROM-18 (19); TOOLS rack = TOOL-01..TOOL-06 (6) again.
+- **Custom glyph, not a number**: `CyberIconType.PAW_PRINT` added to the MikaComponents vector set
+  (filled pad + four toe beans, Canvas Path/drawCircle idiom). Her code strip renders the pawprint
+  icon + MIKA-1 instead of a numeric bay code.
+- **RGB signature border (MikaVoiceModuleCard rebuild)**: the card now uses the SAME molded
+  chassis silhouette as standard main cards (grip ridges, screw boss, M.I.K.A.-ROM plate, code
+  strip, title/subtitle/description/unlocks body) - plus a `MIKA_RGB_RAMP` sweep-gradient border
+  (first color == wrap color = seamless) spun by `rememberInfiniteTransition` phase shift;
+  `Brush.sweepGradient(*stops.toTypedArray())` rebuilt per frame, `Modifier.border(Dp, Brush, Shape)`.
+  Tier rows render as SubCartridgeCard-style chips with `[ACTIVE]` bolt (active profile's
+  `primaryVoiceId` == tier voice), download progress bars, and an honest LITE `COMING SOON` chip.
+- **THE EVERY-RELEASE CHANGELOG LAW**: the in-app update changelog = MIKA'S ACADEMY patchnotes
+  (`PurrTutorialSteps.kt`). Every release MUST bump `TUTORIAL_VERSION` and refresh
+  `PURR_WHATS_NEW` cards - returning users get the VERSION_PATCHNOTES popup exactly once per bump
+  (`PurrUpdateGate`: seen==0 full tutorial, 0<seen<VERSION patchnotes once). v2.10.1 bumped 4 -> 5
+  after the cards sat frozen at v1.8.x since the last bump.
+- Test-law updates in the same change: PurrPremiumCatalogTest (19 TTS mains, MIKA-1 first, 6 tools),
+  PurrMikaModuleTest (TTS home + identity + leads-the-bay assert), PurrTextProcessorTest
+  (rom_mika_voice out of the expected TOOLS set).

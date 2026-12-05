@@ -53,12 +53,19 @@ class PurrMikaModuleTest {
     // -------------------- catalog + shipped voices --------------------
 
     @Test
-    fun `mika module cartridge is built in and cross listed`() {
+    fun `mika module cartridge is built in and leads the tts bay`() {
         val spec = PurrDefaultPresets.modelCatalog().firstOrNull { it.id == PurrDefaultPresets.MIKA_VOICE_MODULE_ID }
         assertTrue("MIKA module spec must exist", spec != null)
         assertTrue("MIKA module must be a built-in OS cartridge", spec!!.isBuiltInOsCartridge)
-        assertTrue(spec.additionalCategories.contains(CartridgeCategory.TTS))
-        assertTrue(spec.additionalCategories.contains(CartridgeCategory.CLONING))
+        // ✨ v2.10.1: single canonical home = TTS, top of the bay, pawprint identity.
+        assertEquals(CartridgeCategory.TTS, spec.category)
+        assertTrue("no cross-listing: one home only", spec.additionalCategories.isEmpty())
+        assertEquals("MIKA-1", spec.romCode)
+        assertEquals("PAWPRINT", spec.badge)
+        assertEquals("MIKA_PAWPRINT", spec.name)
+        val firstTtsMain = PurrDefaultPresets.modelCatalog()
+            .first { !it.isSubCartridge && it.category == CartridgeCategory.TTS }
+        assertEquals("MIKA-1 must lead the TTS bay", PurrDefaultPresets.MIKA_VOICE_MODULE_ID, firstTtsMain.id)
     }
 
     @Test

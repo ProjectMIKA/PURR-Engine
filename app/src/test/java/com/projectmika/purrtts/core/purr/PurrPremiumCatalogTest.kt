@@ -7,9 +7,10 @@ import org.junit.Test
 
 /**
  * ✨ PURE-JVM TESTS FOR THE 3-CATEGORY CARTRIDGE RACK (TTS + CLONING + TOOLS) ✨
- * Guards the 14 unified TTS hubs (`ROM-01..ROM-14`), the 5 dedicated Voice Cloning modules
- * (`CLN-01..CLN-05`), the 7 Cyberdeck OS Tools (`TOOL-01..TOOL-07`), nested sub-cartridges,
- * unique voice IDs, and SHA-256 metadata.
+ * Guards the MIKA-1 signature module (leads the TTS bay), the 18 unified TTS hubs
+ * (`ROM-01..ROM-18`), the 5 dedicated Voice Cloning modules (`CLN-01..CLN-05`), the
+ * 6 Cyberdeck OS Tools (`TOOL-01..TOOL-06`), nested sub-cartridges, unique voice IDs,
+ * and SHA-256 metadata.
  */
 class PurrPremiumCatalogTest {
 
@@ -22,11 +23,13 @@ class PurrPremiumCatalogTest {
     private val toolsModules = catalog.filter { !it.isSubCartridge && it.category == CartridgeCategory.TOOLS }
 
     @Test
-    fun `top level tts catalog forms an 18-hub rack ROM-01 through ROM-18`() {
-        assertEquals(18, mainTtsHubs.size)
+    fun `top level tts catalog leads with MIKA-1 then the 18-hub rack ROM-01 through ROM-18`() {
+        // ✨ v2.10.1: MIKA-1 // PAWPRINT leads the bay (no ROM number - there is only one
+        // of her), followed by the 18 numbered hubs in canonical order.
+        assertEquals(19, mainTtsHubs.size)
         val codes = mainTtsHubs.map { it.romCode }
         assertEquals(
-            (1..18).map { idx -> "ROM-%02d".format(idx) },
+            listOf("MIKA-1") + (1..18).map { idx -> "ROM-%02d".format(idx) },
             codes
         )
         val expectedIds = setOf(
@@ -48,9 +51,10 @@ class PurrPremiumCatalogTest {
         assertEquals(8, appsModules.size)
         val expectedAppCodes = (1..7).map { idx -> "APP-%02d".format(idx) } + "CLN-05"
         assertEquals(expectedAppCodes.sorted(), appsModules.map { it.romCode }.sorted())
-        assertEquals(7, toolsModules.size)
+        // ✨ v2.10.1: MIKA-1 moved home to TTS - the TOOLS rack is TOOL-01..06 again.
+        assertEquals(6, toolsModules.size)
         assertEquals(
-            ((1..6).map { idx -> "TOOL-%02d".format(idx) } + "MIKA-01").sorted(),
+            (1..6).map { idx -> "TOOL-%02d".format(idx) },
             toolsModules.map { it.romCode }.sorted()
         )
         val defaultState = PurrForgeState()

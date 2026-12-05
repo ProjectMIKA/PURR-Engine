@@ -91,3 +91,10 @@ signing if no keystore exists. Never commit keystores (`.gitignore` covers `*.ke
   pre-named `PURR-Engine_VX.Y.Z_Android.apk`), then `gh release upload vX.Y.Z <apk> --clobber` and
   verify `releases/latest`. Leave the red tag-run for a later `gh run rerun --failed`; never block
   a release on infra throttling.
+
+- **THE EVERY-RELEASE CHANGELOG LAW (v2.10.1, was forgotten v1.8.x -> v2.10.0)**: PURR-Engine's
+  in-app update changelog is the MIKA'S ACADEMY patchnotes popup (`PurrTutorialSteps.kt`). EVERY
+  release: bump `TUTORIAL_VERSION` and rewrite the `PURR_WHATS_NEW` highlight cards for what
+  actually shipped (headline systems only, no iteration noise), and fix any version-count copy in
+  `PURR_TUTORIAL_STEPS` bodies (e.g. the MODULES tab tool count). Returning users then get the
+  patchnotes popup exactly once per bump. Forgetting this = users install blind.

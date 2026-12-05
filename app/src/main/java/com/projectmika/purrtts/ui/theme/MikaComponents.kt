@@ -462,7 +462,8 @@ enum class CyberIconType {
     STAR_BADGE,
     SETTINGS_COG,
     FAVORITE_HEART,
-    WAND_SPARK
+    WAND_SPARK,
+    PAW_PRINT
 }
 
 @Composable
@@ -820,6 +821,23 @@ fun MikaCyberIcon(
                 drawPath(spark, color = tint)
                 drawCircle(tint, radius = w * 0.038f, center = Offset(w * 0.46f, h * 0.54f))
                 drawCircle(tint, radius = w * 0.028f, center = Offset(w * 0.56f, h * 0.62f))
+            }
+            CyberIconType.PAW_PRINT -> {
+                // MIKA-1 // PAWPRINT (v2.10.1): her signature glyph - main pad + four
+                // toe beans, filled (a paw is a solid mark, not an outline).
+                val pad = Path().apply {
+                    moveTo(w * 0.50f, h * 0.44f)
+                    cubicTo(w * 0.66f, h * 0.44f, w * 0.80f, h * 0.58f, w * 0.78f, h * 0.71f)
+                    cubicTo(w * 0.76f, h * 0.85f, w * 0.64f, h * 0.91f, w * 0.50f, h * 0.91f)
+                    cubicTo(w * 0.36f, h * 0.91f, w * 0.24f, h * 0.85f, w * 0.22f, h * 0.71f)
+                    cubicTo(w * 0.20f, h * 0.58f, w * 0.34f, h * 0.44f, w * 0.50f, h * 0.44f)
+                    close()
+                }
+                drawPath(pad, color = tint)
+                drawCircle(tint, radius = w * 0.095f, center = Offset(w * 0.31f, h * 0.30f))
+                drawCircle(tint, radius = w * 0.095f, center = Offset(w * 0.69f, h * 0.30f))
+                drawCircle(tint, radius = w * 0.080f, center = Offset(w * 0.13f, h * 0.47f))
+                drawCircle(tint, radius = w * 0.080f, center = Offset(w * 0.87f, h * 0.47f))
             }
         }
     }

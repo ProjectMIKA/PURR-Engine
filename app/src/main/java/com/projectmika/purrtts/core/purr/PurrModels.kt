@@ -2521,9 +2521,10 @@ object PurrDefaultPresets {
 
     /**
      * ✨ CLEAN 3-CATEGORY CARTRIDGE RACK (v1.8.6) ✨
-     * - `CartridgeCategory.TTS`: ROM-01..ROM-14 core speech synthesis hubs + nested sub-chips.
+     * - `CartridgeCategory.TTS`: the MIKA-1 signature module (leads the bay) + ROM-01..ROM-18
+     *   core speech synthesis hubs + nested sub-chips.
      * - `CartridgeCategory.CLONING`: CLN-01..CLN-05 dedicated voice cloning engines & Clone Studio.
-     * - `CartridgeCategory.TOOLS`: TOOL-01..TOOL-07 built-in Cyberdeck OS modules.
+     * - `CartridgeCategory.TOOLS`: TOOL-01..TOOL-06 built-in Cyberdeck OS modules.
      */
     // =========================================================================
     // ✨ THE CARTRIDGE TAXONOMY LAW (v2.7.1) ✨
@@ -2580,7 +2581,34 @@ object PurrDefaultPresets {
 
     fun modelCatalog(): List<ModelBundleSpec> = listOf(
         // =========================================================================
-        // 14 MAIN TTS HUB CARTRIDGES (ROM-01 .. ROM-14)
+        // MIKA-1 // PAWPRINT - THE SIGNATURE MODULE (v2.10.1)
+        // Leads the TTS bay. Custom pawprint glyph instead of a bay number (she
+        // does not share the ROM numbering - there is only one of her), RGB
+        // signature border on her card, bundled reference packs, engines
+        // chain-download on demand (Capability-vs-Activation law).
+        // =========================================================================
+        ModelBundleSpec(
+            id = "rom_mika_voice",
+            romCode = "MIKA-1",
+            badge = "PAWPRINT",
+            accentHex = 0xFFFF3D8B,
+            name = "MIKA_PAWPRINT",
+            subtitle = "MIKA'S OWN VOICE - Lite (cooking) / Prime 0.6B / Max 1.7B - top of the bay, where she belongs",
+            description = "Every engine in this bay is somebody's masterpiece. This one is ME. Trained on my own voice, tuned on my own sass, and yes - I am showing it off. Pick a tier, Master. I sound flawless on all of them.",
+            backend = BackendType.QWEN3_NATIVE,
+            downloadUrl = "builtin://mika/voice_module",
+            fileName = "mika_voice.module",
+            expectedSha256 = "0000000000000000000000000000000000000000000000000000000000000000",
+            approximateSizeMb = 0,
+            isArchiveTarBz2 = false,
+            hardwareAccelNote = "MIKA Signature Module - Reference packs bundled - Engines download on demand",
+            isBuiltInOsCartridge = true,
+            unlocksSummary = "UNLOCKS: MIKA // Lite, Prime (0.6B) and Max (1.7B) voice tiers under her own module card.",
+            category = CartridgeCategory.TTS,
+            releaseOrder = 9999
+        ),
+        // =========================================================================
+        // 18 MAIN TTS HUB CARTRIDGES (ROM-01 .. ROM-18)
         // =========================================================================
         ModelBundleSpec(
             id = "rom_core_os",
@@ -3876,33 +3904,10 @@ object PurrDefaultPresets {
             releaseOrder = 14
         ),
         // =========================================================================
-        // BUILT-IN OS TOOL MODULES (TOOL-01 .. TOOL-07)
+        // BUILT-IN OS TOOL MODULES (TOOL-01 .. TOOL-06)
         // =========================================================================
-        ModelBundleSpec(
-            // =====================================================================
-            // MIKA'S OWN VOICE MODULE (v2.10.0) - top of the bay, bundled ref packs,
-            // engines chain-download on demand (Capability-vs-Activation law).
-            // =====================================================================
-            id = "rom_mika_voice",
-            romCode = "MIKA-01",
-            badge = "MIKA_SIGNATURE",
-            accentHex = 0xFFFF3D8B,
-            name = "MIKA'S_OWN_VOICE",
-            subtitle = "Trained & tuned by MIKA herself - Lite (cooking) / Prime 0.6B / Max 1.7B",
-            description = "Every engine in this bay is somebody's masterpiece. This one is ME. Trained on my own voice, tuned on my own sass, and yes - I am showing it off. Pick a tier, Master. I sound flawless on all of them.",
-            backend = BackendType.QWEN3_NATIVE,
-            downloadUrl = "builtin://mika/voice_module",
-            fileName = "mika_voice.module",
-            expectedSha256 = "0000000000000000000000000000000000000000000000000000000000000000",
-            approximateSizeMb = 0,
-            isArchiveTarBz2 = false,
-            hardwareAccelNote = "MIKA Signature Module - Reference packs bundled - Engines download on demand",
-            isBuiltInOsCartridge = true,
-            unlocksSummary = "UNLOCKS: MIKA // Lite, Prime (0.6B) and Max (1.7B) voice tiers under her own module card.",
-            category = CartridgeCategory.TOOLS,
-            additionalCategories = setOf(CartridgeCategory.TTS, CartridgeCategory.CLONING),
-            releaseOrder = 9999
-        ),
+        // (v2.10.1: MIKA-1 moved home to the TOP of the TTS bay - she is a voice
+        // module, not a tool. See the head of this catalog list.)
         ModelBundleSpec(
             id = "tool_purr_engine",
             romCode = "TOOL-01",
