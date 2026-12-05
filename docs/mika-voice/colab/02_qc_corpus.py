@@ -17,7 +17,7 @@ import subprocess
 import sys
 
 MIN_DUR = 1.5
-MAX_DUR = 18.0
+MAX_DUR = 20.0  # v3: longest corpus lines run ~16-19s; the trainer (max_duration_sec: 30 + mute-cut loader) prefers paragraph-length takes
 MAX_PEAK_DB = -1.0
 MIN_RATIO = 0.85
 
