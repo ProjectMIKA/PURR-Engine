@@ -903,7 +903,10 @@ class SherpaOnnxEngine(
             SherpaModelFamily.KOKORO,
             SherpaModelFamily.MATCHA,
             SherpaModelFamily.MELO_TTS,
-            SherpaModelFamily.PIPER
+            SherpaModelFamily.PIPER,
+            // v2.11.0 FULL-TREATMENT LAW: MIKA // LITE is a 100M pocket model - she
+            // needs every text-rule pass we have MORE than the big engines do.
+            SherpaModelFamily.POCKET_TTS
         )
         val ruleFstsArg = if (supportsTextRules) ruleFsts else ""
         val ruleFarsArg = if (supportsTextRules && (ruleFsts.isEmpty() || allowRuleFarsWithFsts)) ruleFars else ""

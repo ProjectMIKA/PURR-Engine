@@ -72,7 +72,13 @@ class PurrApplication : Application() {
             val dir = java.io.File(filesDir, "cloned_refs").apply { mkdirs() }
             val ref06b = java.io.File(dir, "mika_ref_06b.wav")
             val ref17b = java.io.File(dir, "mika_ref_17b.wav")
-            listOf(ref06b to R.raw.mika_ref_06b, ref17b to R.raw.mika_ref_17b).forEach { (target, resId) ->
+            // v2.11.0: LITE's reference take (her own trained-voice tier).
+            val refLite = java.io.File(dir, "mika_ref_lite.wav")
+            listOf(
+                ref06b to R.raw.mika_ref_06b,
+                ref17b to R.raw.mika_ref_17b,
+                refLite to R.raw.mika_ref_lite
+            ).forEach { (target, resId) ->
                 if (!target.exists() || target.length() <= 44L) {
                     resources.openRawResource(resId).use { input ->
                         target.outputStream().use { out -> input.copyTo(out) }
@@ -80,7 +86,11 @@ class PurrApplication : Application() {
                 }
             }
             repository.ensureShippedClones(
-                PurrDefaultPresets.mikaShippedVoices(ref06b.absolutePath, ref17b.absolutePath)
+                PurrDefaultPresets.mikaShippedVoices(
+                    ref06b.absolutePath,
+                    ref17b.absolutePath,
+                    refLite.absolutePath
+                )
             )
         }
     }
