@@ -687,3 +687,31 @@ INSTALL, never slot state).
   engines keep the Qwen hub. Any new shipped-voice module MUST re-home the same way.
 - Tests: PurrMikaModuleTest gained the home-law test and a per-tree speaker-pin test (16 unique
   64-hex codec pins, tiers never share a speaker pin).
+
+## v2.11.0 -- MIKA // LITE SHIPS HER OWN TRAINED VOICE (2026-12-06)
+
+- `sub_mika_lite_24l` (romCode MIKA-L1, badge POCKET_MIKA_24L): pocket-tts 24L finetune (v2
+  retrain, **rung 1500** -- Master audited the 10-rung ladder by ear), exported to **int8
+  sherpa-onnx** (97MB tar, sha256 7764edc0...364d), RELEASE ASSET on tag v2.11.0. Parent =
+  rom_mika_voice (her own module), category TTS, backend SHERPA_ONNX family POCKET_TTS.
+  Extract dir comes free: SherpaOnnxEngine already routes per-sub pockets to `pocket_$subCartridgeId`.
+- POCKET_TTS added to `supportsTextRules` (THE FULL-TREATMENT LAW): a 100M model needs every
+  ruleFsts/phonetic pass MORE than the big engines; the middleware pipeline (letter law,
+  MIKASTOP, symbol shield, benders) + DSP rack are engine-agnostic and ride automatically.
+- `mika_lite` third shipped clone (family POCKET_TTS, cloneEngineId sub_mika_lite_24l, bundled
+  `res/raw/mika_ref_lite.wav` = 10s of warm_default_101 -- LITE stems are GLOBAL-indexed, the
+  file is warm_default_101 NOT _001). MIKA_SHIPPED_VOICE_IDS now covers all 3 tiers (HOME LAW).
+  PurrCloneEngineMap row: cartridge rom_mika_voice / backend SHERPA_ONNX / label "Pocket MIKA".
+  Pocket clones are reference-conditioned at synth (SherpaOnnxEngine passes referenceAudio
+  from referenceWavPath -- no special casing needed).
+- MikaTierChips: LITE is a REAL tier (GET ENGINE/USE NOW/[ACTIVE]); the COMING SOON chip is gone;
+  drawer filters the LITE engine sub out of childSubs so tier chips stay the single UI.
+- Export pipeline scars (docs/mika-voice/README.md Session 8): converter = build_models(args.yaml)
+  -> load ckpt RAW -> export_pocket_safetensors(ema=None); the csukuangfj/KevinAHM exporter
+  VENDORS its own pocket_tts (PYTHONPATH order!); quantizer emits *_int8.onnx and INLINES
+  external .data; official vocab.json/token_scores.json reused verbatim (tokenizer unchanged).
+- TUTORIAL_VERSION 6 (EVERY-RELEASE LAW) + in-app WHATS_NEW card. HF python distribution:
+  Feedcookiez/mika-pawprint-lite-24l (MIKA-voice model card, docs/mika-voice/mika_card_hf.md).
+- SEQUENCING SCAR: a python heredoc SyntaxError aborts the WHOLE script before any write --
+  one CI round-trip (PurrApplication) was spent on edits that "reported OK" in a prior batch
+  that had actually died at parse time. VERIFY FILE CONTENT after every batch, not the log.
