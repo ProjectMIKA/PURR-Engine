@@ -115,6 +115,31 @@ speed: ~0.5 CU. Fine-tune (Phase 4): 1-3 CU. Total <= ~4 CU. Every session ends
 - verification: verify_project.py PASSED (92 balanced Kotlin files). CI testDebugUnitTest is the
   compile gate - NOT run locally (no Gradle in automation shell). APK build + release pending.
 
+## SESSION 7 RESULTS (2026-12-06) - TRAINED v2: 10-RUNG LADDER + 120-SAMPLE PLAYLIST
+
+- **Data**: 500 QC clips -> excluded 3 whisper-flagged -> **train 449 / valid 48** (stratified,
+  seed 1337) -> wav2vec2 CTC alignment: **449+48 aligned, 0 skipped** (align_data.py + sphn).
+- **Config** (`colab/mika_finetune_v2.yaml`): lr **1e-5**, **5000 steps**, batch 16, ckpt_freq 500,
+  num_ckpt_keep 10, valid_freq 500, warmup 500, AND `sample_freq: 500` + `sample_sentences` =
+  our 12 listen prompts -> THE TRAINER WRITES ITS OWN LADDER into run_dir/samples/.
+- **Run** (L4, session mika-l4g): 1.31 it/s, ~75 min. Loss: flow 0.36 -> 0.022 @2600 -> -0.05 @4750
+  (same negative scale as run #1's -0.26 end). **VALID @4000: flow_loss 0.946 vs train ~0.02 =
+  overfit creep confirmed on schedule** -> the ladder (not the final ckpt) is the deliverable.
+- **Artifacts** (local `~/Downloads/mika-voice/run_v2/`): 10 checkpoints 500..5000 (2.53GB each),
+  model.safetensors (EMA, 1.34GB), run_v2_samples.zip (trainer ladder, 120 wavs),
+  run_v2_bundle.zip (eval/ ladder: 10 ckpts x 12 prompts rendered with the SAME reference
+  warm_default_101.wav + index.html playlist), run_v2_meta.zip (progress.jsonl, args.yaml, train.log).
+- SCARS: (1) kyutai/pocket-tts is GATED - training needs HF_TOKEN via `colab exec --env` and the
+  account must have accepted the terms; (2) repo runs need `PYTHONPATH=/content/pocket-tts`;
+  `python training/train.py`; `uv pip install <path>` (not pip -e, which HUNG silently for 38min);
+  training imports need `sphn` + `jiwer`; (3) **T4 = 0.14 it/s vs L4 = 1.31 it/s for this model
+  (no bf16 + 2 vCPU)** - L4 or bust; (4) v3 stems are GLOBAL-indexed (warm_default_101 not _001);
+  (5) content-API upload chokes >~100MB (chunk at 40MB), downloads are fine but ~10MB/s;
+  (6) L4 capacity 503s transiently - retry loop works.
+- CU: 588.62 -> 578.13 (Session B total 10.49 incl the T4 attempt).
+- NEXT (Session C/D): Master listens to the ladder -> pick rung -> export winner -> ONNX bridge
+  (pocket-tts-onnx-export) -> sub_mika_lite_24l spec + voice descriptor -> v2.11.0.
+
 ## SESSION 6 RESULTS (2026-12-06) - CORPUS v3 RENDERED + QC'D (500/500)
 
 - Corpus v3 (mika_lines_v3.tsv, 500 sass-forward lines, PS100/WARM95/FIERCE80/FLUSTERED75/
