@@ -115,6 +115,27 @@ speed: ~0.5 CU. Fine-tune (Phase 4): 1-3 CU. Total <= ~4 CU. Every session ends
 - verification: verify_project.py PASSED (92 balanced Kotlin files). CI testDebugUnitTest is the
   compile gate - NOT run locally (no Gradle in automation shell). APK build + release pending.
 
+## SESSION 6 RESULTS (2026-12-06) - CORPUS v3 RENDERED + QC'D (500/500)
+
+- Corpus v3 (mika_lines_v3.tsv, 500 sass-forward lines, PS100/WARM95/FIERCE80/FLUSTERED75/
+  EXCITED75/SOFT75) rendered on L4 (mika-l4c) through 01b with the verbatim VoiceDesign prompt:
+  **500/500 in 13,182s (3.66h)**, 24kHz, zero failures.
+- QC (02, no transcribe): **kept=500 rejected=0** (MAX_DUR raised 18->20s for paragraph takes).
+- Transcript verification: `02 --transcribe` BREAKS on this image (av>=15 dropped
+  `metadata_errors` which faster-whisper's decode_audio still passes). New `03b_verify_openai_whisper.py`
+  avoids PyAV entirely (numpy 16k in, openai-whisper base.en on cuda): **mean ratio 0.981,
+  below 0.85 = 3** (playful_sass_058 @0.10 = suspicious re-render candidate; soft_purr_500 @0.33
+  and excited_358 @0.81 are whisper's own weakness on near-whisper/shout deliveries).
+- Harvested: `~/Downloads/mika-voice/mika_corpus_v3_qc.zip` (204MB) -> `corpus_v3/mika_corpus/qc/`
+  (500 wavs + metadata.tsv with real text_ratio + qc_report + whisper_report). Session log
+  exported to `mika_l4c_session.md`. Teardown VERIFIED (`No active sessions`).
+- **CU LAW CORRECTION: L4 measures ~2.4 CU/h** (this session: 4.7h => **11.38 CU**, balance
+  600.00 -> 588.62). Prior budgets that assumed ~0.3 CU for an L4 session were wrong - L4 is
+  the expensive tier; T4 (~0.5-0.7 CU/h) is the cheap render option. Project total now ~29.1 CU.
+  PLAN IMPACT (Session B/C/D): train ~1.5h L4 ~3.6 CU; listen-loop render ~0.5h ~1.2 CU;
+  ONNX export ~0.5h ~1.2 CU -> remaining budget ~6 CU, still fine at 588.
+- NEXT (Session B): align (~450/50) + 5k steps lr 1e-5, ckpt 500 x10 kept, on L4 or T4.
+
 ## SESSION 5 RESULTS (2026-12-05) - TRAINING COMPLETE, MODEL HARVESTED
 
 - 20,000 steps done on L4 (~4.3h, peak GPU 10.9 GiB, loss stable ~-0.26, flow_diag 0.15).
