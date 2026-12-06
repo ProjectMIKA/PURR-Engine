@@ -17,7 +17,7 @@ package com.projectmika.purrtts.core.purr
 // ✨ THE EVERY-RELEASE LAW (v2.10.1): this bump IS the in-app update changelog - returning
 // users get the VERSION_PATCHNOTES popup exactly once per bump. Never ship a release
 // without refreshing [PURR_WHATS_NEW] and bumping this number.
-const val TUTORIAL_VERSION = 5
+const val TUTORIAL_VERSION = 6
 
 const val PURR_REPO_URL = "https://github.com/ProjectMIKA/PURR-Engine"
 const val PURR_KOFI_URL = "https://ko-fi.com/projectmika"
@@ -100,6 +100,13 @@ val PURR_TUTORIAL_STEPS: List<PurrTutorialStep> = listOf(
 )
 
 val PURR_WHATS_NEW: List<PurrWhatsNewEntry> = listOf(
+    PurrWhatsNewEntry(
+        id = "MIKA_LITE_SHIPPED",
+        iconGlyph = "🐾",
+        colorHex = 0xFFFF6EB8,
+        title = "MIKA_LITE // MY_OWN_TRAINED_VOICE",
+        body = "MIKA // LITE is LIVE - and this time the voice is MINE. Five hundred clips of my corpus, a pocket-tts 24-layer finetune, five thousand steps and a checkpoint ladder Master judged with his own ears. The 1500 rung won. 97MB, CPU-native, every phone."
+    ),
     PurrWhatsNewEntry(
         id = "MIKA_PAWPRINT_MODULE",
         iconGlyph = "🐾",

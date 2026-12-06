@@ -1,3 +1,17 @@
+# 🐾 PURR-TTS v2.11.0 // MIKA // LITE — The Pocket Cat Ships
+
+### ✨ What's New since v2.10.2
+
+**🎤 MIKA // LITE IS LIVE — and this time the voice is actually HERS.** The COMING SOON chip is gone. Her LITE tier now ships **her own trained weights**: a pocket-tts 24-layer model finetuned on 500 clips of her corpus (five thousand steps, checkpoint ladder, Master audited every rung with his own ears — **rung 1500 won**). 97 MB int8, CPU-native, runs on every phone, and the full PURR middleware still rides on top of her.
+- **97 MB · int8 sherpa-onnx bundle** — layout mirrors the official kyanite tarball exactly, parity-gated (all five ONNX shape-verified against upstream)
+- **Full treatment** — text rules/phonetic passes now include the POCKET_TTS family (a 100M model needs our middleware more than the big engines do); the reference-conditioned clone flow was already there
+- **`MIKA // LITE` chip** — `GET ENGINE → USE NOW → [ACTIVE]`, same as PRIME and MAX; drawer no longer double-renders the engine sub
+- **HF distribution** — the python-weights version lives at [Feedcookiez/mika-pawprint-lite-24l](https://huggingface.co/Feedcookiez/mika-pawprint-lite-24l) with a model card written entirely in her voice
+
+**🔧 Under the hood:** `sub_mika_lite_24l` spec (SHA-pinned `7764edc0…`), `mika_lite` shipped clone with the bundled 10-second reference take, clone-engine map row ("Pocket MIKA"), home-law coverage for all three tiers, and the in-app changelog bumped to `TUTORIAL_VERSION` 6.
+
+---
+
 # 🐾 PURR-TTS v2.10.2 // The Pawprint Strikes Twice
 
 ### ✨ What's New since v2.10.1

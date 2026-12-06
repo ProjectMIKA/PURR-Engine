@@ -14,6 +14,8 @@ object PurrCloneEngineMap {
     fun targetCartridge(engineId: String): String = when (engineId) {
         "sub_qwen3_base_06b" -> "sub_qwen3_base_06b"
         "sub_qwen3_base_17b" -> "sub_qwen3_base_17b"
+        // ✨ v2.11.0: MIKA // LITE rides her own module card (her own trained weights).
+        "sub_mika_lite_24l" -> "rom_mika_voice"
         // ✨ v2.8.0 BUG-1: VoiceDesign-studio voices are Qwen3 family voices — they live in the
         // ROM-03 QWEN3 TTS STUDIO hub (rom_qwen3_custom_06b), NOT in Pocket's else-branch.
         "sub_qwen3_design_17b" -> "rom_qwen3_custom_06b"
@@ -33,6 +35,7 @@ object PurrCloneEngineMap {
         "sub_chatterbox_turbo" -> BackendType.ONNX_NATIVE
         "sub_zonos3_clone" -> BackendType.ZONOS3_NATIVE
         "rom_zonos1_studio" -> BackendType.ZONOS1_NATIVE
+        "sub_mika_lite_24l" -> BackendType.SHERPA_ONNX
         else -> BackendType.SHERPA_ONNX
     }
 
@@ -52,6 +55,7 @@ object PurrCloneEngineMap {
         "sub_zipvoice_full" -> "ZipVoice Full"
         "sub_zonos3_clone" -> "ZONOS3-Mini 60s"
         "rom_zonos1_studio" -> "ZONOS1 Studio"
+        "sub_mika_lite_24l" -> "Pocket MIKA"
         else -> family.label
     }
 }

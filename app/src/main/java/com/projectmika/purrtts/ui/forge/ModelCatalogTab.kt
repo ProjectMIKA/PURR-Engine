@@ -1056,7 +1056,11 @@ fun ModelCatalogTab(
                     if (childSubs.isNotEmpty() || isMikaModule) {
                         val isExpanded = spec.id in expandedSubMenus
                         // ✨ v2.10.2: MIKA's "subs" are her voice TIERS (engines), not catalog subs.
-                        val mikaTierEngines = listOf(PurrDefaultPresets.MIKA_ENGINE_06B, PurrDefaultPresets.MIKA_ENGINE_17B)
+                        val mikaTierEngines = listOf(
+                            PurrDefaultPresets.MIKA_ENGINE_LITE,
+                            PurrDefaultPresets.MIKA_ENGINE_06B,
+                            PurrDefaultPresets.MIKA_ENGINE_17B
+                        )
                         val mikaActiveVoiceId = if (isMikaModule) {
                             forgeState.profiles.firstOrNull { it.id == forgeState.activeProfileId }?.primaryVoiceId
                         } else {
@@ -1289,7 +1293,11 @@ fun ModelCatalogTab(
                                         lineHeight = 13.sp
                                     )
 
-                                    childSubs.forEach { subSpec ->
+                                    // v2.11.0: MIKA's LITE engine sub is represented by her tier
+                                    // chip, never as a duplicate sub-card.
+                                    childSubs.filter { sub ->
+                                        !(isMikaModule && sub.id == PurrDefaultPresets.MIKA_ENGINE_LITE)
+                                    }.forEach { subSpec ->
                                         val subState = forgeState.modelStates[subSpec.id] ?: ModelBundleState(specId = subSpec.id)
                                         val subInstalled = subState.state == DownloadState.INSTALLED
                                         val subEnabled = subInstalled && subSpec.id in forgeState.enabledSubCartridges
@@ -1751,6 +1759,8 @@ private fun MikaTierChips(
     val catalog = remember { PurrDefaultPresets.modelCatalog() }
     fun tierActive(voiceId: String): Boolean = activeProfile?.primaryVoiceId == voiceId
     val tiers = listOf(
+        // v2.11.0: LITE is REAL now - her own trained pocket weights.
+        Triple(PurrDefaultPresets.MIKA_ENGINE_LITE, PurrDefaultPresets.MIKA_LITE_VOICE_ID, "MIKA // LITE"),
         Triple(PurrDefaultPresets.MIKA_ENGINE_06B, PurrDefaultPresets.MIKA_PRIME_VOICE_ID, "MIKA // PRIME"),
         Triple(PurrDefaultPresets.MIKA_ENGINE_17B, PurrDefaultPresets.MIKA_MAX_VOICE_ID, "MIKA // MAX")
     )
@@ -1868,42 +1878,5 @@ private fun MikaTierChips(
             }
         }
     }
-    // LITE tier - still cooking, honest placeholder chip (same molded style).
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(6.dp))
-            .background(MikaColors.PanelBg)
-            .border(1.dp, MikaColors.SubtleBorder, RoundedCornerShape(6.dp))
-            .padding(9.dp),
-        verticalArrangement = Arrangement.spacedBy(5.dp)
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = "MIKA // LITE | POCKET_TTS",
-                color = MikaColors.DimText,
-                fontFamily = FontFamily.Monospace,
-                fontWeight = FontWeight.Black,
-                fontSize = 9.sp
-            )
-            Text(
-                text = "[COMING SOON]",
-                color = MikaColors.DimText,
-                fontFamily = FontFamily.Monospace,
-                fontWeight = FontWeight.Black,
-                fontSize = 8.5.sp
-            )
-        }
-        Text(
-            text = "My trained 20k model is still cooking (it babbles - overfit on 19 minutes of data, we know). A bigger-corpus retrain graduates it here, Master only.",
-            color = MikaColors.DimText,
-            fontFamily = FontFamily.Monospace,
-            fontSize = 8.sp,
-            lineHeight = 11.sp
-        )
-    }
 }
+

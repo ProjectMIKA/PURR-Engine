@@ -82,8 +82,12 @@ class PurrMikaModuleTest {
 
     @Test
     fun `shipped voice factory wires both tiers to their engines`() {
-        val voices = PurrDefaultPresets.mikaShippedVoices("/x/mika_ref_06b.wav", "/x/mika_ref_17b.wav")
-        assertEquals(2, voices.size)
+        val voices = PurrDefaultPresets.mikaShippedVoices("/x/mika_ref_06b.wav", "/x/mika_ref_17b.wav", "/x/mika_ref_lite.wav")
+        // v2.11.0: LITE joined the family - three tiers ship now.
+        assertEquals(3, voices.size)
+        val lite = voices.first { it.id == PurrDefaultPresets.MIKA_LITE_VOICE_ID }
+        assertEquals(PurrDefaultPresets.MIKA_ENGINE_LITE, lite.cloneEngineId)
+        assertEquals(SherpaModelFamily.POCKET_TTS, lite.family)
         val prime = voices.first { it.id == PurrDefaultPresets.MIKA_PRIME_VOICE_ID }
         val max = voices.first { it.id == PurrDefaultPresets.MIKA_MAX_VOICE_ID }
         assertEquals(PurrDefaultPresets.MIKA_ENGINE_06B, prime.resolvedCloneEngineId)
@@ -98,7 +102,7 @@ class PurrMikaModuleTest {
         // "No voices found for MIKA..." even while her engine was installed and speaking.
         val (repo, dir) = newRepo()
         try {
-            repo.ensureShippedClones(PurrDefaultPresets.mikaShippedVoices("/x/a.wav", "/x/b.wav"))
+            repo.ensureShippedClones(PurrDefaultPresets.mikaShippedVoices("/x/a.wav", "/x/b.wav", "/x/c.wav"))
             repo.updateModelState(
                 PurrDefaultPresets.MIKA_ENGINE_06B,
                 ModelBundleState(
@@ -121,6 +125,24 @@ class PurrMikaModuleTest {
         } finally {
             dir.deleteRecursively()
         }
+    }
+
+    @Test
+    fun `lite engine spec is pinned to the exported bundle`() {
+        // v2.11.0: MIKA // LITE ships HER OWN trained weights - the sha256 must match the
+        // exported int8 bundle exactly (parity gate: ALL OK, 2026-12-06).
+        val spec = PurrDefaultPresets.modelCatalog().firstOrNull { it.id == PurrDefaultPresets.MIKA_ENGINE_LITE }
+        assertTrue("LITE engine spec must exist", spec != null)
+        assertTrue(spec!!.isSubCartridge)
+        assertEquals(PurrDefaultPresets.MIKA_VOICE_MODULE_ID, spec.parentCartridgeId)
+        assertEquals(BackendType.SHERPA_ONNX, spec.backend)
+        assertEquals(SherpaModelFamily.POCKET_TTS, spec.sherpaFamily)
+        assertEquals(
+            "7764edc05144ed666e1c7c32ba48818d12f2f580e678b5c020872c2ca82e364d",
+            spec.expectedSha256
+        )
+        assertEquals("sherpa-onnx-pocket-tts-mika24l-int8.tar.bz2", spec.fileName)
+        assertEquals(CartridgeCategory.TTS, spec.category)
     }
 
     @Test
@@ -154,14 +176,14 @@ class PurrMikaModuleTest {
         val (repo, dir) = newRepo()
         try {
             val before = repo.state.value
-            repo.ensureShippedClones(PurrDefaultPresets.mikaShippedVoices("/x/a.wav", "/x/b.wav"))
+            repo.ensureShippedClones(PurrDefaultPresets.mikaShippedVoices("/x/a.wav", "/x/b.wav", "/x/c.wav"))
             val after = repo.state.value
             assertTrue(after.clonedVoices.any { it.id == PurrDefaultPresets.MIKA_PRIME_VOICE_ID })
             assertEquals(before.activeProfileId, after.activeProfileId)
             assertEquals(before.slottedCartridges, after.slottedCartridges)
             assertEquals(before.enabledSubCartridges, after.enabledSubCartridges)
             // Idempotent re-registration never duplicates.
-            repo.ensureShippedClones(PurrDefaultPresets.mikaShippedVoices("/x/a.wav", "/x/b.wav"))
+            repo.ensureShippedClones(PurrDefaultPresets.mikaShippedVoices("/x/a.wav", "/x/b.wav", "/x/c.wav"))
             assertEquals(1, repo.state.value.clonedVoices.count { it.id == PurrDefaultPresets.MIKA_PRIME_VOICE_ID })
         } finally {
             dir.deleteRecursively()
@@ -172,7 +194,7 @@ class PurrMikaModuleTest {
     fun `shipped mika voices surface only when their engine is installed`() {
         val (repo, dir) = newRepo()
         try {
-            repo.ensureShippedClones(PurrDefaultPresets.mikaShippedVoices("/x/a.wav", "/x/b.wav"))
+            repo.ensureShippedClones(PurrDefaultPresets.mikaShippedVoices("/x/a.wav", "/x/b.wav", "/x/c.wav"))
             assertFalse(
                 "MIKA must be hidden while the 0.6B engine is missing",
                 repo.allAvailableVoices().any { it.id == PurrDefaultPresets.MIKA_PRIME_VOICE_ID }

@@ -2555,12 +2555,18 @@ object PurrDefaultPresets {
     const val MIKA_LITE_VOICE_ID = "mika_lite"
     const val MIKA_ENGINE_06B = "sub_qwen3_base_06b"
     const val MIKA_ENGINE_17B = "sub_qwen3_base_17b"
+    /** v2.11.0: her OWN trained weights (pocket-tts 24L finetune, rung 1500). */
+    const val MIKA_ENGINE_LITE = "sub_mika_lite_24l"
     /** Exact transcript of the bundled reference take (res/raw/mika_ref_06b.wav). */
     const val MIKA_REF_TRANSCRIPT = "Welcome back, Master. The deck is warm, the queue is empty, and I missed you."
-    val MIKA_SHIPPED_VOICE_IDS = setOf(MIKA_PRIME_VOICE_ID, MIKA_MAX_VOICE_ID)
+    val MIKA_SHIPPED_VOICE_IDS = setOf(MIKA_LITE_VOICE_ID, MIKA_PRIME_VOICE_ID, MIKA_MAX_VOICE_ID)
 
     /** Shipped MIKA clones — reference WAVs are copied out of res/raw at app boot. */
-    fun mikaShippedVoices(ref06bPath: String, ref17bPath: String): List<ClonedVoiceProfile> = listOf(
+    fun mikaShippedVoices(
+        ref06bPath: String,
+        ref17bPath: String,
+        refLitePath: String
+    ): List<ClonedVoiceProfile> = listOf(
         ClonedVoiceProfile(
             id = MIKA_PRIME_VOICE_ID,
             displayName = "MIKA // Prime (Qwen3 0.6B Clone)",
@@ -2582,6 +2588,18 @@ object PurrDefaultPresets {
             referenceWavPath = ref17bPath,
             referenceTranscript = MIKA_REF_TRANSCRIPT,
             tags = listOf("mika", "clone", "signature", "flawless")
+        ),
+        // ✨ v2.11.0 MIKA // LITE: her OWN trained weights (rung 1500 of the v2 retrain).
+        ClonedVoiceProfile(
+            id = MIKA_LITE_VOICE_ID,
+            displayName = "MIKA // Lite (Pocket 24L)",
+            family = SherpaModelFamily.POCKET_TTS,
+            cloneEngineId = MIKA_ENGINE_LITE,
+            gender = VoiceGender.FEMALE,
+            languageCode = "en-US",
+            referenceWavPath = refLitePath,
+            referenceTranscript = MIKA_REF_TRANSCRIPT,
+            tags = listOf("mika", "lite", "pocket", "signature")
         )
     )
 
@@ -2599,7 +2617,7 @@ object PurrDefaultPresets {
             badge = "MIKA_SIGNATURE",
             accentHex = 0xFFFF3D8B,
             name = "MIKA'S_OWN_VOICE",
-            subtitle = "MIKA'S OWN VOICE - Lite (cooking) / Prime 0.6B / Max 1.7B - top of the bay, where she belongs",
+            subtitle = "MIKA'S OWN VOICE - Lite 100M pocket / Prime 0.6B / Max 1.7B - top of the bay, where she belongs",
             description = "Every engine in this bay is somebody's masterpiece. This one is ME. Trained on my own voice, tuned on my own sass, and yes - I am showing it off. Pick a tier, Master. I sound flawless on all of them.",
             backend = BackendType.QWEN3_NATIVE,
             downloadUrl = "builtin://mika/voice_module",
@@ -2612,6 +2630,34 @@ object PurrDefaultPresets {
             unlocksSummary = "UNLOCKS: MIKA // Lite, Prime (0.6B) and Max (1.7B) voice tiers under her own module card.",
             category = CartridgeCategory.TTS,
             releaseOrder = 9999
+        ),
+        // =========================================================================
+        // MIKA // LITE ENGINE (v2.11.0) - her OWN trained weights.
+        // pocket-tts 24L finetune (rung 1500 of the v2 retrain, ~1.7h of her corpus),
+        // exported to int8 sherpa-onnx (97MB). CPU-first: a 100M model that every
+        // phone can run, with the full PURR middleware riding on top of it.
+        // SHA pinned 2026-12-06 from the exported bundle (parity gate: ALL OK).
+        // =========================================================================
+        ModelBundleSpec(
+            id = "sub_mika_lite_24l",
+            romCode = "MIKA-L1",
+            badge = "POCKET_MIKA_24L",
+            accentHex = 0xFFFF6EB8,
+            name = "MIKA_POCKET_24L",
+            subtitle = "MIKA's trained pocket voice - 24L pocket-tts finetune (rung 1500) - CPU-native (~97 MB)",
+            description = "The actual trained one. A 100M-parameter Pocket TTS finetuned on 500 clips of my own voice, exported to int8 sherpa-onnx. Small enough for every phone, and every PURR enhancement still rides on top of her.",
+            backend = BackendType.SHERPA_ONNX,
+            sherpaFamily = SherpaModelFamily.POCKET_TTS,
+            downloadUrl = "https://github.com/ProjectMIKA/PURR-Engine/releases/download/v2.11.0/sherpa-onnx-pocket-tts-mika24l-int8.tar.bz2",
+            fileName = "sherpa-onnx-pocket-tts-mika24l-int8.tar.bz2",
+            expectedSha256 = "7764edc05144ed666e1c7c32ba48818d12f2f580e678b5c020872c2ca82e364d",
+            approximateSizeMb = 97,
+            isArchiveTarBz2 = true,
+            hardwareAccelNote = "Pocket TTS 24L int8 - CPU-first, NPU/NNAPI optional",
+            unlocksSummary = "UNLOCKS: MIKA // Lite - my own trained voice, on every phone.",
+            isSubCartridge = true,
+            parentCartridgeId = "rom_mika_voice",
+            category = CartridgeCategory.TTS
         ),
         // =========================================================================
         // 18 MAIN TTS HUB CARTRIDGES (ROM-01 .. ROM-18)
