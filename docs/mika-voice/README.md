@@ -115,6 +115,32 @@ speed: ~0.5 CU. Fine-tune (Phase 4): 1-3 CU. Total <= ~4 CU. Every session ends
 - verification: verify_project.py PASSED (92 balanced Kotlin files). CI testDebugUnitTest is the
   compile gate - NOT run locally (no Gradle in automation shell). APK build + release pending.
 
+## SESSION 8 RESULTS (2026-12-06) - LITE EXPORTED (rung 1500) + HF PANEL (0.05 CU)
+
+- **Master's verdict: rung 1500** (most consistently MIKA). Export chain, all FREE CPU:
+  ckpt->pocket-tts safetensors via repo funcs (12_export_rung.py, raw weights, ema=None),
+  ONNX via the csukuangfj/KevinAHM exporter with `--weights_path`, int8 via quantize.py.
+- **PARITY ALL OK**: all 5 ONNX load in onnxruntime with shape parity vs official
+  (lm_main 20in/20out, lm_flow 4/1, encoder 1/1, decoder 57/57, conditioner 1/1).
+  Mimi+conditioner export printed its own verification: outputs/states match.
+- **BUNDLES** (`~/Downloads/mika-voice/lite_bundle/`): `sherpa-onnx-pocket-tts-mika24l-int8.tar.bz2`
+  **96,955,088 B** sha256 `7764edc0...364d`; fp32 studio variant 339,850,840 B sha256 `ad346d10...bbf3`.
+  Layout mirrors the official tarball (lm_main.int8/lm_flow.int8/decoder.int8/encoder.int8/
+  text_conditioner.int8 + vocab.json + token_scores.json from official + LICENSE/README).
+  App name-match rules verified by 13_package_lite.py. INT8 variants INLINE external .data
+  (fp32 encoder/conditioner use external data - only the fp32 tar keeps .onnx.data pairs).
+- **HF PANEL**: (a) PRIVATE `Feedcookiez/mika-voice-internals` = checkpoint_00001500.pt (used as
+  the local->VM bridge; Xet dedupe made the VM pull instant); (b) PUBLIC
+  `Feedcookiez/mika-pawprint-lite-24l` = model.safetensors + tokenizer.json + mika_pawprint_lite.yaml
+  + README.md written FULLY IN MIKA'S VOICE (docs/mika-voice/mika_card_hf.md is the source copy).
+- SCARS: exporter VENDORS its own pocket_tts (needs complete_kv) - PYTHONPATH must put the
+  exporter first; quantizer names outputs *_int8.onnx (underscore); the exporter's mimi
+  script self-verifies ("Verification successful") - trust it.
+- CU: 578.13 -> 578.08 (**0.05** - free CPU runtime; L4 never needed for export).
+- NEXT (Session D): app wiring - `sub_mika_lite_24l` spec (sha256 7764edc0..., 97MB, POCKET_TTS
+  family, parent rom_mika_voice), mika_lite descriptor + mika_ref_lite.wav, MIKA_SHIPPED_VOICE_IDS,
+  PurrCloneEngineMap row, LITE tier graduates, supportsTextRules audit, tests, v2.11.0 release.
+
 ## SESSION 7 RESULTS (2026-12-06) - TRAINED v2: 10-RUNG LADDER + 120-SAMPLE PLAYLIST
 
 - **Data**: 500 QC clips -> excluded 3 whisper-flagged -> **train 449 / valid 48** (stratified,
