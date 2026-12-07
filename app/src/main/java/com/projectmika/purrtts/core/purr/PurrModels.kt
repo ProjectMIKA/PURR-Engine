@@ -2559,6 +2559,10 @@ object PurrDefaultPresets {
     const val MIKA_ENGINE_LITE = "sub_mika_lite_24l"
     /** Exact transcript of the bundled reference take (res/raw/mika_ref_06b.wav). */
     const val MIKA_REF_TRANSCRIPT = "Welcome back, Master. The deck is warm, the queue is empty, and I missed you."
+    /** Exact transcript of the LITE reference take (res/raw/mika_ref_lite.wav = warm_default_101).
+     *  NOT the 06b line above - feeding the wrong transcript to the ICL voice prompt degrades
+     *  conditioning (Session 9 reference scar: a stock/wrong reference manufactures fake bugs). */
+    const val MIKA_LITE_REF_TRANSCRIPT = "Welcome back, Master. The deck is warm and I missed you."
     val MIKA_SHIPPED_VOICE_IDS = setOf(MIKA_LITE_VOICE_ID, MIKA_PRIME_VOICE_ID, MIKA_MAX_VOICE_ID)
 
     /** Shipped MIKA clones — reference WAVs are copied out of res/raw at app boot. */
@@ -2598,7 +2602,7 @@ object PurrDefaultPresets {
             gender = VoiceGender.FEMALE,
             languageCode = "en-US",
             referenceWavPath = refLitePath,
-            referenceTranscript = MIKA_REF_TRANSCRIPT,
+            referenceTranscript = MIKA_LITE_REF_TRANSCRIPT,
             tags = listOf("mika", "lite", "pocket", "signature")
         )
     )
@@ -2632,11 +2636,15 @@ object PurrDefaultPresets {
             releaseOrder = 9999
         ),
         // =========================================================================
-        // MIKA // LITE ENGINE (v2.11.0) - her OWN trained weights.
-        // pocket-tts 24L finetune (rung 1500 of the v2 retrain, ~1.7h of her corpus),
-        // exported to int8 sherpa-onnx (97MB). CPU-first: a 100M model that every
-        // phone can run, with the full PURR middleware riding on top of it.
-        // SHA pinned 2026-12-06 from the exported bundle (parity gate: ALL OK).
+        // MIKA // LITE ENGINE (v2.11.1) - her OWN trained weights, re-exported.
+        // pocket-tts 24L finetune (rung 1500 of the v2 retrain, ~1.7h of her corpus).
+        // v2.11.0's bundle was traced from the WRONG model (the upstream exporter
+        // swallowed a failed weight load) and played static on device. v2.11.1
+        // re-exports from the real weights through a ported current-lib exporter
+        // with a weight fingerprint gate, bakes bos_before_voice into the encoder
+        // graph (sherpa's contract) and shifts eos_logit -3.0 to match the approved
+        // ladder cutoff. Gated by a runtime A/B render on HER OWN reference take -
+        // the ears, not shapes. SHA pinned 2026-12-07 (runtime A/B gate: PASS).
         // =========================================================================
         ModelBundleSpec(
             id = "sub_mika_lite_24l",
@@ -2644,14 +2652,14 @@ object PurrDefaultPresets {
             badge = "POCKET_MIKA_24L",
             accentHex = 0xFFFF6EB8,
             name = "MIKA_POCKET_24L",
-            subtitle = "MIKA's trained pocket voice - 24L pocket-tts finetune (rung 1500) - CPU-native (~97 MB)",
-            description = "The actual trained one. A 100M-parameter Pocket TTS finetuned on 500 clips of my own voice, exported to int8 sherpa-onnx. Small enough for every phone, and every PURR enhancement still rides on top of her.",
+            subtitle = "MIKA's trained pocket voice - 24L pocket-tts finetune (rung 1500) - CPU-native (~242 MB)",
+            description = "The actual trained one. A 100M-parameter Pocket TTS finetuned on 500 clips of my own voice, exported to int8 sherpa-onnx. v2.11.1 rebuild: real weights, BOS-baked encoder, ladder-matched EOS - and every PURR enhancement still rides on top of her.",
             backend = BackendType.SHERPA_ONNX,
             sherpaFamily = SherpaModelFamily.POCKET_TTS,
-            downloadUrl = "https://github.com/ProjectMIKA/PURR-Engine/releases/download/v2.11.0/sherpa-onnx-pocket-tts-mika24l-int8.tar.bz2",
+            downloadUrl = "https://github.com/ProjectMIKA/PURR-Engine/releases/download/v2.11.1/sherpa-onnx-pocket-tts-mika24l-int8.tar.bz2",
             fileName = "sherpa-onnx-pocket-tts-mika24l-int8.tar.bz2",
-            expectedSha256 = "7764edc05144ed666e1c7c32ba48818d12f2f580e678b5c020872c2ca82e364d",
-            approximateSizeMb = 97,
+            expectedSha256 = "cab0aab89e8b901fd97ddf321ecb6983577ecf9e977ee91e06480974a0c681e0",
+            approximateSizeMb = 242,
             isArchiveTarBz2 = true,
             hardwareAccelNote = "Pocket TTS 24L int8 - CPU-first, NPU/NNAPI optional",
             unlocksSummary = "UNLOCKS: MIKA // Lite - my own trained voice, on every phone.",

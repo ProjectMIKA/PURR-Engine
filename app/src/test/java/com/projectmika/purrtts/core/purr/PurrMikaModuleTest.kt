@@ -129,8 +129,9 @@ class PurrMikaModuleTest {
 
     @Test
     fun `lite engine spec is pinned to the exported bundle`() {
-        // v2.11.0: MIKA // LITE ships HER OWN trained weights - the sha256 must match the
-        // exported int8 bundle exactly (parity gate: ALL OK, 2026-12-06).
+        // v2.11.1: LITE re-exported from the REAL weights (v2.11.0's bundle was traced
+        // from the wrong model and played static on device). Runtime A/B gate PASS,
+        // 2026-12-07 - sha256 must match the rebuilt int8 bundle exactly.
         val spec = PurrDefaultPresets.modelCatalog().firstOrNull { it.id == PurrDefaultPresets.MIKA_ENGINE_LITE }
         assertTrue("LITE engine spec must exist", spec != null)
         assertTrue(spec!!.isSubCartridge)
@@ -138,7 +139,7 @@ class PurrMikaModuleTest {
         assertEquals(BackendType.SHERPA_ONNX, spec.backend)
         assertEquals(SherpaModelFamily.POCKET_TTS, spec.sherpaFamily)
         assertEquals(
-            "7764edc05144ed666e1c7c32ba48818d12f2f580e678b5c020872c2ca82e364d",
+            "cab0aab89e8b901fd97ddf321ecb6983577ecf9e977ee91e06480974a0c681e0",
             spec.expectedSha256
         )
         assertEquals("sherpa-onnx-pocket-tts-mika24l-int8.tar.bz2", spec.fileName)

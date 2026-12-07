@@ -715,3 +715,32 @@ INSTALL, never slot state).
 - SEQUENCING SCAR: a python heredoc SyntaxError aborts the WHOLE script before any write --
   one CI round-trip (PurrApplication) was spent on edits that "reported OK" in a prior batch
   that had actually died at parse time. VERIFY FILE CONTENT after every batch, not the log.
+
+## SESSION 9 SCARS (v2.11.1, 2026-12-07) - THE LITE STATIC SAGA
+
+Four stacked bugs, each hidden by the one before it. Burn all four in:
+
+1. **THE SILENT-LOAD EXPORT TRAP (root)**: the upstream exporter built `TTSModel.load_model(DEFAULT_VARIANT)` then
+   `load_state_dict(our_weights, strict=False)` INSIDE try/except - our 24L keys hit a size mismatch, the load died
+   silently, and the graphs were traced from the WRONG model (structurally valid ONNX, gibberish audio). Never trust a
+   third-party exporter's load; `20_export_flow_current.py` builds via the config-override path and runs a WEIGHT
+   FINGERPRINT GATE (model vs safetensors, key by key) that ABORTS on any mismatch, plus PT-vs-ORT parity per graph.
+2. **THE OOD REFERENCE TRAP**: every A/B fed bria.wav (stock voice) as the clone prompt. A finetune only knows the
+   voice(s) in its corpus - a stock reference is out-of-distribution and MANUFACTURES fake "export bugs" (0.8s gibberish
+   bursts). ALWAYS A/B with the app's own reference take + its real transcript. `15_diag_runtime.py` fetches
+   `mika_ref_lite.wav` from raw GitHub and passes the real take's words.
+3. **THE SHERPA BOS CONTRACT**: sherpa's C++ (offline-tts-pocket-impl.h) runs TWO conditioning passes - voice (encoder
+   output verbatim), then text - and NEVER inserts `bos_before_voice` (the pytorch lib prepends it in
+   get_state_for_audio_prompt). A model trained with `insert_bos_before_voice: true` MUST bake the BOS into the ENCODER
+   GRAPH (MimiEncoderWrapper: cat([bos_before_voice, proj(latents)])). Missing BOS = perfect pytorch, garbage ONNX.
+4. **THE EOS THRESHOLD GAP**: sherpa fires EOS at `eos_logit > -4.0` (hard-coded C++, frames_after_eos 3); the approved
+   trainer ladder ran at `> -1.0`. Bake the calibration into the graph: `eos_logit = out_eos(c) - 3.0` makes sherpa's
+   cutoff mathematically identical to the ladder. "Cut off at the end" = this gap, not quantization.
+5. **THE EARS LAW (supersedes "parity gate")**: rms/duration/parity checks are NOT validity gates - v2.11.0 passed all
+   of them while playing static. The ONLY release gate is a runtime render on the real reference, judged by ear.
+6. **tar SHA depends on file mtimes** - a rebuild = new SHA with identical content. Pin the sha of the exact FILE you
+   upload (sha256sum the local artifact, ship THAT file).
+7. **Teacher vs student**: finetuned TEACHERS need CFG at sampling (trainer samples at cfg 2.0); lib/sherpa run cfg-free
+   because production models are 6L STUDENTS distilled via depth_distill.yaml ("bakes in CFG"). A teacher works cfg-free
+   in the lib (proven v2.11.1) but loses guidance sharpness; the 6L distill (shelved: ~92MB, full speed) is the upgrade.
+   Never ship a teacher to a cfg-free runtime without an ears gate.

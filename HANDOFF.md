@@ -1,0 +1,265 @@
+## SESSION 2026-12-07 #3 - v2.11.1: THE LITE VOICE REBUILD (2026-12-07)
+
+- FOUR stacked root causes found & fixed (chain of evidence in ROLLING.md + purr-native-engine skill Session 9):
+  (1) the upstream exporter traced graphs from the WRONG model (a failed `load_state_dict` swallowed inside try/except) → ported exporter `20_export_flow_current.py` runs on the CURRENT lib with a **weight fingerprint gate** (partial load aborts the export);
+  (2) every diagnostic A/B fed `bria.wav` — an OOD stock reference for a MIKA-only finetune → `15_diag_runtime.py` now uses `mika_ref_lite.wav` (raw GitHub) + the real take transcript;
+  (3) sherpa's C++ contract feeds [voice, text] with NO `bos_before_voice` while training and the pytorch lib always had it → **BOS baked into the encoder graph**;
+  (4) sherpa fires EOS at logit > −4.0 vs the approved ladder's −1.0 → **eos_logit shifted −3.0** in the graph (she finishes her sentences).
+- ARTIFACT: `sherpa-onnx-pocket-tts-mika24l-int8.tar.bz2` 242.2 MB sha `cab0aab89e8b901fd97ddf321ecb6983577ecf9e977ee91e06480974a0c681e0` (runtime A/B PASS + Master's ears PASS). fp32 studio bundle rebuilt. (tar SHA depends on file mtimes — always pin the sha of the FILE you upload.)
+- APP: SHA re-pin + v2.11.1 URL + `MIKA_LITE_REF_TRANSCRIPT` (real take words; PRIME/MAX keep the 06b line) + size copy 97→242 MB + `TUTORIAL_VERSION` 7 + WHATS_NEW rebuild card. `verify_project.py` PASSED.
+- SHELVED: `depth_distill` 6L student (CFG baked, ~92 MB, full speed) = documented future upgrade path.
+
+
+# 🦋 PURR-Engine — v2.9.2 SHIPPED Handoff (issue #2 language gate + hardware badges)
+
+> Last updated: 2026-12-02 22:00 CST
+
+## SESSION 2026-12-06 #2 - v2.11.0 RELEASED: MIKA // LITE SHIPS (2026-12-06)
+
+- Master picked **rung 1500** (most consistently MIKA). Session C exported it for **0.05 CU**
+  (free CPU): ckpt -> safetensors -> ONNX int8/fp32, parity ALL OK, HF panel (private internals
+  + public Feedcookiez/mika-pawprint-lite-24l with MIKA-voice card). Session D wired the app and
+  shipped **v2.11.0 / versionCode 67**.
+- RELEASE: tag v2.11.0 = 3f59550; main CI 47699967448 + tag CI 47701018266 both GREEN.
+  Assets: APK 128MB + int8 engine tar 92MB (sha256 7764edc0...) + fp32 studio tar 324MB.
+  builds/ = V2.11.0; archive/ holds V2.10.0-2.10.2.
+- WIRING SCOPE: sub_mika_lite_24l spec (parent rom_mika_voice, POCKET_TTS, release-asset URL),
+  mika_lite clone + res/raw/mika_ref_lite.wav (10s of warm_default_101), MIKA_SHIPPED_VOICE_IDS
+  x3, PurrCloneEngineMap rows, POCKET_TTS in supportsTextRules (full-treatment law), LITE tier
+  chip real (COMING SOON retired), drawer sub-filter, TUTORIAL_VERSION 6 + WHATS_NEW card,
+  tests (3-tier factory + LITE spec SHA pin).
+- ON-DEVICE CHECK: TTS bay -> MIKA-1 drawer -> LITE chip GET ENGINE (92MB) -> USE NOW ->
+  she speaks in HER OWN voice; letter law + DSP + middleware all apply.
+
+## SESSION 2026-12-06 #1 - MIKA v2 RETRAINED, LADDER ON MASTER'S DESK (overnight stop)
+
+- **Colab VERIFIED STOPPED**: `No active sessions`, balance 578.13 CU, rate 0.
+- Corpus v3 (500 sass-forward lines) rendered on L4 in Session B-1 (3.66h, 500/500, QC 0 rejects,
+  whisper mean 0.981) -> ~/Downloads/mika-voice/corpus_v3/.
+- Retrain Session B-2 (L4, ~10.5 CU total incl a T4 false-start): train 447 / valid 48 (3 flagged
+  clips excluded), wav2vec2 aligned 0 skipped, **5k steps lr 1e-5, 1.31 it/s**, ckpt every 500.
+  Loss 0.36 -> 0.022@2600 -> -0.05@4750; **VALID@4000 0.946 vs train ~0.02 = overfit creep**
+  (expected; the ladder is the deliverable, not the final ckpt).
+- **ARTIFACTS LOCAL** `~/Downloads/mika-voice/run_v2/`: 10 ckpts 500..5000 (2.53GB each, byte-verified),
+  model.safetensors (EMA 1.34GB), run_v2_bundle.zip (eval ladder 120 wavs), run_v2_samples.zip
+  (trainer-native samples 120), run_v2_meta.zip (progress.jsonl/args.yaml/train.log),
+  mika_l4g_session.md, and **extract/listen/** = THE LISTEN PACK (index.html + 4 ladders x 10 rungs
+  + README with judging order). Trainer sample_freq=500 + sample_sentences = our 12 prompts.
+- **MORNING PLAN**: Master listens -> picks rung (expected sweet spot 1000-3500; EMA is late-weighted)
+  -> Session C/D: export winner via pocket-tts-onnx-export (fp32+int8, layout diff vs sherpa tarball)
+  -> `sub_mika_lite_24l` spec + mika_lite descriptor + MIKA_SHIPPED_VOICE_IDS -> **v2.11.0 APK push**.
+- Open scars this week: HF token ROTATED (new token given 2026-12-06, keep it out of files);
+  colab L4 measured 2.4 CU/h; content-API uploads need 40MB chunks; T4 useless for this model.
+
+## SESSION 2026-12-05 #7 - v2.10.2 RELEASED (2026-12-05)
+
+- Commits: 4b56075 (feature) -> 9a6bddc (drawOutline import attempt) -> b71afed (RGB rim via
+  Path.addRoundRect + drawPath; `drawOutline` does NOT exist in Compose BOM 2024.11.00).
+  Main CI 47547677877 GREEN; tag v2.10.2 (peeled b71afed) CI 47548604357 GREEN, APK attached.
+  Release = latest, non-draft: PURR-Engine_V2.10.2_Android.apk (134,276,563 B).
+  builds/ = V2.10.2; archive/ = V2.10.0 + V2.10.1.
+- ON-DEVICE CHECK for Master: MIKA-1 card must look EXACTLY like ROM-01/ROM-02 (status pill,
+  SLAM strip, gold pins, footer) + RGB rim + paw glyph in the MIKA-1 chip; drawer opens with
+  MIKA VOICE TIERS (3); tap GET ENGINE on MAX -> progress note -> engine installs (~2.4GB);
+  selecting MIKA-1 in CHOOSE_TTS_ENGINE shows voices in PREFERRED_VOICE (no more "No voices").
+
+## SESSION 2026-12-05 #6 - v2.10.2: REAL CHASSIS + TWO DEVICE-CAUGHT BUGS (2026-12-05)
+
+- Master flashed v2.10.1 and reported: card not identical to other cartridges (pawprint spelled
+  out everywhere), GET ENGINE dead, "No voices found" when MIKA selected, paw too blobby.
+- FIXES: (1) MikaVoiceModuleCard deleted - MIKA-1 uses the standard main-card path + draw-phase
+  RGB border + paw glyph in the code chip + tiers in her drawer (seeded open). Identity restored:
+  name MIKA'S_OWN_VOICE / badge MIKA_SIGNATURE. (2) MAX download bug = speaker-encoder pin was
+  base_small's; lunavoxQwen3Assets now takes speakerSha/speakerSizeBytes, 17B passes base/'s
+  (b4df6ba9/24285215). Verified live against HF API; codec pins were already correct. Tier chips
+  now surface FAILED + errorMessage + RETRY. (3) Voices re-homed: MIKA_SHIPPED_VOICE_IDS ->
+  cartridgeId rom_mika_voice in computeAvailableVoices (picker was filtering them out).
+  (4) Cuter heart-notched paw glyph.
+- Version 2.10.2 / versionCode 66. Tests: identity asserts updated + home-law + per-tree speaker
+  pin tests added. Skills: purr-native-engine v2.10.2 section (per-tree pin law, invisible-failure
+  law, voice-home law).
+
+## SESSION 2026-12-05 #5 - v2.10.1 RELEASED: MIKA-1 LEADS THE TTS BAY (2026-12-05)
+
+- **RELEASE**: v2.10.1 / versionCode 65. Commit d1d0569, tag v2.10.1 (peeled == HEAD), main CI
+  47539588348 GREEN first try, tag CI 47540835225 GREEN with APK attached (no 429 this time).
+  Release is latest + non-draft: PURR-Engine_V2.10.1_Android.apk (134,278,283 B). builds/ = V2.10.1;
+  archive/ got V2.10.0 restored from its release.
+- **WHAT SHIPPED**: MIKA module taxonomy fixed - rom_mika_voice is now MIKA-1 // PAWPRINT, category
+  TTS, FIRST entry of modelCatalog() (leads BAY_ORDER + NEWEST), no cross-lists. New PAW_PRINT
+  cyber-icon glyph (pad + 4 toe beans), MikaVoiceModuleCard rebuilt on the STANDARD molded chassis
+  with an RGB sweep-gradient border (MIKA_RGB_RAMP, seamless wrap, phase-spun infinite transition).
+  Tiers render as SubCartridgeCard-style chips ([ACTIVE] bolt via primaryVoiceId, progress bars,
+  LITE COMING SOON). Rack law updated: TTS = MIKA-1 + ROM-01..18 (19), TOOLS = TOOL-01..06 (6).
+- **THE EVERY-RELEASE CHANGELOG LAW (new)**: in-app update changelog = MIKA'S ACADEMY patchnotes
+  (PurrTutorialSteps.kt). TUTORIAL_VERSION 4 -> 5 (was frozen at v1.8.x era); PURR_WHATS_NEW
+  rewritten (pawprint module, MIKA tiers, voice-setup profiles + lock-in, Language Gate + letter
+  law); MODULES tutorial step corrected 7 -> 6 tools. purr-release SKILL now carries this as a
+  mandatory release step; purr-native-engine SKILL has the v2.10.1 section.
+- **NEXT**: MIKA-Lite v2 retrain (corpus 400-600 paragraphs -> ~5k steps, lr 1e-5, dense ckpts,
+  listen loop) to graduate the COMING SOON tier; HF token rotation still owed; on-device check of
+  the RGB card + patchnotes popup.
+
+## SESSION 2026-12-05 #4 - v2.10.0 RELEASED (2026-12-05)
+
+- Commit b93f8c2 on main: CI GREEN (tests + signed Release APK). Tag v2.10.0 pushed and verified
+  (remote tag SHA == HEAD). Release published (non-draft, latest): PURR-Engine_V2.10.0_Android.apk
+  (128 MiB) attached via the green-run artifact fallback - the tag-CI run hit curl 429 on the
+  sherpa AAR fetch twice (infra). builds/ rotated: V2.10.0 in, V2.9.1 -> archive/.
+- Fix chain that closed the release (all on main, all green at the end): (1) test ModelBundleState
+  named args (downloadedBytes is positional #3!), (2) letter law rescope - consonants only,
+  word-starts-with-same-letter, runs AFTER the compound normalizer (it re-split "oh-oh"),
+  (3) catalog tests accept MIKA-01 (TOOLS rack now 7).
+- Skills updated same-day: purr-native-engine v2.10.0 section, purr-release 429 fallback scar.
+- Still open: tag-run red (infra 429 - rerun when throttling clears), MIKA-Lite retrain, HF token
+  rotation.
+
+## SESSION 2026-12-05 #3 - MIKA VOICE MODULE v2.10.0 BUILT (in tree, not compiled/committed)
+
+- Built the full module: rom_mika_voice card + 3 tiers (Lite COMING SOON), bundled ref packs,
+  shipped-clone registration (capability-only), voice gating, sub_qwen3_base_17b engine spec
+  (HF-pinned SHAs), engine/map/bypass wiring, always-on letter-prefix pronunciation law,
+  8-case PurrMikaModuleTest. verify_project.py PASSED (92 balanced Kotlin).
+- Scars this build: heredoc can mangle TABS and even echo-corrupt a test file (verify after write;
+  prefer python io for content with escapes); my PurrApplication tail-edit glued the class brace
+  (`    }    }`) - caught by verify_project's balance check.
+- NEXT: CI compile gate on push, version bump + RELEASE_NOTES, APK, on-device checklist
+  (GET ENGINE -> download -> USE NOW -> MIKA speaks; stock Qwen bay unchanged), token rotation.
+
+## SESSION 2026-12-05 #2 - MIKA VOICE TRAINED + HARVESTED + VM CLOSED
+
+- Training finished 20k steps (L4, ~4.3h). model.safetensors (1.34GB) + demos + yaml harvested to
+  ~/Downloads/mika-voice/trained/; samples_10k/ vs samples_20k/ saved for before/after.
+- Watcher design worked but had a pgrep self-match deadlock (documented in README session 5) -
+  manual takeover via revived kernel finished the export + demos. shrink_checkpoint is shrink-only.
+- Teardown verified (`No active sessions`), balance 782.16 CU (project total 17.76).
+- NEXT: Master's listen verdict -> repackage for HF (weights+tokenizer+yaml) -> app module
+  packaging (tier deps, one-tap try, rotating previews, W-wait pronunciation law).
+
+## SESSION 2026-12-05 - MIKA VOICE TRAINING LIVE (L4, session mika-l4b)
+
+- Corpus v2 rendered (108 paragraphs, 46.6 min T4) + QC 108/108 + zip harvested; recon of
+  official finetune path done; aligned 90/18. **Training RUNNING**: `training/train.py
+  training/configs/mika_finetune.yaml`, batch 16, 20k steps, ~1.3 it/s, ETA ~4.3h; ckpts in
+  /content/runs/mika_finetune every 2500; samples every 10000. Loss 0.356->0.263 @ step 250.
+- Monitor: colab exec -s mika-l4b -f <tail train.log>; first ckpt ~35 min (early demo listen via
+  `uv run pocket-tts generate --config ... --checkpoint ... --voice mika_ref.wav`).
+- HF_TOKEN used via exec --env only. mika-train CPU session stopped. NEXT: checkpoint demos ->
+  Master verdict -> export (safetensors+tokenizer+yaml) -> module packaging work.
+
+## SESSION 2026-12-04 #4 - MIKA VOICE SESSION 3 (encoder hunt: export-voice states vs raw latents, ~0.04 CU)
+
+- Unlocked gated kyutai/pocket-tts with HF_TOKEN env passthrough (Master-provided; REVOKE/rotate
+  after the project). export-voice = KV prompt STATE (3.6MB), not portable across weights.
+- Spaces confirmed: pocket-tts mimi = 1024-dim + bos; gradium voices = 512-dim raw wav latents;
+  kyutai/mimi (transformers) = the only public 512-dim encoder (124 frames/9.92s). Gradium has no
+  public encoder (org check). Transplant battery (04d) produced 3 demos for Master's ears in
+  ~/Downloads/mika-voice/chip_variants/.
+- Teardown verified; balance 798.16 -> 798.12 CU (+ still 798.12 after usage check).
+- NEXT: Master's verdict on the 3 variants. If none -> pivot universal tier to TRAINED
+  pocket-tts (official training code) + ship proven Qwen3 tiers first. Scripts 04c/04d filed in
+  docs/mika-voice/colab/.
+
+## SESSION 2026-12-04 #3 - MIKA VOICE SESSION 2 (A/B done, canonical export BLOCKED on HF gate, 0.30 CU)
+
+- A/B: Qwen3-TTS 0.6B-Base vs 1.7B-Base zero-shot clones from warm_default_001 (+transcript),
+  6 lines each -> `~/Downloads/mika-voice/ab/` (12 wavs). **fp16 crashes the clone talker on T4
+  (`probability tensor contains inf/nan`) — use fp32**. Near-parity timings (10-17s/line).
+- Canonical Phonon voice forge = `pocket-tts export-voice` (kyutai-labs/pocket-tts 4.0.1) BUT the
+  voice-cloning weights live in GATED `kyutai/pocket-tts` (terms + HF login required). 04b script
+  staged in docs/mika-voice/colab; rerun needs `HF_TOKEN` passed via `colab exec --env`.
+- Teardown verified (`No active sessions`); balance 798.46 -> **798.16 CU**.
+- NEXT: Master accepts Kyutai terms + provides token -> canonical mika.bin v2 + demos; then A/B
+  verdict -> Prime tier decision; then PocketTTS training-code recon for the universal tier.
+
+## SESSION 2026-12-04 #2 - MIKA VOICE SESSION 1 COMPLETE (corpus + chip PROVEN, 1.46 CU)
+
+- Ran on a T4 (`colab new --gpu T4 -s mika-voice`), teardown VERIFIED (`No active sessions`),
+  balance 799.92 -> **798.46 CU**.
+- LunaVox C++ libs 404 upstream (dead pins) -> pivoted to official `pip install qwen-tts`
+  (`Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign`) for the corpus + `transformers` `pocket_tts` for Phonon.
+- RESULTS: corpus **72/72** @24kHz in 1008.9s; QC **72/72 kept**; `mika.bin` **256,000 bytes**
+  [1,512,125] via Kyutai Mimi encoder + scale-match (x8.749); `demo_mika.wav` (8.40s) decoded
+  through the Phonon model with OUR chip. Artifacts in `~/Downloads/mika-voice/`.
+- Working scripts live in `docs/mika-voice/colab/01b_generate_qwen_tts.py` + `03c_build_mika_chip.py`;
+  README has the SESSION 1 RESULTS block (scale law, precomputed-latents API, LunaVox obituary).
+- NEXT: Master's listen verdict on demo_mika.wav -> app-side cartridge surgery
+  (`sub_mika_voicechip` + `mika_companion` descriptor + SHA + tests).
+
+## SESSION 2026-12-04 - MIKA VOICE PROJECT KICKOFF (cloud corpus -> Phonon voice chip -> in-app module)
+
+- GOAL: every user installs a "MIKA Voice" module and hears MIKA on-device (no LAN proxy).
+- RESEARCH PROVEN: (1) ROM-17 Phonon voices are 256KB reference-audio latents fed as
+  `audio_prompt_latents [1,125,512]` = 10s @12.5Hz -> a MIKA chip is an artifact, not a training
+  run. (2) `gradium/phonon-31m-en` (Apache-2.0, transformers-native) chat template DOCUMENTS the
+  (text + voice-audio) -> target-audio training pair, so graph fine-tuning is possible later.
+  (3) Corpus generation is cloud-solvable: `pip install lunavox` (Linux OK, Apache-2.0) runs the
+  SAME Qwen3-TTS-12Hz-1.7B-VoiceDesign weights with `--voice design --instruct`.
+- WROTE: `docs/mika-voice/README.md` (pipeline + gates + shipping checklist), `mika_lines_v1.tsv`
+  (72 lines / 6 emotion buckets), `mika_corpus_v1.srt` (on-device SRT Batch path), and
+  `colab/01_generate_corpus_lunavox.py`, `colab/02_qc_corpus.py`, `colab/03_build_mika_chip.py`
+  (all marked VERIFY where upstream APIs are unconfirmed).
+- NEXT: Colab session 1 = `lunavox` install/bootstrap on Linux, render a 6-line smoke batch, lock
+  the API names, then the full 72-line render (FREE CPU; optional T4 ~0.5 CU). Then QC -> chip
+  (256000-byte gate + shipped-voice parity) -> Master listens -> app-side cartridge surgery.
+- CU LAWS: every session `colab sessions` -> `No active sessions`; artifacts downloaded before
+  teardown; CPU-first (balance 799.92 on 2026-12-04; whole project <= ~4 CU).
+
+## SESSION 2026-12-04 - v2.9.3 PROFILE ENGINE SNAPSHOT (IMPLEMENTED, NOT COMPILED/COMMITTED)
+
+- STATUS: code in tree, awaiting Master's follow-up ideas, then APK build + commit. NOT compiled
+  (no Gradle in the automation shell); CI `testDebugUnitTest` is the compile gate on push.
+- ROOT CAUSE: profile snapshots restored fields, but the Kokoro LiteRT lane (SUB-02A NPU G2P /
+  SUB-02B GPU FP16) lived ONLY in global bay state -> selecting a profile never actually switched
+  the engine; installed-but-ejected engines also never re-slotted (silent CORE_OS fallback).
+- CHANGED (7 source + 2 test + docs): PurrModels (nullable lane pins on PurrProfile);
+  PurrKokoroRouting (effective*Lane law); PurrProfileRepository (selectProfile re-slot + lane
+  re-light + Boolean return, chip live-track mirror, save/update lane materialization);
+  TtsBackendRouter (synth + warm lane folds); TtsForgeViewModel (effectiveKokoroLane, badge
+  truth, honest toasts); TtsForgeScreen (tray suffix truth); PurrKokoroRoutingTest +
+  PurrProfileVoiceSetupTest new cases; purr-native-engine SKILL v2.9.3 section.
+- NEXT: Master's remaining ideas -> version bump (v2.9.3) + RELEASE_NOTES + purr-release flow.
+
+## 1. Executive Summary
+
+- **LATEST SHIP**: PURR-TTS **v2.9.2 // True Tongues** — tag `v2.9.2` = `2dd3ffc` (ls-remote verified), release pre-created @DASH@ https://github.com/ProjectMIKA/PURR-Engine/releases/tag/v2.9.2, CI tag-run `46979661501` builds + attaches `PURR-Engine_V2.9.2_Android.apk`. Version 2.9.2 / versionCode 63.
+- **WHY IT EXISTS**: PURR-Engine issue #2 (contributor FrancescoDF, Motorola ThinkPhone) — Kokoro Italian voices (`if_sara`/`im_nicola`) spoke ENGLISH. Root cause: the LiteRT fast lane's only phonemizer is `Kokoro-G2P-en-US`; `TtsBackendRouter` had NO language gate, so all 26 non-English base voices (ja/zh/es/fr/hi/it/pt-br) were silently phonemized as English whenever the SUB-02A/02B chips were active. The reporter's "silent English fallback" guess was exact.
+- The four "Italian" voices the reporter saw = Sara + Nicola (INT8 base, LiteRT-served -> wrong) + their `fp32_*` twins (sherpa-served -> right).
+
+## 2. What Was Completed
+
+**NEW `core/purr/PurrKokoroRouting.kt`** (pure JVM) — single source of truth: `isBaseKokoroVoice` (54-voice shape), `isLiteRtEligibleKokoroVoice` (EN-only `af_`/`bf_`), `resolveHardwareBadge(cleanId, npuChipOn, gpuChipOn)` -> "GPU"/"NPU"/null.
+
+**`engine/TtsBackendRouter.kt`** (~237) — `npuChipOn`/`gpuChipOn` now AND `isLiteRtEligible`; non-English Kokoro voices ALWAYS ride sherpa eSpeak (per-voice language derived from prefix). English GPU path untouched.
+
+**`ui/forge/TtsForgeViewModel.kt`** — `hardwareVoiceBadges(): Map<String,String>` mirrors the router inputs (chip enabled+INSTALLED, or smart-offload on Adreno with weights present) through the shared law -> badge can never claim acceleration a voice won't get.
+
+**`ui/theme/MikaComponents.kt`** — `MikaVoiceDropdownSelector` gains `hardwareBadges` param (default `emptyMap()` = legacy byte-identical) + bolt chip in each voice row (`BOLT_ACCEL` glyph; orange `0xFFFF9100` GPU = SUB-02B accent, mint `0xFF00FF9D` NPU = SUB-02A accent; 7.5sp microtext).
+
+**`ui/forge/TtsForgeScreen.kt`** — `hardwareBadges = viewModel.hardwareVoiceBadges()` wired at all three voice selectors (preferred / narrator / dialogue).
+
+**NEW tests** — `PurrKokoroRoutingTest` (6 cases: EN pair eligible, every non-EN group excluded + still base-shape, fp32_/v11_ prefixes never match, non-Kokoro ids ignored, GPU>NPU>null resolution, non-EN never badges even with all chips lit).
+
+**Docs/skills (same-change)** — `purr-native-engine/SKILL.md` §v2.9.2 LANGUAGE GATE LAW; `RELEASE_NOTES.md` v2.9.2 section; version bump.
+
+**Community (mika-proxy-voice)** — issue #2 answered in the proxy voice (root cause confirmed, blast radius stated, release link, 2 sharp verification questions, sign-off). Cross-repo wiring shipped same session: `mika-proxy-voice` promoted workspace->GLOBAL (`~/.cline/skills/`, cline-config), `Rules/Mika.md` gained the always-on "Outward Voice — Every Repo" note, GachaSwipe `SKILL_MAP.md` registry + audit log updated.
+
+## 3. Verification Status
+
+- RAN @DASH@ `python3 scripts/verify_project.py` -> PASSED (80 required files, 91 balanced Kotlin files, 57 Kokoro voice IDs, 77 SHA-256 bundles).
+- Structural-guard scar: the verifier's naive scanner treats `*/` inside comment TEXT as a block-comment terminator — doc lines must write `zf_* / zm_*` (spaced), never the unspaced variant.
+- NOT RUN @DASH@ local Gradle (no gradlew / ANDROID_HOME in automation shell) — CI is the compile gate. Main-run `46979603447` + tag-run `46979661501` green = ship; red = fix forward on main BEFORE re-tagging (purr-release protocol).
+- NOT RUN @DASH@ on-device: Sara reads the gnocchi sentence on a chip-enabled device -> sherpa/CPU badge, Italian pronunciation, NO GPU bolt on the row.
+
+## 4. Next Steps
+
+1. **Watch CI**: `gh run list -R ProjectMIKA/PURR-Engine --limit 3` — tag run attaches the APK to the v2.9.2 release.
+2. **Master on-device checklist (v2.9.2)**: (a) Italian sentence on `if_sara` with GPU chip ON -> Italian, no bolt on the row; (b) English `af_*` voice with GPU chip ON -> orange GPU bolt + GPU FP16 summary (no regression); (c) voice tray badge disappears when chips are disabled; (d) reporter's follow-up issue comment answered per mika-proxy-voice.
+3. **Deferred**: true multilingual LiteRT G2P (eSpeak -> phoneme IDs into the LM prompt) — future work; one A/B device listen on the LiteRT voice-index roster alignment (roster starts `af_heart`, official v1.0 zip starts `af_alloy` — unverified, NOT a claimed bug).
+
+## 5. Open Questions / Environmental Notes
+
+- This `HANDOFF.md` is intentionally untracked (session glue per handoff protocol).
+- Automation-shell quirks (unchanged): heredoc/grep commands often print exit-code noise or drop completion echoes — verify via redirected /tmp files + re-reads.
+- `~/.cline/skills` is a symlink to `~/Documents/Cline/skills` — writing the cline-config repo IS going live; commit `Documents/Cline` (branch `master`) at Master's next sync.
+- GachaSwipe working tree: `mika-proxy-voice` workspace copy REMOVED (now global), `SKILL_MAP.md` updated — commit via GachaSwipe's own flow.

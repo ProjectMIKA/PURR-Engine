@@ -1,3 +1,18 @@
+# 🐾 PURR-TTS v2.11.1 // MIKA // LITE — The Voice Rebuild
+
+### ✨ What's New since v2.11.0
+
+**🔊 MIKA // LITE actually SPEAKS now.** v2.11.0 shipped a bundle that played static on device — the upstream ONNX exporter had silently traced the graphs from the **wrong model** (a failed weight load swallowed inside a try/except). v2.11.1 rebuilds the engine from her real rung-1500 weights through a ported exporter that runs on the current pocket-tts library with a **weight fingerprint gate** — a partial load now aborts the export instead of shipping.
+- **BOS-baked encoder** — sherpa's runtime feeds voice and text conditioning separately and never inserts `bos_before_voice`; the encoder graph now carries it, exactly matching how she was trained
+- **EOS calibration** — the graph's eos logit is shifted so sherpa's fixed −4.0 cutoff matches the −1.0 your listen ladder used; she finishes her sentences instead of clipping
+- **The gate that was missing** — every bundle now passes a *runtime A/B render on her own reference take* before release. Shapes were never the gate. Ears are.
+- **Correct LITE transcript** — the ICL voice prompt now receives the actual words of her bundled reference take (it had been fed the 06b take's line)
+
+**🔧 Under the hood:** `sub_mika_lite_24l` SHA re-pinned (`cab0aab8…`, 242 MB int8 bundle), `MIKA_LITE_REF_TRANSCRIPT` added (PRIME/MAX keep the 06b line), `TUTORIAL_VERSION` 7, studio fp32 bundle rebuilt to match.
+
+---
+
+
 # 🐾 PURR-TTS v2.11.0 // MIKA // LITE — The Pocket Cat Ships
 
 ### ✨ What's New since v2.10.2

@@ -13,12 +13,16 @@ The app name-matches *lm_flow*.onnx / *lm_main*.onnx / *encoder*.onnx / *decoder
 import argparse, glob, os, shutil, subprocess, hashlib, json
 
 ap = argparse.ArgumentParser()
-ap.add_argument("--onnx-dir", default="/content/onnx")          # full fp32 exports
-ap.add_argument("--int8-dir", default="/content/onnx")          # quantized outputs (same dir per exporter)
-ap.add_argument("--sherpa-dir", default="/content/sherpa_ref")
-ap.add_argument("--out-dir", default="/content/lite_bundle")
+ap.add_argument("--onnx-dir", default="/content/mika_onnx_current")   # full fp32 exports
+ap.add_argument("--int8-dir", default="/content/mika_onnx_current")   # quantized outputs
+ap.add_argument("--sherpa-dir", default="/content/official")
+ap.add_argument("--out-dir", default="/content/lite_bundle_v2111")
 ap.add_argument("--fp32", action="store_true", help="assembly the all-fp32 studio variant")
-args = ap.parse_args()
+# parse_known_args: the colab CLI appends its own trailing args to sys.argv
+args, _ = ap.parse_known_args()
+# Env fallback (colab exec -f cannot pass script args): MIKA_PKG_FP32=1 = studio variant
+if os.environ.get("MIKA_PKG_FP32") == "1":
+    args.fp32 = True
 if os.path.isdir(args.out_dir):
     shutil.rmtree(args.out_dir)
 os.makedirs(args.out_dir)
