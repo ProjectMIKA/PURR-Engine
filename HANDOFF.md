@@ -1,3 +1,18 @@
+## SESSION 2026-12-07 #4 - v2.11.2: CPU-PURE LITE + DELETABLE ENGINES (2026-12-07)
+
+- DEVICE TEST of v2.11.1: her voice, but partial words + hallucinated audio + crashes while playing. ROOT CAUSE:
+  Smart Hardware Offload routed POCKET_TTS through NNAPI — dynamic-shape graphs (per-step tensor-indexed KV cache),
+  the exact class NNAPI mangles after accepting session init. The approved A/B ran provider="cpu". FIX:
+  POCKET_TTS added to the NNAPI exclusion set (SherpaOnnxEngine) — CPU-only, matching the approved renders.
+  Engine bytes UNCHANGED (same 242MB, same SHA — no re-download).
+- DELETE + REDOWNLOAD: infrastructure already existed (ModelCatalogManager.deleteModelBundle + ViewModel + standard
+  cards' DEL); the custom MikaTierChips had never been wired. DEL now appears on installed and failed tier chips
+  (active tier must be switched away first). No more reinstalls to swap engines.
+- RELEASE SHAPE: v2.11.2 = APK-only (engine asset unchanged, URL stays on v2.11.1) — Master's "clean release page"
+  preference honored. HF hosting for the engine tar = optional future move (never git — 287MB scar).
+- Skill: purr-native-engine Session 10 scars (NNAPI dynamic-shape trap, DEL-action-parity law, clean-release law).
+
+
 ## SESSION 2026-12-07 #3 - v2.11.1: THE LITE VOICE REBUILD (2026-12-07)
 
 - FOUR stacked root causes found & fixed (chain of evidence in ROLLING.md + purr-native-engine skill Session 9):

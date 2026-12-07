@@ -1816,12 +1816,37 @@ private fun MikaTierChips(
                             fontSize = 8.5.sp
                         )
                     }
-                    installed -> MikaTagPill(
-                        label = "USE NOW",
-                        selected = true,
-                        activeColor = MikaColors.TerminalGreen,
-                        onClick = { viewModel.activateMikaVoice(engineId, voiceId, label) }
-                    )
+                    installed -> Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(5.dp)
+                    ) {
+                        MikaTagPill(
+                            label = "USE NOW",
+                            selected = true,
+                            activeColor = MikaColors.TerminalGreen,
+                            onClick = { viewModel.activateMikaVoice(engineId, voiceId, label) }
+                        )
+                        // ✨ v2.11.2: DELETE + redownload. No more app reinstalls to swap an
+                        // engine (the v2.11.1 scar). Wipes the unpacked dir + state; the chip
+                        // snaps back to GET ENGINE and the fresh download re-verifies the SHA.
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(4.dp))
+                                .background(MikaColors.DangerRed.copy(alpha = 0.10f))
+                                .border(1.dp, MikaColors.DangerRed.copy(alpha = 0.5f), RoundedCornerShape(4.dp))
+                                .clickable { engineSpec?.let { viewModel.deleteModelBundle(it) } }
+                                .padding(horizontal = 7.dp, vertical = 3.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = "DEL",
+                                color = MikaColors.DangerRed,
+                                fontFamily = FontFamily.Monospace,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 8.5.sp
+                            )
+                        }
+                    }
                     busy -> Text(
                         text = when (engineState?.state) {
                             DownloadState.VERIFYING -> "[VERIFYING]"
@@ -1833,12 +1858,35 @@ private fun MikaTierChips(
                         fontWeight = FontWeight.Black,
                         fontSize = 8.5.sp
                     )
-                    failed -> MikaTagPill(
-                        label = "RETRY",
-                        selected = false,
-                        activeColor = MikaColors.DangerRed,
-                        onClick = { engineSpec?.let { viewModel.startModelDownload(it) } }
-                    )
+                    failed -> Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(5.dp)
+                    ) {
+                        MikaTagPill(
+                            label = "RETRY",
+                            selected = false,
+                            activeColor = MikaColors.DangerRed,
+                            onClick = { engineSpec?.let { viewModel.startModelDownload(it) } }
+                        )
+                        // A failed/partial install must be deletable, not just retryable.
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(4.dp))
+                                .background(MikaColors.DangerRed.copy(alpha = 0.10f))
+                                .border(1.dp, MikaColors.DangerRed.copy(alpha = 0.5f), RoundedCornerShape(4.dp))
+                                .clickable { engineSpec?.let { viewModel.deleteModelBundle(it) } }
+                                .padding(horizontal = 7.dp, vertical = 3.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = "DEL",
+                                color = MikaColors.DangerRed,
+                                fontFamily = FontFamily.Monospace,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 8.5.sp
+                            )
+                        }
+                    }
                     else -> MikaTagPill(
                         label = "GET ENGINE",
                         selected = false,

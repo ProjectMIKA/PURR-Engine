@@ -1,3 +1,16 @@
+# 🐾 PURR-TTS v2.11.2 // MIKA // LITE — CPU Pure & Deletable
+
+### ✨ What's New since v2.11.1
+
+**🔧 LITE goes CPU-pure.** The Smart Hardware Offload was routing her through NNAPI — and pocket-tts graphs are dynamic-shape by design (per-step tensor-indexed KV cache), the exact class of graph NNAPI accepts at session init and then mangles. On device that read as words + hallucinations + crashes. POCKET_TTS now joins the NNAPI exclusion list and mounts CPU-only — byte-for-byte the configuration her approved renders used. (Her engine bundle is unchanged: same 242 MB, same SHA, no re-download needed.)
+
+**🗑️ Engines are finally deletable.** Every installed MIKA tier chip now carries a **DEL** button: wipe the unpacked engine and re-download it fresh (SHA re-verified) without reinstalling the whole app. Failed installs are deletable too — RETRY or DEL, your call. A tier that is currently `[ACTIVE]` must be switched away first.
+
+**📦 Clean release pages.** This release ships the APK only — her engine archive already lives on the v2.11.1 release and keeps its pinned URL, so nothing about the download changed.
+
+---
+
+
 # 🐾 PURR-TTS v2.11.1 // MIKA // LITE — The Voice Rebuild
 
 ### ✨ What's New since v2.11.0

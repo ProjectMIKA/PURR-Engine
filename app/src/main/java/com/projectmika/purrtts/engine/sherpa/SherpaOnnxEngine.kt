@@ -918,7 +918,17 @@ class SherpaOnnxEngine(
         val allowNnapi = !forceCpu &&
             smartOffload &&
             hardwareProfile.hasNnapi &&
-            family !in setOf(SherpaModelFamily.PIPER, SherpaModelFamily.MELO_TTS, SherpaModelFamily.MATCHA)
+            // ✨ v2.11.2 DEVICE SCAR: POCKET_TTS joins the exclusion list. Its graphs are
+            // DYNAMIC-SHAPE by design (per-step tensor-indexed KV cache scatter/narrow);
+            // NNAPI accepted session init on device and then produced partial words +
+            // hallucinated audio + crashes, while provider="cpu" rendered clean (the
+            // approved A/B). Same failure class as v1.8.5's PIPER/MELO/MATCHA exclusion.
+            family !in setOf(
+                SherpaModelFamily.PIPER,
+                SherpaModelFamily.MELO_TTS,
+                SherpaModelFamily.MATCHA,
+                SherpaModelFamily.POCKET_TTS
+            )
         if (allowNnapi) {
             val nnapiCfg = buildConfigForProvider("nnapi") ?: return
             val nnapiAttempt = runCatching {

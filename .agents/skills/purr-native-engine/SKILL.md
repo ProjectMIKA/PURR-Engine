@@ -744,3 +744,18 @@ Four stacked bugs, each hidden by the one before it. Burn all four in:
    because production models are 6L STUDENTS distilled via depth_distill.yaml ("bakes in CFG"). A teacher works cfg-free
    in the lib (proven v2.11.1) but loses guidance sharpness; the 6L distill (shelved: ~92MB, full speed) is the upgrade.
    Never ship a teacher to a cfg-free runtime without an ears gate.
+
+## SESSION 10 SCARS (v2.11.2, 2026-12-07) - DEVICE-SIDE TRUTH
+
+8. **THE NNAPI DYNAMIC-SHAPE TRAP**: Smart Hardware Offload sent POCKET_TTS through NNAPI; pocket graphs
+   are dynamic-shape by design (per-step tensor-indexed KV cache) - the exact class NNAPI accepts at
+   session init then mangles ("some words + hallucinated audio + crashes" on device while provider=cpu
+   rendered clean). POCKET_TTS now lives in the NNAPI exclusion set (PIPER/MELO/MATCHA/POCKET_TTS).
+   LAW: any family whose graphs slice/scatter on runtime offsets is CPU-only, forever.
+9. **THE DEL LAW**: engine delete existed in ModelCatalogManager.deleteModelBundle + TtsForgeViewModel
+   since v2.8.1, and standard SubCartridgeCards carried a DEL button - but the custom MikaTierChips
+   never got one, so swapping a MIKA engine meant re-installing the whole app (device scar). Custom
+   chip UIs MUST mirror the standard card's action surface (USE NOW / RETRY / DEL). Active-tier DEL
+   is intentionally absent - switch voices first.
+10. **CLEAN-RELEASE LAW**: when a release does not touch engine bytes, ship APK-only; the pinned
+   engine URL keeps pointing at the previous release's asset (v2.11.2 did exactly this).
