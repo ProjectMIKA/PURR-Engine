@@ -67,6 +67,15 @@ The Manga Dub Studio isn't a spec sheet — it's a dubbing booth. Two captures, 
 3. Open **`Settings › Accessibility › Text-to-Speech output`** (wording varies by OEM) and select **PURR-TTS** as your system engine.
 4. Tap **`Sample text`** / **`Listen to an example`** — if the example speaks, the engine is bound system-wide. Nyaa~ success!
 
+### 📲 Release Channels
+
+| Channel | Version shape | Where | Updates |
+|---|---|---|---|
+| **Stable** | `X.Y` (`2.11`, `2.12`) | Top of the [Releases page](https://github.com/ProjectMIKA/PURR-Engine/releases) — the only channel `releases/latest` serves | In-app **CHECK_FOR_UPDATES** notifies when a newer stable ships |
+| **Beta** | `X.Y.0N` (`2.11.01`, `2.11.02`) | **Pre-releases** section at the bottom of the Releases page (never served by `releases/latest`) | **Manual only** — a beta always points you at the latest stable, never at other betas |
+
+Both channels share one signing key and one monotonic `versionCode`, so installing a stable build *over* a beta (or vice-versa) upgrades in place — no uninstall required.
+
 ## 🎛️ Quick Start
 
 1. **`CARTRIDGE BAY`** tab → slam **`ROM-06: KITTEN_TTS_HUB`** (KittenTTS Nano — 30MB, instant neural voice) or **`ROM-02: KOKORO_NEURAL_HUB`** (NPU/GPU-accelerated Kokoro-82M).

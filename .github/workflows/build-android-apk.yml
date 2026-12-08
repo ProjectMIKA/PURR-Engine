@@ -2,10 +2,12 @@ name: Build & Release Signed PURR-TTS Android APK
 
 on:
   push:
-    branches: [ main ]
+    # ✨ BETA CHANNEL (v2.11.01): the `beta` branch builds exactly like main —
+    # betas are gated by CI before they are ever tagged (main-first gating law).
+    branches: [ main, beta ]
     tags: [ 'v*' ]
   pull_request:
-    branches: [ main ]
+    branches: [ main, beta ]
   workflow_dispatch:
     inputs:
       release_tag:

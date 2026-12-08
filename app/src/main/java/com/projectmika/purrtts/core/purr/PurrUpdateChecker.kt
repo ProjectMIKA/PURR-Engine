@@ -41,20 +41,23 @@ object PurrUpdateChecker {
         @SerialName("html_url") val htmlUrl: String = ""
     )
 
+    /** Dot-separated numeric parts of a version — `v`/`V` prefix and `-`/`+` suffixes stripped. */
+    private fun numericParts(version: String): List<Int> = version.trim()
+        .removePrefix("v").removePrefix("V")
+        .substringBefore('-').substringBefore('+')
+        .split('.')
+        .map { it.toIntOrNull() ?: 0 }
+
     /**
      * ✨ SEMVER LAW: strict numeric compare over dot-separated parts. `v`/`V` prefix
      * tolerated, missing parts read as 0, and pre-release/build suffixes (`-beta`,
      * `+meta`) are STRIPPED before comparing — a suffix never promotes a version,
-     * so `1.8.3-beta` == `1.8.3` (not newer). Tags on this repo are plain `vX.Y.Z`.
+     * so `1.8.3-beta` == `1.8.3` (not newer). Stable tags are `vX.Y`, beta tags
+     * `vX.Y.0N-beta` — the suffix strip keeps both comparable.
      */
     fun isNewerVersion(latest: String, current: String): Boolean {
-        fun parts(version: String): List<Int> = version.trim()
-            .removePrefix("v").removePrefix("V")
-            .substringBefore('-').substringBefore('+')
-            .split('.')
-            .map { it.toIntOrNull() ?: 0 }
-        val latestParts = parts(latest)
-        val currentParts = parts(current)
+        val latestParts = numericParts(latest)
+        val currentParts = numericParts(current)
         for (index in 0 until maxOf(latestParts.size, currentParts.size)) {
             val latestValue = latestParts.getOrElse(index) { 0 }
             val currentValue = currentParts.getOrElse(index) { 0 }
@@ -62,6 +65,18 @@ object PurrUpdateChecker {
         }
         return false
     }
+
+    /**
+     * ✨ BETA CHANNEL DOCTRINE (v2.11.01) ✨ — stable builds are TWO dot-parts
+     * (`2.11`, `2.12`); beta builds are THREE — the last stable minor plus a
+     * zero-padded beta index (`2.11.01`, `2.11.02`). The whole channel model falls
+     * out of that shape with ZERO extra comparison logic: a beta is always
+     * numerically below the NEXT stable minor, so [isNewerVersion] offers the
+     * graduation to stable the moment it ships, and stable installs can never be
+     * told about a beta (GitHub's `releases/latest` excludes prereleases, and beta
+     * releases are always published with `--prerelease`).
+     */
+    fun isBetaVersion(version: String): Boolean = numericParts(version).size >= 3
 
     /** Parses a `releases/latest` JSON payload; fails soft to null on anything odd. */
     fun parseLatestRelease(payload: String): LatestRelease? = runCatching {

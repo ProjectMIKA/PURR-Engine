@@ -77,4 +77,34 @@ class PurrUpdateCheckerTest {
         assertNull(PurrUpdateChecker.parseLatestRelease("not json at all"))
         assertNull(PurrUpdateChecker.parseLatestRelease(""))
     }
+
+    // ── beta channel doctrine (v2.11.01) ──
+
+    @Test
+    fun `beta builds are detected by a third dot part`() {
+        assertTrue(PurrUpdateChecker.isBetaVersion("2.11.01"))
+        assertTrue(PurrUpdateChecker.isBetaVersion("v2.11.01-beta"))
+        assertTrue(PurrUpdateChecker.isBetaVersion("2.11.99"))
+        assertFalse(PurrUpdateChecker.isBetaVersion("2.11"))
+        assertFalse(PurrUpdateChecker.isBetaVersion("v2.12"))
+    }
+
+    @Test
+    fun `beta under the last stable minor is not newer than that stable`() {
+        assertFalse(PurrUpdateChecker.isNewerVersion("v2.11", "2.11.01"))
+        assertFalse(PurrUpdateChecker.isNewerVersion("v2.11", "2.11.02"))
+    }
+
+    @Test
+    fun `next stable minor is newer than a beta of the previous minor`() {
+        assertTrue(PurrUpdateChecker.isNewerVersion("v2.12", "2.11.01"))
+        assertTrue(PurrUpdateChecker.isNewerVersion("v2.12", "2.11.99"))
+        assertFalse(PurrUpdateChecker.isNewerVersion("v2.11.02", "2.12"))
+    }
+
+    @Test
+    fun `beta tag suffix is stripped before comparing`() {
+        assertFalse(PurrUpdateChecker.isNewerVersion("v2.11.01-beta", "2.11.01"))
+        assertTrue(PurrUpdateChecker.isNewerVersion("v2.12", "2.11.01-beta"))
+    }
 }

@@ -312,13 +312,30 @@ class TtsForgeViewModel(application: Application) : AndroidViewModel(application
             _updateCheckInFlight.value = true
             try {
                 val latest = PurrUpdateChecker.fetchLatestRelease()
+                val running = BuildConfig.VERSION_NAME
+                // ✨ BETA CHANNEL (v2.11.01): beta builds say so and always point at
+                // STABLE — `releases/latest` can only ever return a stable release, and
+                // betas are manual-swap by design (never nudge one beta toward another).
+                val runningIsBeta = PurrUpdateChecker.isBetaVersion(running)
                 when {
                     latest == null ->
                         showToast("Update check failed — is the network awake?")
-                    !PurrUpdateChecker.isNewerVersion(latest.tagName, BuildConfig.VERSION_NAME) ->
-                        showToast("PURR-TTS v${BuildConfig.VERSION_NAME} — you're current.")
+                    !PurrUpdateChecker.isNewerVersion(latest.tagName, running) ->
+                        showToast(
+                            if (runningIsBeta) {
+                                "PURR-TTS v$running (beta) — no newer stable yet. Betas update manually."
+                            } else {
+                                "PURR-TTS v$running — you're current."
+                            }
+                        )
                     else -> {
-                        showToast("Update available: ${latest.tagName} — opening the release page…")
+                        showToast(
+                            if (runningIsBeta) {
+                                "Stable ${latest.tagName} is out — betas update manually. Opening the release page…"
+                            } else {
+                                "Update available: ${latest.tagName} — opening the release page…"
+                            }
+                        )
                         val url = latest.htmlUrl.ifBlank {
                             "https://github.com/ProjectMIKA/PURR-Engine/releases/latest"
                         }

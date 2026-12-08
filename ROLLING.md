@@ -1,28 +1,33 @@
 # ⏳ ROLLING — PURR-Engine
-updated: 2026-12-07 06:50 · task: (idle — v2.11.1 shipped, awaiting Master's device verdict)
+updated: 2026-12-07 20:0x · task: Session E steps 1-2 (official-research verdict → decoder DEFECT found)
 
 ## ⏳ NOW
-v2.11.1 SHIPPED ✅. Release live: tag v2.11.1 = 4311c64, main CI 47762878825 GREEN (8m3s), tag CI 47764265081 GREEN (9m32s). Assets: PURR-Engine_V2.11.1_Android.apk (134,757,363 B) + sherpa-onnx-pocket-tts-mika24l-int8.tar.bz2 (242,223,410 B, sha cab0aab8…c681e0 — runtime A/B + Master's ears PASS). releases/latest = v2.11.1, draft=false. VM mika-cpu2 STOPPED — 'No active sessions'.
+STEP 2 desktop A/B DONE (24_echo_ab.py, local venv, sha-verified tars) → **KEY FINDING: our decoder graph THROWS past ~62 latent frames (~5.0 s)** —
+`Expand '/decoder_transformer/.../self_attn/Expand' invalid expand shape`; boundary bracketed: 38f OK / 55f OK / ~63f+ FAIL (24L bundle crashed at p5_long, official 6L rendered 6/6 clean).
+Caught with official research (kyutai finetune.yaml = we matched it; official DEFAULT English = 6L, ours = 24L big variant; kyutai ships depth_distill.yaml; issue #345 = community Android-validated ONNX pipeline).
+ROOT CAUSE (proven from lib source): current pocket_tts attention KV cache = `torch.full((2,B,sequence_length,H,D))`, offset += 16 inner (200 Hz) steps per decoder call;
+`--seq_len 1000` (export default) ⇒ capacity = 62.5 latent frames = 5.0 s/sentence; new lib's mask build THROWS on overflow (old lib clamped silently — why the official 1000-cap decoder never crashed).
+⇒ **the 18M finetune ALONE cannot fix the device crash — the exporter must re-export the decoder with a bigger capacity first.**
 
-## ▶ NEXT
-1. Master installs v2.11.1 APK → TTS bay → MIKA-1 drawer → LITE chip → GET ENGINE (242MB) → USE NOW → listen. EXPECTED: her voice, full sentences, no static, no cutoff.
-2. If device sounds wrong: pull ROLLING history via HANDOFF Session 2026-12-07 #3 + skill Session 9 scars; the whole export chain is scripted (20→21→13→15) and the sherpa contract is documented.
-3. Optional backlog: fp32 studio tar (reproducible: 13_package_lite.py --env MIKA_PKG_FP32=1; Colab download API 500s >242MB — split or retry); depth_distill 6L student (cfg baked, ~92MB, full speed — future upgrade, needs CU ask).
+## ▶ NEXT (revised order after 1-2)
+1. Finish listen pack (ab2.log → ~/Downloads/mika-voice/echo_ab/index.html) → Master ears (official zero-shot vs her 24L on the 6 ladder lines).
+2. THE FIX (Session E proper): patch 20_export_flow_current.py → `--dec_seq` (decoder-only capacity, e.g. 4000 inner = 20 s; lm stays 1000 latent frames) + `--only decoder`; re-export decoder (CPU venv + cloned kyutai lib, or free Colab CPU); re-quantize (21), swap decoder.int8.onnx into bundle, repack, re-run 24_echo_ab.py — p5/p6 MUST pass.
+3. Master device test (CLN-01 official engine, Step 1 checklist) + suspect re-check: v2.11.2 "crash while playing" = THIS decoder throw on >5 s sentences (NNAPI fixed separately).
+4. THEN the 18M finetune decision (CU PRE-AUTHORIZED) — with the fixed exporter.
 
 ## 🧭 ANCHORS
-- local artifacts: ~/Downloads/mika-voice/v2111_ab/ (int8 tar = ship file; renders incl. FINAL3_eos_shifted.wav)
-- scripts: docs/mika-voice/colab/{13,15,20,21,23}_*.py (all committed 4311c64)
-- sherpa contract: offline-tts-pocket-impl.h — [voice],[text] passes, no BOS, eos>-4.0, states via out_states
+- A/B harness: docs/mika-voice/colab/24_echo_ab.py · venv /tmp/echo_ab/venv (sherpa_onnx 2.0.3 + onnxruntime 1.32.0)
+- tars: /tmp/echo_ab/{official,mika} (sha f4da7c7b… / cab0aab8… verified) · renders: ~/Downloads/mika-voice/echo_ab/
+- contract note: current lib attention KV (2,B,T,H,D) vs official decoder states (2,B,H,1000,D) — layout differs but C++ passes states opaquely; CAPACITY is the killer
+- CLN-01 (official int8 engine) pin LIVE-matches GitHub digest — Step 1 needs ZERO app changes.
 
 ## ⚡ CONTEXT
-est-since-compact: ~15k tok · boundary: READY
+est-since-compact: ~45k tok · boundary: no (mid-session, fix pending)
 
 ## ✅ DONE (max 8, newest first)
-- [06:50] VM torn down (No active sessions) · release verified latest/draft=false
-- [06:44] int8 tar uploaded + tag CI APK attached → release COMPLETE
-- [06:35] v2.11.1 tag + release created; main CI GREEN 8m3s; tag CI GREEN 9m32s
-- [06:19] Kotlin/notes/skill/HANDOFF commit 4311c64 pushed (verify_project PASSED)
-- [06:07] final bundle built: 242.2MB sha cab0aab8… — BOS + EOS-calibrated, A/B + ears PASS
-- [05:5x] EOS calibration (-3.0 shift) + BOS-baked encoder + OOD-reference fix
-- [05:3x] sherpa C++ contract read → missing bos_before_voice identified as ONNX-only root cause
-- [04:5x] ported exporter (weight gate) + reference fix; bria-OOD discovery
+- [20:0x] Step 2 render #2 running (harness hardened: per-line try/except + FAIL rows)
+- [19:5x] decoder capacity boundary bracketed; root cause proven from lib source
+- [19:4x] bundles staged digest-verified; venv + A/B harness built; first run exposed decoder defect (official 6/6 clean)
+- [19:3x] research verdict: training followed official recipe; 24L backbone = aggressive pick; official 6L default; depth_distill + community ONNX pipeline exist
+- [15:56] release verified: latest=v2.11.2 draft=false, 1 asset (APK)
+- [15:53] tag CI GREEN, APK attached → v2.11.2 COMPLETE

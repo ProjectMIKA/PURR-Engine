@@ -759,3 +759,24 @@ Four stacked bugs, each hidden by the one before it. Burn all four in:
    is intentionally absent - switch voices first.
 10. **CLEAN-RELEASE LAW**: when a release does not touch engine bytes, ship APK-only; the pinned
    engine URL keeps pointing at the previous release's asset (v2.11.2 did exactly this).
+
+## v2.11.3 SCAR — THE DECODER CAPACITY LAW (Session E, 2026-12-07)
+
+- **Symptom**: our 24L bundle renders short lines perfectly, then dies mid-sentence with
+  `Expand '/decoder_transformer/.../self_attn/Expand' invalid expand shape` (ORT RuntimeError).
+  Found via `docs/mika-voice/colab/24_echo_ab.py` — every prior A/B tested SHORT lines only
+  (Session 10 lesson, again: always include the LONGEST sentence in the gate).
+- **Root cause (proven in lib source)**: current pocket_tts streaming attention allocates the KV
+  cache at `[2, B, sequence_length, H, D]`; each decoder call advances `offset` by 16 inner steps
+  (12.5 Hz latent -> 200 Hz transformer). The exporter's `--seq_len` (default 1000) sizes BOTH the
+  LM capacity (1000 latent frames = 80 s) AND the mimi decoder capacity — where 1000 inner steps
+  = only **62.5 latent frames = 5.0 s of audio**. Past that, the new lib's mask build expands
+  beyond the clamped cache slice -> throw. The OFFICIAL decoder carries the same 1000 cap but its
+  (old-lib) mask clamped silently (degrade, never crash) — which is why official never showed it.
+- **Law**: the mimi decoder needs its OWN capacity knob (`--dec_seq`, inner units = seconds * 200)
+  >= the longest single generated sentence (MIKASTOP splits by sentence; 4000 = 20 s is the working
+  value). NEVER reuse the LM's `--seq_len` for the decoder. Re-export decoder-only, re-quantize,
+  swap `decoder.int8.onnx`, repack, and gate with 24_echo_ab.py (p5/p6 MUST pass).
+- Layout note (NOT the bug): current-lib states are `[2,B,T,H,D]`, official `[2,B,H,T,D]`. The C++
+  creates initial states from the graph's declared shapes and passes output->input opaquely, so
+  axis order is self-consistent; CAPACITY is the killer.

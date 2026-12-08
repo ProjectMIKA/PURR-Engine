@@ -8,14 +8,56 @@ description: PURR-TTS release flow — version bumps, RELEASE_NOTES/README sync,
 GachaSwipe's `release` skill pattern, adapted to the native Android repo. CI builds; you document.
 
 ## Version sources (all must agree before building)
-1. `app/build.gradle.kts` → `versionCode` (increment by 1) + `versionName` (`1.#.##`).
+1. `app/build.gradle.kts` → `versionCode` (ONE global counter — increment by 1 per
+   release on EITHER channel) + `versionName` per the channel doctrine below
+   (stable `X.Y`, beta `X.Y.0N`).
 2. `RELEASE_NOTES.md` → prepend `# 🌌 PURR-TTS vX.Y.Z // <Codename>` section with
    `### ✨ What's New since v<prev>` bullets + `### 📦 Android APK Packages (Attached Below)`
    naming the single `PURR-Engine_VX.Y.Z_Android.apk`, then `---` separator. Newest on top.
 3. `README.md` → **NO changelog** — the GitHub Releases page is the canonical public
    changelog (README is app-info only; it carries only a pointer to the Releases page).
 
-## Release checklist
+## 🌙 BETA CHANNEL DOCTRINE (v2.11.01+ — born when the v2.11.x bug-hunt flooded Releases)
+
+Two channels, one repo, one signing key, one `versionCode` counter:
+
+| | Stable | Beta |
+|---|---|---|
+| versionName | `X.Y` (`2.12`) | `X.Y.0N` — last stable minor + zero-padded beta index (`2.11.01`, `2.11.02`) |
+| tag | `vX.Y` | `vX.Y.0N-beta` |
+| GitHub release | normal (`draft=false`) | **`--prerelease` ALWAYS** (groups under "Pre-releases", excluded from `releases/latest`) |
+| branch | `main` | `beta` (created from main; graduation = merge to `main`) |
+| app update path | in-app check offers newer stable | manual only; the check points at the latest stable |
+
+**Laws:**
+- **Never a subdirectory for beta APKs.** APKs and engine tars live ONLY as release
+  assets (the 287MB scar). GitHub's Pre-releases group IS the "separate beta page" —
+  do not invent folder channels.
+- **The `--prerelease` flag is load-bearing**: `releases/latest` (the in-app update
+  endpoint) excludes prereleases by definition. Publish a beta WITHOUT the flag and
+  every stable user gets told to install it. There is no separate endpoint to fix that.
+- **Graduation**: device-confirm the beta → bump versionName to the next stable `X.Y`
+  + versionCode → merge `beta` → `main` → normal stable release flow below.
+- **Re-pin engine URLs on graduation**: if the beta attached a new engine tar,
+  re-attach it to the stable release and update the pinned URL + sha in
+  `PurrModels.kt` (direct asset URLs from a prerelease work, but the stable release
+  must stay self-contained).
+- **Beta release order (same scar, beta flavor)**: `gh release create vX.Y.0N-beta
+  --target <full-sha> --prerelease --title ... --notes-file ...` FIRST, then
+  `git push origin beta vX.Y.0N-beta` → tag-CI attaches the APK.
+- **Beta notes are short-form**: `RELEASE_NOTES.md` gets a compact
+  `# 🌌 PURR-TTS vX.Y.0N BETA // ...` section; the graduating stable release gets the
+  full changelog covering the whole cycle.
+- **`TUTORIAL_VERSION` still bumps on every beta** (the Academy patchnotes popup is the
+  in-app changelog — beta testers deserve to see what changed).
+- **README channels table** (Installation section) documents the doctrine publicly —
+  update it whenever the doctrine changes.
+- **Update checker contract** (`PurrUpdateChecker.kt`): stable = two dot-parts,
+  beta = three — `isBetaVersion()` derives the channel from the versionName, and
+  `isNewerVersion()` needs no channel awareness (a beta is always numerically below
+  the next stable minor). Unit tests in `PurrUpdateCheckerTest` guard the boundaries.
+
+
 1. `python3 scripts/verify_project.py` locally (must print VERIFICATION PASSED).
 2. Commit: `vX.Y.Z: <summary>` (short imperative).
 3. `git tag vX.Y.Z` — **REQUIRED every release, no exceptions** (untagged = unreachable release).
