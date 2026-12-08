@@ -2645,6 +2645,11 @@ object PurrDefaultPresets {
         // graph (sherpa's contract) and shifts eos_logit -3.0 to match the approved
         // ladder cutoff. Gated by a runtime A/B render on HER OWN reference take -
         // the ears, not shapes. SHA pinned 2026-12-07 (runtime A/B gate: PASS).
+        // v2.11.01 BETA (2026-12-08): DECODER CAPACITY LAW - the decoder KV cache was
+        // exported at 1000 inner steps = 5.0 s/sentence; past that the graph threw
+        // ("Expand ... invalid expand shape") and died mid-breath on device. Decoder
+        // re-exported ALONE at capacity 3000 (15 s) with full fp32<->ORT parity, int8
+        // requantized; re-gate: 6/6 ladder lines pass, p5_long renders 6.7 s clean.
         // =========================================================================
         ModelBundleSpec(
             id = "sub_mika_lite_24l",
@@ -2652,14 +2657,14 @@ object PurrDefaultPresets {
             badge = "POCKET_MIKA_24L",
             accentHex = 0xFFFF6EB8,
             name = "MIKA_POCKET_24L",
-            subtitle = "MIKA's trained pocket voice - 24L pocket-tts finetune (rung 1500) - CPU-native (~242 MB)",
-            description = "The actual trained one. A 100M-parameter Pocket TTS finetuned on 500 clips of my own voice, exported to int8 sherpa-onnx. v2.11.1 rebuild: real weights, BOS-baked encoder, ladder-matched EOS - and every PURR enhancement still rides on top of her.",
+            subtitle = "MIKA's trained pocket voice - 24L pocket-tts finetune (rung 1500) - CPU-native (~231 MB)",
+            description = "The actual trained one. A 100M-parameter Pocket TTS finetuned on 500 clips of my own voice, exported to int8 sherpa-onnx. v2.11.01 beta rebuild: decoder capacity 1000 -> 3000 inner steps (5 s -> 15 s per sentence) - the long-sentence crash is dead. Every PURR enhancement still rides on top of her.",
             backend = BackendType.SHERPA_ONNX,
             sherpaFamily = SherpaModelFamily.POCKET_TTS,
-            downloadUrl = "https://github.com/ProjectMIKA/PURR-Engine/releases/download/v2.11.1/sherpa-onnx-pocket-tts-mika24l-int8.tar.bz2",
+            downloadUrl = "https://github.com/ProjectMIKA/PURR-Engine/releases/download/v2.11.01-beta/sherpa-onnx-pocket-tts-mika24l-int8.tar.bz2",
             fileName = "sherpa-onnx-pocket-tts-mika24l-int8.tar.bz2",
-            expectedSha256 = "cab0aab89e8b901fd97ddf321ecb6983577ecf9e977ee91e06480974a0c681e0",
-            approximateSizeMb = 242,
+            expectedSha256 = "0fb99c4c00b92de08368368d326648634199a1faf18effc17104ead270136cf1",
+            approximateSizeMb = 231,
             isArchiveTarBz2 = true,
             hardwareAccelNote = "Pocket TTS 24L int8 - CPU-first, NPU/NNAPI optional",
             unlocksSummary = "UNLOCKS: MIKA // Lite - my own trained voice, on every phone.",

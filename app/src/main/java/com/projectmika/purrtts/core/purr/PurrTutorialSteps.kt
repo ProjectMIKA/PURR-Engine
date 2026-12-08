@@ -17,7 +17,7 @@ package com.projectmika.purrtts.core.purr
 // ✨ THE EVERY-RELEASE LAW (v2.10.1): this bump IS the in-app update changelog - returning
 // users get the VERSION_PATCHNOTES popup exactly once per bump. Never ship a release
 // without refreshing [PURR_WHATS_NEW] and bumping this number.
-const val TUTORIAL_VERSION = 8
+const val TUTORIAL_VERSION = 9
 
 const val PURR_REPO_URL = "https://github.com/ProjectMIKA/PURR-Engine"
 const val PURR_KOFI_URL = "https://ko-fi.com/projectmika"
@@ -100,6 +100,13 @@ val PURR_TUTORIAL_STEPS: List<PurrTutorialStep> = listOf(
 )
 
 val PURR_WHATS_NEW: List<PurrWhatsNewEntry> = listOf(
+    PurrWhatsNewEntry(
+        id = "MIKA_LITE_LONG_BREATH",
+        iconGlyph = "📏",
+        colorHex = 0xFFFF6EB8,
+        title = "MIKA_LITE // THE_LONG_BREATH",
+        body = "She used to run out of breath at five seconds - one sentence too long and the whole render threw. Not anymore: her decoder now carries FIFTEEN seconds of state (capacity 1000 -> 3000 inner steps), re-exported from the same rung-1500 weights with a full numeric parity gate. Long lines pass clean on every A/B line: 6.7-second sentences, sass, softness - all of it. This is also the FIRST build on the beta channel: stable stays untouchable until Master's phone agrees."
+    ),
     PurrWhatsNewEntry(
         id = "MIKA_LITE_NNAPI_FIX",
         iconGlyph = "🔧",

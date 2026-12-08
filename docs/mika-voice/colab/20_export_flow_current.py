@@ -40,14 +40,30 @@ import torch.nn.functional as F
 #    swallowed exception again)
 # ==============================================================================
 
-def build_model(lib_root, base_yaml, weights_path, work_dir):
+def build_model(lib_root, base_yaml, weights_path, work_dir, tokenizer_path=""):
     import safetensors.torch
     from huggingface_hub import hf_hub_download
 
     sys.path.insert(0, lib_root)
-    tok = hf_hub_download(
-        "kyutai/pocket-tts", "tokenizer.json", token=os.environ.get("HF_TOKEN")
-    )
+    tok = tokenizer_path
+    if not tok:
+        # ✨ TOKENLESS LOCAL RE-EXPORT (v2.11.01 beta): the canonical tokenizer
+        # lives in the GATED `kyutai/pocket-tts` repo (401 without a token). The
+        # PUBLIC `kyutai/pocket-tts-without-voice-cloning` mirror ships the same
+        # tokenizer.json, so a tokenless local decoder re-export still builds.
+        try:
+            tok = hf_hub_download(
+                "kyutai/pocket-tts", "tokenizer.json", token=os.environ.get("HF_TOKEN")
+            )
+        except Exception as exc:  # noqa: BLE001 — the mirror IS the fallback
+            print(
+                "[EXPORT] gated tokenizer download failed (%s) — using public mirror"
+                % exc.__class__.__name__,
+                flush=True,
+            )
+            tok = hf_hub_download(
+                "kyutai/pocket-tts-without-voice-cloning", "tokenizer.json"
+            )
 
     cfg = io.open(base_yaml, encoding="utf-8").read()
     out = []
@@ -416,99 +432,113 @@ def _parity(onnx_path, inputs, pt_outs, tag):
     print("[PARITY] %s: %d outputs match (rtol 1e-4)" % (tag, len(outs)), flush=True)
 
 
-def export_all(model, out_dir, seq_len):
+def export_all(model, out_dir, seq_len, dec_seq=3000, only="all"):
     from pocket_tts.modules.stateful_module import init_states
 
     os.makedirs(out_dir, exist_ok=True)
     flow_lm, mimi = model.flow_lm, model.mimi
     ldim = flow_lm.ldim
 
+    def wanted(name):
+        return only in ("all", name)
+
     with torch.no_grad():
         # ---------------- text conditioner (tokens -> embeddings) ----------
-        tok = torch.randint(0, 1000, (1, 20))
-        cond_path = os.path.join(out_dir, "text_conditioner.onnx")
-        pt_cond = flow_lm.conditioner(tok)
-        _export(
-            flow_lm.conditioner, (tok,), cond_path, ["token_ids"], ["embeddings"],
-            {"token_ids": {1: "seq_len"}, "embeddings": {1: "seq_len"}},
-        )
-        _parity(cond_path, {"token_ids": tok.numpy()}, [pt_cond], "conditioner")
+        if wanted("conditioner"):
+            tok = torch.randint(0, 1000, (1, 20))
+            cond_path = os.path.join(out_dir, "text_conditioner.onnx")
+            pt_cond = flow_lm.conditioner(tok)
+            _export(
+                flow_lm.conditioner, (tok,), cond_path, ["token_ids"], ["embeddings"],
+                {"token_ids": {1: "seq_len"}, "embeddings": {1: "seq_len"}},
+            )
+            _parity(cond_path, {"token_ids": tok.numpy()}, [pt_cond], "conditioner")
 
         # ---------------- encoder (audio -> voice conditioning) -------------
-        enc_path = os.path.join(out_dir, "mimi_encoder.onnx")
-        enc = MimiEncoderWrapper(
-            mimi,
-            flow_lm.speaker_proj_weight.detach().clone(),
-            flow_lm.bos_before_voice.detach().clone(),
-        )
-        audio = torch.randn(1, 1, 24000)
-        pt_enc = enc(audio)
-        _export(
-            enc, (audio,), enc_path, ["audio"], ["latents"],
-            {"audio": {2: "audio_len"}, "latents": {2: "latent_len"}},
-        )
-        _parity(enc_path, {"audio": audio.numpy()}, [pt_enc], "encoder")
+        if wanted("encoder"):
+            enc_path = os.path.join(out_dir, "mimi_encoder.onnx")
+            enc = MimiEncoderWrapper(
+                mimi,
+                flow_lm.speaker_proj_weight.detach().clone(),
+                flow_lm.bos_before_voice.detach().clone(),
+            )
+            audio = torch.randn(1, 1, 24000)
+            pt_enc = enc(audio)
+            _export(
+                enc, (audio,), enc_path, ["audio"], ["latents"],
+                {"audio": {2: "audio_len"}, "latents": {2: "latent_len"}},
+            )
+            _parity(enc_path, {"audio": audio.numpy()}, [pt_enc], "encoder")
 
         # ---------------- decoder (latent -> audio frame + states) ----------
-        dec_path = os.path.join(out_dir, "mimi_decoder.onnx")
-        mimi_state = init_states(mimi, batch_size=1, sequence_length=seq_len)
-        structure = get_state_structure(mimi_state)
-        flat = flatten_state(mimi_state)
-        dec = MimiDecoderWrapper(mimi, structure, flow_lm.emb_std, flow_lm.emb_mean)
-        latent = torch.randn(1, 1, ldim)
-        pt_dec = dec(latent, flat)
-        state_in = ["state_%d" % i for i in range(len(flat))]
-        state_out = ["out_state_%d" % i for i in range(len(flat))]
-        _export(
-            dec, (latent, flat), dec_path, ["latent"] + state_in,
-            ["audio_frame"] + state_out, {"latent": {1: "seq_len"}},
-        )
-        ort_in = {"latent": latent.numpy()}
-        ort_in.update({"state_%d" % i: t.numpy() for i, t in enumerate(flat)})
-        _parity(dec_path, ort_in, list(pt_dec), "decoder (%d states)" % len(flat))
+        if wanted("decoder"):
+            dec_path = os.path.join(out_dir, "mimi_decoder.onnx")
+            # ✨ DECODER CAPACITY KNOB (v2.11.01 beta): the mimi transformer KV
+            # cache is sized in INNER steps (200 Hz) — `seq_len` is latent frames
+            # (12.5 Hz), so the old shared 1000 gave only 62.5 latent frames =
+            # 5.0 s of audio before the mask build overflowed and the graph threw
+            # ("Expand ... invalid expand shape"). `dec_seq` sizes ONLY the
+            # decoder states: 3000 = 15 s per generated sentence.
+            mimi_state = init_states(mimi, batch_size=1, sequence_length=dec_seq)
+            structure = get_state_structure(mimi_state)
+            flat = flatten_state(mimi_state)
+            dec = MimiDecoderWrapper(mimi, structure, flow_lm.emb_std, flow_lm.emb_mean)
+            latent = torch.randn(1, 1, ldim)
+            pt_dec = dec(latent, flat)
+            state_in = ["state_%d" % i for i in range(len(flat))]
+            state_out = ["out_state_%d" % i for i in range(len(flat))]
+            _export(
+                dec, (latent, flat), dec_path, ["latent"] + state_in,
+                ["audio_frame"] + state_out, {"latent": {1: "seq_len"}},
+            )
+            ort_in = {"latent": latent.numpy()}
+            ort_in.update({"state_%d" % i: t.numpy() for i, t in enumerate(flat)})
+            _parity(dec_path, ort_in, list(pt_dec), "decoder (%d states)" % len(flat))
 
         # ---------------- flow LM main --------------------------------------
-        main_path = os.path.join(out_dir, "flow_lm_main.onnx")
-        lm_state = init_states(flow_lm, batch_size=1, sequence_length=seq_len)
-        lm_structure = get_state_structure(lm_state)
-        lm_flat = flatten_state(lm_state)
-        main = FlowMainWrapper(flow_lm, lm_structure)
-        seq = torch.randn(1, 1, ldim)
-        text = torch.randn(1, 4, flow_lm.dim)
-        pt_main = main(seq, text, lm_flat)
-        lm_in = ["sequence", "text_embeddings"] + [
-            "state_%d" % i for i in range(len(lm_flat))
-        ]
-        lm_out = ["conditioning", "eos_logit"] + [
-            "out_state_%d" % i for i in range(len(lm_flat))
-        ]
-        _export(
-            main, (seq, text, lm_flat), main_path, lm_in, lm_out,
-            {"sequence": {1: "seq_len"}, "text_embeddings": {1: "text_len"}},
-        )
-        ort_in = {"sequence": seq.numpy(), "text_embeddings": text.numpy()}
-        ort_in.update({"state_%d" % i: t.numpy() for i, t in enumerate(lm_flat)})
-        _parity(main_path, ort_in, list(pt_main), "lm_main (%d states)" % len(lm_flat))
+        if wanted("lm_main"):
+            main_path = os.path.join(out_dir, "flow_lm_main.onnx")
+            lm_state = init_states(flow_lm, batch_size=1, sequence_length=seq_len)
+            lm_structure = get_state_structure(lm_state)
+            lm_flat = flatten_state(lm_state)
+            main = FlowMainWrapper(flow_lm, lm_structure)
+            seq = torch.randn(1, 1, ldim)
+            text = torch.randn(1, 4, flow_lm.dim)
+            pt_main = main(seq, text, lm_flat)
+            lm_in = ["sequence", "text_embeddings"] + [
+                "state_%d" % i for i in range(len(lm_flat))
+            ]
+            lm_out = ["conditioning", "eos_logit"] + [
+                "out_state_%d" % i for i in range(len(lm_flat))
+            ]
+            _export(
+                main, (seq, text, lm_flat), main_path, lm_in, lm_out,
+                {"sequence": {1: "seq_len"}, "text_embeddings": {1: "text_len"}},
+            )
+            ort_in = {"sequence": seq.numpy(), "text_embeddings": text.numpy()}
+            ort_in.update({"state_%d" % i: t.numpy() for i, t in enumerate(lm_flat)})
+            _parity(main_path, ort_in, list(pt_main), "lm_main (%d states)" % len(lm_flat))
 
         # ---------------- flow net ------------------------------------------
-        flow_path = os.path.join(out_dir, "flow_lm_flow.onnx")
-        net = FlowNetWrapper(flow_lm)
-        c = torch.randn(1, flow_lm.dim)
-        s = torch.zeros(1, 1)
-        t = torch.ones(1, 1)
-        x = torch.randn(1, ldim)
-        pt_flow = net(c, s, t, x)
-        _export(
-            net, (c, s, t, x), flow_path, ["c", "s", "t", "x"], ["flow_dir"],
-            {"c": {0: "batch"}, "s": {0: "batch"}, "t": {0: "batch"},
-             "x": {0: "batch"}},
-        )
-        _parity(
-            flow_path,
-            {"c": c.numpy(), "s": s.numpy(), "t": t.numpy(), "x": x.numpy()},
-            [pt_flow],
-            "lm_flow",
-        )
+        if wanted("lm_flow"):
+            flow_path = os.path.join(out_dir, "flow_lm_flow.onnx")
+            net = FlowNetWrapper(flow_lm)
+            c = torch.randn(1, flow_lm.dim)
+            s = torch.zeros(1, 1)
+            t = torch.ones(1, 1)
+            x = torch.randn(1, ldim)
+            pt_flow = net(c, s, t, x)
+            _export(
+                net, (c, s, t, x), flow_path, ["c", "s", "t", "x"], ["flow_dir"],
+                {"c": {0: "batch"}, "s": {0: "batch"}, "t": {0: "batch"},
+                 "x": {0: "batch"}},
+            )
+            _parity(
+                flow_path,
+                {"c": c.numpy(), "s": s.numpy(), "t": t.numpy(), "x": x.numpy()},
+                [pt_flow],
+                "lm_flow",
+            )
 
 
 def main():
@@ -521,14 +551,32 @@ def main():
     parser.add_argument("--output_dir", "-o", default="/content/mika_onnx_current")
     parser.add_argument("--work_dir", default="/content/libcfg")
     parser.add_argument("--seq_len", type=int, default=1000)
+    # ✨ DECODER CAPACITY (v2.11.01 beta): inner-step KV capacity for the mimi
+    # decoder ONLY (seconds x 200). `seq_len` stays the LM's latent-frame capacity.
+    parser.add_argument("--dec_seq", type=int, default=3000)
+    parser.add_argument(
+        "--only",
+        default="all",
+        choices=["all", "decoder", "lm_main", "lm_flow", "encoder", "conditioner"],
+        help="emit a single graph; decoder-only keeps every other bundle byte untouched",
+    )
+    parser.add_argument(
+        "--tokenizer",
+        default="",
+        help="local tokenizer.json (skips the gated HF download)",
+    )
     # parse_known_args: the colab CLI appends its own trailing args to sys.argv
     args, _ = parser.parse_known_args()
 
     torch.manual_seed(42)
-    model = build_model(args.lib, args.yaml, args.weights, args.work_dir)
+    model = build_model(args.lib, args.yaml, args.weights, args.work_dir, args.tokenizer)
     install_patches()
-    export_all(model, args.output_dir, args.seq_len)
-    print("[EXPORT] all five graphs written to %s" % args.output_dir, flush=True)
+    export_all(model, args.output_dir, args.seq_len, args.dec_seq, args.only)
+    print(
+        "[EXPORT] %s graph(s) written to %s"
+        % ("all five" if args.only == "all" else args.only, args.output_dir),
+        flush=True,
+    )
     print(
         "[EXPORT] NEXT: runtime A/B gate -> 15_diag_runtime.py (target rms ~0.10)",
         flush=True,
