@@ -1,34 +1,40 @@
 # ⏳ ROLLING — PURR-Engine
-updated: 2026-12-08 05:2x · task: Session E — v2.11.01 BETA shipping (decoder fix proven, release in flight)
+updated: 2026-12-08 00:5x · task: v2.12.01-beta — THE CALIBRATED STOP (shipping)
 
 ## ⏳ NOW
-DECODER FIX PROVEN + SHIPPED TO PRERELEASE. Tokenless local chain worked end-to-end:
-25_convert_rung_local (ckpt1500 -> safetensors, mimi from trained/model.safetensors) -> 20 --only decoder --dec_seq 3000 -> 21 int8 -> swap -> repack 231MB sha 0fb99c4c…6cf1.
-**A/B GATE PASS 6/6** (ab3.log): p4 3.79s, p5_long 6.70s, p6 5.38s — the old 5.0s Expand-throw wall is DEAD.
-Release v2.11.01-beta CREATED (prerelease:true, target b3be7f9, tar uploaded) · `releases/latest` still v2.11.2 ✓ · tag CI run 4799186… IN FLIGHT (APK attach pending).
-Beta CI on branch green 9m38s (47990582325) after re-pinning PurrMikaModuleTest to new sha + beta URL assertion.
+ROOT CAUSE of over-generation FOUND + FIXED (F1+F2): sherpa's C++ GenerationConfig defaults
+`num_steps=5` while EVERY approved render ran 4; EOS decision is trajectory-fragile (desktop ns4 vs
+ns5 swings p1 3.2s-4.5s) and the stop Gemm was int8-quantized (ARM/x86 kernel drift at the -4.0
+threshold). Impl proven IDENTICAL 1.13.8 vs 2.0.3 (780 lines); Kotlin GenerationConfig HAS
+numSteps + extra map (javap-confirmed from the AAR).
+FIXES SHIPPED IN CODE: app pins POCKET_NUM_STEPS=4 + temperature 0.7 + max_frames safety ceiling;
+21_quantize excludes /out_eos/Gemm (fp32 floor; ORT fusion renames — all 3 stage names listed).
+GATE: ns4 7/7 clean (audition p7 6.20s), ns5 7/7 render (p1 wobble only). Tar 242MB sha 4b91b455…9211e.
+versionCode 71 / versionName 2.12.01 / TV 10 / WHATS_NEW THE_CALIBRATED_STOP / PurrModels re-pinned.
+CORRECTED NUMBERING (Master): betas=current-stable minor, graduate +1; this series 2.12.XX -> stable 2.13;
+2.11 burnt by legacy patches. Doctrine updated: skill + README + PurrUpdateChecker KDoc + tests.
 
 ## ▶ NEXT
-1. Tag CI green -> `gh release view v2.11.01-beta` must show APK + tar (2 assets). Then deliver to Master: DEL old LITE -> GET ENGINE -> LONG SENTENCE device test.
-2. Graduate on Master's confirm: merge beta->main, versionName 2.12 + versionCode 71, re-pin URL to stable release asset, TUTORIAL_VERSION 10, stable release flow.
-3. THEN the 18M finetune cycle (CU pre-authorized) with the fixed exporter.
+1. Beta CI green -> create v2.12.01-beta (prerelease, --target 019a720) + upload tar -> tag CI attaches APK
+2. Verify releases/latest STAYS v2.11.2 · deliver: install over old, DEL LITE, GET ENGINE, audition line
+3. Confirm -> GRADUATE: merge beta->main, versionName 2.13 / versionCode 72, re-attach tar to stable, TV 11
+4. Then: 18M finetune cycle (pre-authorized) + optional EOS-head calibration (Phase G)
 
 ## 🧭 ANCHORS
-- prerelease: https://github.com/ProjectMIKA/PURR-Engine/releases/tag/v2.11.01-beta (tar + APK pending)
-- export env: /tmp/mika_export ({venv,pocket-tts,tokenizer.json,mika_lite_24l.safetensors,dec3000/,tar})
-- A/B: /tmp/echo_ab/ab3.log + ~/Downloads/mika-voice/echo_ab/index.html (fresh listen pack, 6/6 mika lines)
-- bundle staging: /tmp/echo_ab/mika/lite_bundle_v2111 (+ _old1000 backup)
-- app pins: PurrModels LITE sha 0fb99c4c + v2.11.01-beta URL; versionCode 70 / 2.11.01; TV 9
-- skills: purr-native-engine DECODER CAPACITY LAW · purr-release BETA CHANNEL DOCTRINE
+- commit 019a720 (beta) · A/B: /tmp/echo_ab/ab_fix_ns4.log (7/7) + ab_fix_ns5.log (diag)
+- tar: /tmp/mika_export/sherpa-onnx-pocket-tts-mika24l-int8.tar.bz2 (sha 4b91b455…)
+- AAR ground truth: /tmp/mika_export/aar/{classes.jar, impl_1138.h, impl_203.h}
+- bundle staging: /tmp/echo_ab/mika/lite_bundle_v2111 (+ _prevlm, _old1000 backups)
+- renders: /tmp/echo_ab_ns4_fix/ (keep; 7 lines both bundles)
 
 ## ⚡ CONTEXT
-est-since-compact: ~55k tok · boundary: no (tag CI in flight)
+est-since-compact: ~40k tok · boundary: no (release in flight)
 
 ## ✅ DONE (max 8, newest first)
-- [05:1x] prerelease v2.11.01-beta created + engine tar uploaded; releases/latest untouched (v2.11.2)
-- [05:0x] beta CI green 9m38s (47990582325) — LITE test re-pinned, +URL assertion
-- [04:5x] v2.11.01 commit 3ad67b9: versionCode 70/2.11.01, TV 9, WHATS_NEW card, engine sha+URL, notes
-- [04:4x] A/B GATE PASS 6/6 with dec_seq 3000 (p5_long 6.70s); tar repacked 231MB sha 0fb99c4c
-- [04:3x] decoder-only export + parity (56 states/57 outs, rtol 1e-4), int8 16.73MB, capacity [2,1,3000,8,64] verified
-- [04:2x] tokenless conversion PROVEN: ckpt1500 step 1500 -> 1.3GB safetensors (mimi from trainer export)
-- [04:1x] Track B CI green both branches; beta branch live
+- [00:4x] ship edits done; committed 019a720; pushed beta; CI in flight
+- [00:3x] gate ns4 7/7 PASS + ns5 diagnostic; tar repacked sha 4b91b455
+- [00:2x] fp32 EOS floor verified in int8 graph (weight FLOAT, MatMul+Add path)
+- [00:1x] lm_main re-export + exclusion scar (Gemm fusion renames) solved
+- [00:0x] AAR javap: numSteps field EXISTS; impl identical across versions
+- [23:5x] ns4-vs-ns5 desktop matrix proved EOS trajectory sensitivity
+- earlier: v2.11.01-beta shipped (capacity fix, 7/7 then)

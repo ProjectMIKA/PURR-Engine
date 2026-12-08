@@ -1,3 +1,42 @@
+## SESSION 2026-12-08 #6 - v2.12.01 BETA: THE CALIBRATED STOP + CORRECTED NUMBERING (2026-12-08)
+
+- **DEVICE REPORT (v2.11.01-beta):** random real words appended after correct speech ("I am a lion"),
+  plus slower processing than other pocket voices. = classic OVER-GENERATION: her EOS fires late, extra
+  latent frames render as words and cost time.
+- **ROOT CAUSE (proven from AAR + headers + desktop matrix):** sherpa's C++ `GenerationConfig`
+  defaults `num_steps = 5` while EVERY approved render (ladder + A/B gate) ran `4`. The flow sampler
+  shapes each latent the LM autoregresses over, so 5-vs-4 visibly moves the EOS decision (desktop:
+  p1 swings 3.2 s ↔ 4.5 s between profiles) — the device walked a road we never validated, and on
+  ARM's int8 kernels it tipped into over-generation. Compounding: the stop signal is ONE Gemm
+  (`/out_eos/Gemm`) sitting on a hard threshold (`eos_logit > -4`), int8-quantized → ARM vs x86
+  weight-rounding disagreement right under the decision boundary. Impl header proven IDENTICAL
+  between AAR 1.13.8 and wheel 2.0.3 (780 lines, lock-type diffs only) — impl version NOT a factor.
+  Kotlin `GenerationConfig` HAS `numSteps` + `extra` (javap from the AAR).
+- **FIX F1 (app):** `POCKET_NUM_STEPS = 4` pinned in `synthesizeCloned` (both NNAPI + CPU retry paths)
+  + `temperature 0.7` pinned + `max_frames` safety ceiling scaled to the sentence (~14 chars/s,
+  1.6× headroom, clamp 60–400) so a misfire can never bill the impl default's 500-frame (40 s) runaway.
+- **FIX F2 (bundle):** `lm_main` re-exported locally (tokenless chain) and requantized with
+  `/out_eos/Gemm` EXCLUDED from int8 (scar: ORT fuses Gemm→MatMul and renames — exclusion list must
+  carry all three stage names, verified by FLOAT weight check in the emitted graph). EOS decision now
+  architecture-stable. Gate: **7/7 lines at num_steps 4** (incl. the audition line p7) + 7/7 render
+  diagnostic at ns5. Tar 242 MB sha `4b91b455…9211e`.
+- **CORRECTED NUMBERING LAW (Master):** stable = `X.Y`; betas = CURRENT stable's minor + index;
+  the cycle graduates to the NEXT minor (a hypothetical stable "2.12" can never be offered to a
+  2.12.01 beta — plain-numeric comparator requires the stable to outrank the whole beta series).
+  Legacy 2.11.1/2.11.2 burned the 2.11 namespace → first beta series jumped to 2.12.XX, graduates
+  to stable **2.13**; thereafter betas `2.13.XX` → stable `2.14`. Doctrine synced: purr-release
+  skill, README channels table, PurrUpdateChecker KDoc, PurrUpdateCheckerTest boundaries.
+- **v2.12.01 BETA SHIPPED:** versionCode 71 / versionName 2.12.01 / TUTORIAL_VERSION 10 /
+  WHATS_NEW `THE_CALIBRATED_STOP` / LITE re-pin (URL v2.12.01-beta + sha 4b91b455) /
+  `PurrMikaModuleTest` re-pinned. Release: prerelease true, APK + tar attached,
+  `releases/latest` verified STILL v2.11.2.
+- **AWAITING MASTER:** install v2.12.01 APK (versionCode 71 over 70, same key) → DEL LITE → GET
+  ENGINE → audition line test (junk tails gone? processing faster?). PASS ⇒ graduate: merge beta→main,
+  versionName **2.13** / versionCode 72, re-attach tar to the stable release + re-pin URL, TV 11.
+- **NEXT CYCLE:** 18M finetune (CU pre-authorized) + optional EOS-head calibration on her corpus
+  (the true once-and-for-all: a stop signal trained on HER distribution, not her teacher's).
+
+
 ## SESSION 2026-12-08 #5 - v2.11.01 BETA: THE DECODER CAPACITY LAW + BETA CHANNEL (2026-12-08)
 
 - **THE "CRASHES WHILE PLAYING" ROOT CAUSE (proven desktop A/B + official-control + device test):** the mimi
