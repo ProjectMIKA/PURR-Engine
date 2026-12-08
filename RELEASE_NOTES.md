@@ -4,13 +4,13 @@
 
 ### ✨ What's New since v2.11.2
 
-**📏 Her long sentences live now.** The v2.11.x "crashes while playing" finally had a name: the mimi decoder's KV cache was exported at 1000 inner steps — exactly **5.0 seconds of audio per generated sentence**. Past that the graph threw (`Expand ... invalid expand shape`) and the render died mid-breath. v2.11.01 re-exports ONLY the decoder at capacity 3000 (**15 s/sentence**) from the same rung-1500 weights, with a full fp32↔ORT parity gate at export, int8 requantized, and a complete re-run of the 6-line A/B gate — **every line passes now**, including the 6.7-second long one that used to kill it. (Trade: +~33 MB runtime decoder state on top of the 231 MB engine.)
+**📏 Her long sentences live now.** The v2.11.x "crashes while playing" finally had a name: the mimi decoder's KV cache was exported at 1000 inner steps — exactly **5.0 seconds of audio per generated sentence**. Past that the graph threw (`Expand ... invalid expand shape`) and the render died mid-breath. v2.11.01 re-exports ONLY the decoder at capacity 3000 (**15 s/sentence**) from the same rung-1500 weights, with a full fp32↔ORT parity gate at export, int8 requantized, and a complete re-run of the 6-line A/B gate — **every line passes now**, including the 6.7-second long one that used to kill it. (Trade: +~33 MB runtime decoder state on top of the 242 MB engine.)
 
 **🧪 First beta-channel release.** From here on: stable ships as `X.Y` at the top of the Releases page; betas ship as `X.Y.0N` in the Pre-releases section. Same signing key, one `versionCode` lineage — install any channel over any other, no uninstall. The in-app CHECK_FOR_UPDATES never offers betas to stable installs, and betas always point at the latest stable.
 
 ### 📦 Android APK Packages (Attached Below)
 - `PURR-Engine_V2.11.01_Android.apk`
-- `sherpa-onnx-pocket-tts-mika24l-int8.tar.bz2` — MIKA // LITE engine, 231 MB, SHA-256 `0fb99c4c00b92de08368368d326648634199a1faf18effc17104ead270136cf1` (the app auto-downloads this via GET ENGINE)
+- `sherpa-onnx-pocket-tts-mika24l-int8.tar.bz2` — MIKA // LITE engine, 242 MB, SHA-256 `0fb99c4c00b92de08368368d326648634199a1faf18effc17104ead270136cf1` (the app auto-downloads this via GET ENGINE)
 
 ---
 
