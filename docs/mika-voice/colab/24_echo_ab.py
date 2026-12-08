@@ -26,6 +26,7 @@ ap.add_argument("--mika", required=True, help="extracted MIKA 24L int8 bundle di
 ap.add_argument("--ref", required=True, help="MIKA reference wav (mika_ref_lite.wav)")
 ap.add_argument("--out", default=os.path.expanduser("~/Downloads/mika-voice/echo_ab"))
 ap.add_argument("--steps", type=int, default=4, help="flow num_steps (approved A/B used 4)")
+ap.add_argument("--audition", action="store_true", help="append the app's default audition line")
 args = ap.parse_args()
 os.makedirs(args.out, exist_ok=True)
 
@@ -39,6 +40,14 @@ LINES = [
     ("p5_long", "Release two point eleven point zero is live, with four hundred ninety-seven clips and eleven fixes."),
     ("p6_soft", "Good night, Master. I will watch the counters and wake you only if something actually breaks."),
 ]
+# The audition path's default line (TtsForgeViewModel._testInputText): three sentences
+# + an exclamation tag through PurrTextProcessor chunking - the exact input shape that
+# surfaced the device over-generation ("says the line, then adds random words").
+if args.audition:
+    LINES.append((
+        "p7_audition",
+        "Hey Master! It is really me, your PURR Engine, speaking in every app on this phone now. Nyaa!",
+    ))
 MIKA_PROMPT_TEXT = "Welcome back, Master. The deck is warm and I missed you."
 BRIA_PROMPT_TEXT = "Hello."
 

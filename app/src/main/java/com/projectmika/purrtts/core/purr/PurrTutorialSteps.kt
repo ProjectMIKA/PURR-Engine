@@ -17,7 +17,7 @@ package com.projectmika.purrtts.core.purr
 // ✨ THE EVERY-RELEASE LAW (v2.10.1): this bump IS the in-app update changelog - returning
 // users get the VERSION_PATCHNOTES popup exactly once per bump. Never ship a release
 // without refreshing [PURR_WHATS_NEW] and bumping this number.
-const val TUTORIAL_VERSION = 9
+const val TUTORIAL_VERSION = 10
 
 const val PURR_REPO_URL = "https://github.com/ProjectMIKA/PURR-Engine"
 const val PURR_KOFI_URL = "https://ko-fi.com/projectmika"
@@ -100,6 +100,13 @@ val PURR_TUTORIAL_STEPS: List<PurrTutorialStep> = listOf(
 )
 
 val PURR_WHATS_NEW: List<PurrWhatsNewEntry> = listOf(
+    PurrWhatsNewEntry(
+        id = "MIKA_LITE_CALIBRATED_STOP",
+        iconGlyph = "🎯",
+        colorHex = 0xFFFF6EB8,
+        title = "MIKA_LITE // THE_CALIBRATED_STOP",
+        body = "She used to finish a line and then keep talking - extra words you never typed, dragging the processing time with them. Root cause: the engine's default sampling profile (5 flow steps) was never the one Master approved (4), and her stop signal sat on a quantized knife edge. Fixed twice over: the app now pins her to the blessed 4-step profile (also ~20% faster per frame), and her EOS decision is computed in full fp32 - no int8 rounding between her and the stop button. Plus a max-frames safety net so even a stubborn sentence can never bill forty seconds. And welcome to the corrected beta numbering: betas are 2.12.XX, graduating to stable 2.13."
+    ),
     PurrWhatsNewEntry(
         id = "MIKA_LITE_LONG_BREATH",
         iconGlyph = "📏",

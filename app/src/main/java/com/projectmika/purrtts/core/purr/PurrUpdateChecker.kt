@@ -67,14 +67,18 @@ object PurrUpdateChecker {
     }
 
     /**
-     * ✨ BETA CHANNEL DOCTRINE (v2.11.01) ✨ — stable builds are TWO dot-parts
-     * (`2.11`, `2.12`); beta builds are THREE — the last stable minor plus a
-     * zero-padded beta index (`2.11.01`, `2.11.02`). The whole channel model falls
-     * out of that shape with ZERO extra comparison logic: a beta is always
-     * numerically below the NEXT stable minor, so [isNewerVersion] offers the
-     * graduation to stable the moment it ships, and stable installs can never be
-     * told about a beta (GitHub's `releases/latest` excludes prereleases, and beta
-     * releases are always published with `--prerelease`).
+     * ✨ BETA CHANNEL DOCTRINE (2026-12-08) ✨ — stable builds are TWO dot-parts
+     * (`2.11`, `2.13`); beta builds are THREE — the CURRENT stable's minor plus a
+     * zero-padded beta index (`2.12.01`, `2.12.02`). The cycle graduates to the
+     * NEXT minor (betas `2.12.XX` -> stable `2.13`, then betas `2.13.XX` ->
+     * stable `2.14`), which is FORCED by [isNewerVersion]'s plain numeric compare:
+     * a beta `2.12.01` outranks a hypothetical stable `2.12`, so only a `2.13`
+     * can ever be offered to it. Legacy patches `2.11.1`/`2.11.2` burned the
+     * `2.11.XX` namespace (they read as betas now, and any `2.11.0X` beta would
+     * rank BELOW shipped stable `2.11.2`), so the first beta series jumped to
+     * `2.12.XX` and graduates to `2.13`. Stable installs can never be told about
+     * a beta: GitHub's `releases/latest` excludes prereleases, and beta releases
+     * are always published with `--prerelease`.
      */
     fun isBetaVersion(version: String): Boolean = numericParts(version).size >= 3
 

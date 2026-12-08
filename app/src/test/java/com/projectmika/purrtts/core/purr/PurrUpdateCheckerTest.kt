@@ -100,6 +100,11 @@ class PurrUpdateCheckerTest {
         assertTrue(PurrUpdateChecker.isNewerVersion("v2.12", "2.11.01"))
         assertTrue(PurrUpdateChecker.isNewerVersion("v2.12", "2.11.99"))
         assertFalse(PurrUpdateChecker.isNewerVersion("v2.11.02", "2.12"))
+        // Doctrine (2026-12-08): the current beta series is 2.12.XX and it graduates
+        // to 2.13 - a hypothetical stable "2.12" can NEVER be offered to it.
+        assertFalse(PurrUpdateChecker.isNewerVersion("v2.12", "2.12.01"))
+        assertTrue(PurrUpdateChecker.isNewerVersion("v2.13", "2.12.01"))
+        assertTrue(PurrUpdateChecker.isNewerVersion("v2.14", "2.13.03"))
     }
 
     @Test

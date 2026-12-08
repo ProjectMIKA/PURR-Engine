@@ -68,6 +68,11 @@ class SherpaOnnxEngine(
         private const val TAG = "PurrSherpaONNX"
         private const val SAMPLE_RATE_HZ = 24000
         private const val IDLE_EVICTION_MS = 5 * 60 * 1000L
+        // ✨ POCKET SANDBOX LAW (v2.12.01): the ONLY approved flow-sampling profile.
+        // Master's ladder (his ears'), the desktop A/B gate, and every shipped render
+        // ran at 4. The sherpa C++ GenerationConfig struct defaults to 5 — never let
+        // the device walk a different trajectory than the one we validated.
+        private const val POCKET_NUM_STEPS = 4
     }
 
     override val backendType: BackendType = BackendType.SHERPA_ONNX
@@ -434,13 +439,34 @@ class SherpaOnnxEngine(
             val clampedPitch = pitch.coerceIn(0.88f, 1.12f)
             val compensatedSpeed = (speakingRate / clampedPitch).coerceIn(0.6f, 1.8f)
             val refSamples = loadWavMonoFloat24k(File(clonedVoice.referenceWavPath))
+            // ✨ POCKET SANDBOX LAW (v2.12.01, EOS over-generation scar) ✨ — the sherpa
+            // GenerationConfig defaults bit us on device: num_steps=5 (the C++ struct
+            // default) while EVERY approved render (the ladder Master's ears blessed and
+            // the desktop A/B gate) ran at 4. The flow trajectory shapes the latents the
+            // LM autoregresses over, so 5-vs-4 visibly moves the EOS decision (up to 0.4 s
+            // in our A/B) and on ARM's int8 kernels it tipped into over-generation: she
+            // finished the line, then kept talking ("I am a lion"). Two-profile law:
+            //   numSteps = 4        -> the blessed sampling profile, +20% faster per frame
+            //   temperature 0.7     -> pinned explicitly (impl default; documents intent)
+            //   max_frames ceiling  -> a safety net, never a trim: ~14 chars/s speech at
+            //                          12.5 frames/s with 1.6x headroom; worst-case junk /
+            //                          latency is bounded instead of the impl default 500
+            //                          (a misfire could bill 40 seconds of audio).
+            val safetyFrames = ((text.length / 14.0) * 12.5 * 1.6)
+                .toInt().coerceIn(60, 400)
+            val pocketExtra = mapOf(
+                "temperature" to "0.7",
+                "max_frames" to safetyFrames.toString()
+            )
             var genResult = runCatching {
                 if (refSamples.isNotEmpty()) {
                     val genCfg = GenerationConfig(
                         speed = compensatedSpeed,
                         referenceAudio = refSamples,
                         referenceSampleRate = SAMPLE_RATE_HZ,
-                        referenceText = clonedVoice.referenceTranscript
+                        referenceText = clonedVoice.referenceTranscript,
+                        numSteps = POCKET_NUM_STEPS,
+                        extra = pocketExtra
                     )
                     tts.generateWithConfig(text, genCfg)
                 } else {
@@ -459,7 +485,9 @@ class SherpaOnnxEngine(
                                 speed = compensatedSpeed,
                                 referenceAudio = refSamples,
                                 referenceSampleRate = SAMPLE_RATE_HZ,
-                                referenceText = clonedVoice.referenceTranscript
+                                referenceText = clonedVoice.referenceTranscript,
+                                numSteps = POCKET_NUM_STEPS,
+                                extra = pocketExtra
                             )
                             cpuTts.generateWithConfig(text, genCfg)
                         } else {

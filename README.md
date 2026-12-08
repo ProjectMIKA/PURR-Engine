@@ -71,10 +71,10 @@ The Manga Dub Studio isn't a spec sheet — it's a dubbing booth. Two captures, 
 
 | Channel | Version shape | Where | Updates |
 |---|---|---|---|
-| **Stable** | `X.Y` (`2.11`, `2.12`) | Top of the [Releases page](https://github.com/ProjectMIKA/PURR-Engine/releases) — the only channel `releases/latest` serves | In-app **CHECK_FOR_UPDATES** notifies when a newer stable ships |
-| **Beta** | `X.Y.0N` (`2.11.01`, `2.11.02`) | **Pre-releases** section at the bottom of the Releases page (never served by `releases/latest`) | **Manual only** — a beta always points you at the latest stable, never at other betas |
+| **Stable** | `X.Y` (`2.11`, `2.13`) | Top of the [Releases page](https://github.com/ProjectMIKA/PURR-Engine/releases) — the only channel `releases/latest` serves | In-app **CHECK_FOR_UPDATES** notifies when a newer stable ships |
+| **Beta** | `X.Y.0N` (`2.12.01`, `2.12.02`) | **Pre-releases** section at the bottom of the Releases page (never served by `releases/latest`) | **Manual only** — a beta always points you at the latest stable, never at other betas |
 
-Both channels share one signing key and one monotonic `versionCode`, so installing a stable build *over* a beta (or vice-versa) upgrades in place — no uninstall required.
+Betas carry the current stable's minor and the cycle graduates to the **next** minor (betas `2.12.XX` → stable `2.13`; then betas `2.13.XX` → stable `2.14`). Legacy patches `2.11.1`/`2.11.2` pre-date this scheme and are grandfathered. Both channels share one signing key and one monotonic `versionCode`, so installing a stable build *over* a beta (or vice-versa) upgrades in place — no uninstall required.
 
 ## 🎛️ Quick Start
 

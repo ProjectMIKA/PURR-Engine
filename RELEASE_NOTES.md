@@ -1,4 +1,20 @@
-# 🌌 PURR-TTS v2.11.01 BETA // The Long Breath
+# 🌌 PURR-TTS v2.12.01 BETA // The Calibrated Stop
+
+> **BETA CHANNEL — second prerelease, first under the corrected numbering.** Stable stays at v2.11.2 and `releases/latest` never serves this build. Beta updates are manual, and the in-app check always points betas at the latest STABLE. This series (`2.12.XX`) graduates to stable **2.13**.
+
+### ✨ What's New since v2.11.01 BETA
+
+**🎯 The calibrated stop.** She used to finish a line and keep talking — real words you never typed, and the processing time dragged with them. Two stacked causes, both fixed: the engine's `GenerationConfig` default is 5 flow-sampling steps while **every approved render (Master's ladder + the desktop A/B gate) ran 4** — and the flow trajectory feeds the LM that decides when to stop, so the device walked a road we never validated (p1 alone swings 3.2 s ↔ 4.5 s between profiles). The app now pins **num_steps = 4** explicitly, temperature 0.7, and a **max-frames safety ceiling** scaled to the sentence (~14 chars/s, 1.6× headroom) so even a stubborn line can never bill the engine default's 40 seconds. Second: her stop signal is one tiny Gemm sitting on a hard threshold — int8 weight rounding under that threshold is exactly where ARM and x86 kernels disagree. That Gemm is now computed in **fp32** (a few KB of weights; architecture-stable stop decision).
+
+**📐 Corrected beta numbering.** Stable = `X.Y`; betas = the current stable's minor + index. This series is `2.12.XX` and graduates to **2.13** (a hypothetical stable "2.12" could never be offered to a 2.12.01 beta — the plain-numeric update check requires the stable to outrank the whole beta series). Legacy 2.11.1/2.11.2 patches are grandfathered.
+
+### 📦 Android APK Packages (Attached Below)
+- `PURR-Engine_V2.12.01_Android.apk`
+- `sherpa-onnx-pocket-tts-mika24l-int8.tar.bz2` — MIKA // LITE engine, 242 MB, SHA-256 `4b91b455ee64dd282f8d32d0f4ab0014e3d8bb4b0089df4ff2e1c6e83fa9211e` (the app auto-downloads this via GET ENGINE)
+
+---
+
+
 
 > **BETA CHANNEL — first prerelease.** Stable stays at v2.11.2 and `releases/latest` never serves this build. Beta updates are manual, and the in-app check always points betas at the latest STABLE.
 

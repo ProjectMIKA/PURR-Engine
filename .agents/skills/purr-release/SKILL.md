@@ -23,11 +23,21 @@ Two channels, one repo, one signing key, one `versionCode` counter:
 
 | | Stable | Beta |
 |---|---|---|
-| versionName | `X.Y` (`2.12`) | `X.Y.0N` — last stable minor + zero-padded beta index (`2.11.01`, `2.11.02`) |
+| versionName | `X.Y` (`2.11`, `2.13`) | `X.Y.0N` — the CURRENT stable's minor + zero-padded index (`2.12.01`, `2.12.02`) |
 | tag | `vX.Y` | `vX.Y.0N-beta` |
 | GitHub release | normal (`draft=false`) | **`--prerelease` ALWAYS** (groups under "Pre-releases", excluded from `releases/latest`) |
 | branch | `main` | `beta` (created from main; graduation = merge to `main`) |
 | app update path | in-app check offers newer stable | manual only; the check points at the latest stable |
+
+**Numbering law (Master's correction, 2026-12-08):** betas carry the CURRENT stable's minor
+and the stable that concludes the cycle lands **one minor above the beta series** — on stable
+`2.13`, betas are `2.13.XX` and they graduate to `2.14`. This is FORCED by the plain-numeric
+update comparator: a beta `2.13.01` outranks a hypothetical stable `2.13`, so the graduating
+stable must be `2.14` for the betas to ever be offered it. **One-time transition:** legacy
+stable patches `2.11.1` / `2.11.2` burned the `2.11.XX` namespace (they read as betas under
+this scheme, and any `2.11.0X` beta would rank BELOW shipped stable `2.11.2`), so the first
+beta series jumps to **`2.12.XX`**, graduating to stable **`2.13`**. Grandfathered:
+`v2.11.01-beta` stays as shipped; its installs get offered `2.13` when it lands.
 
 **Laws:**
 - **Never a subdirectory for beta APKs.** APKs and engine tars live ONLY as release
