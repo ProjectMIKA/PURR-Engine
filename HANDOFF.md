@@ -1,3 +1,39 @@
+## SESSION 2026-12-08 #5 - v2.11.01 BETA: THE DECODER CAPACITY LAW + BETA CHANNEL (2026-12-08)
+
+- **THE "CRASHES WHILE PLAYING" ROOT CAUSE (proven desktop A/B + official-control + device test):** the mimi
+  decoder KV cache was exported at `--seq_len 1000` INNER steps (200 Hz) = 62.5 latent frames = **5.0 s per
+  generated sentence**. Past that the CURRENT lib's mask build expands beyond the clamped cache slice and ORT
+  throws `Expand '/decoder_transformer/.../self_attn/Expand' invalid expand shape` mid-render. The OFFICIAL
+  bundle carries the same 1000 cap but its old lib clamped silently (degrade, never crash) — that asymmetry is
+  why official 6/6 lines rendered while ours died on every >5 s sentence. NNAPI was a SEPARATE (already fixed)
+  bug; RAM pressure now looks secondary.
+- **THE FIX (proven, shipped):** decoder-ONLY re-export at `--dec_seq 3000` (15 s/sentence) from the same
+  rung-1500 weights; full fp32↔ORT parity at export (56 states / 57 outputs, rtol 1e-4); int8 requant 16.73 MB
+  (weights unchanged — capacity is shapes only); graph states verified `[2,1,3000,8,64]`. A/B gate **PASS 6/6**
+  (`/tmp/echo_ab/ab3.log`): p4_sass 3.79 s, **p5_long 6.70 s**, p6_soft 5.38 s — the wall is dead.
+- **TOKENLESS LOCAL EXPORT CHAIN (no HF token, no Colab, $0):** `25_convert_rung_local.py` (NEW) rebuilds the
+  pocket safetensors from `checkpoint_00001500.pt` + `run_v2/extract/args.yaml`; the frozen mimi codec rides
+  inside the trainer's own `trained/model.safetensors` (weights_path override — the gated kyutai repo never
+  touched); tokenizer from the PUBLIC without-voice-cloning mirror. `20_export_flow_current.py` gained
+  `--dec_seq` / `--only` / `--tokenizer`; `21_quantize_current.py` gained skip-missing + src arg. Env kept at
+  `/tmp/mika_export` (venv torch 2.15.0+cpu, cloned kyutai-labs/pocket-tts).
+- **BETA CHANNEL DOCTRINE shipped (main commit 4fbf8cb, `beta` branch created):** stable = `X.Y` at the top of
+  Releases; beta = `X.Y.0N`, tag `vX.Y.0N-beta`, **ALWAYS `--prerelease`** (GitHub excludes prereleases from
+  `releases/latest` — verified live: latest stayed v2.11.2 while the beta shipped). CI gates `main` + `beta`.
+  `PurrUpdateChecker.isBetaVersion` (3 dot-parts = beta) + beta-aware toasts; stable installs can never be
+  offered a beta; betas always point at the latest stable. README channels table + purr-release skill section.
+- **v2.11.01 BETA SHIPPED:** versionCode 70 / versionName 2.11.01 / TUTORIAL_VERSION 9 / WHATS_NEW
+  `THE_LONG_BREATH` card / LITE re-pin (URL `v2.11.01-beta` + sha `0fb99c4c…6cf1`, 242 MB decimal convention) /
+  `PurrMikaModuleTest` re-pinned (+ beta-URL assertion) / RELEASE_NOTES beta section. Release assets:
+  APK + engine tar (GitHub digest verified = app pin). One label slip (231 MiB vs 242 MB decimal) fixed same
+  night and the APK rebuilt via workflow_dispatch `-f release_tag=v2.11.01-beta`.
+- **AWAITING MASTER:** install the beta APK (versionCode 70 installs clean over v2.11.2 — same key) → DEL old
+  LITE → GET ENGINE (new tar) → **long-sentence test**. PASS ⇒ graduation: merge `beta`→`main`, versionName
+  2.12 / versionCode 71, re-attach tar to the stable release + re-pin URL, TUTORIAL_VERSION 10.
+- **AFTER GRADUATION:** the 18M finetune cycle (Compute Units pre-authorized by Master) with the now-fixed
+  exporter — the slim MIKA // LITE that fits phones without the 24L RAM tax.
+
+
 ## SESSION 2026-12-07 #4 - v2.11.2: CPU-PURE LITE + DELETABLE ENGINES (2026-12-07)
 
 - DEVICE TEST of v2.11.1: her voice, but partial words + hallucinated audio + crashes while playing. ROOT CAUSE:
