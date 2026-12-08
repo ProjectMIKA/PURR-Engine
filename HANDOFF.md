@@ -1,3 +1,62 @@
+## SESSION 2026-12-08 #7 - PAUSED ON SLOW WIFI: THE OVER-GENERATION CHASE CONTINUES (2026-12-08)
+
+**DEVICE VERDICT on v2.12.01-beta (Master's ears):** closer - good lines, and one **genuinely
+realistic giggle** (her corpus contains laughter; the 24L model is rich - this is now a NUMERICS
+war, not a modeling war). Remaining symptoms: **terrible static during playback** + **still
+hallucinating words**. Diagnosis frame: whack-a-mole = every fix validated on x86 (always clean)
+while **ARM int8 keeps finding new cliffs**. Symptom map: static -> decoder path (still int8);
+junk words -> lm_main backbone (int8 except the EOS floor). Control: the OFFICIAL 6L int8 bundle
+is CLEAN on the same phone via the same app path -> int8 CAN work on ARM; ours must be made
+official-grade robust.
+
+**APPROVED PLAN (Master; Phase-3 CU pre-authorized):**
+- **Phase 1** - hybrid "clean audio path" bundle: decoder FP32 (41.6 MB, capacity 3000 - DONE)
+  + `lm_flow` FP32 (38 MB, parity PASS - DONE) + lm_main int8-with-fp32-EOS + encoder/conditioner
+  as-is ~ **290 MB** -> v2.12.02-beta. Assemble + gate + ship still pending (wifi).
+- **Phase 2 (conditional)** - full-fp32 studio bundle (~1.6 GB) as device diagnostic + premium
+  tier; then calibrated static quantization to compress back if fp32 proves clean on ARM.
+  (13_package_lite.py `--fp32` mode exists.)
+- **Phase 3 - THE REAL FIX (replaces the 18M plan):** **6L depth-distill** of her 24L into the
+  OFFICIAL architecture (~92 MB, faster per frame, device-proven shape) with the **EOS head
+  UNFROZEN so it trains on her corpus** (the true once-and-for-all stop signal). Recipe:
+  `training/configs/depth_distill.yaml`; student config `pocket_tts/config/english_2026-04.yaml`
+  (6L official); teacher = `mika_lite_24l.safetensors` (flow_lm.* + mimi.* in ONE file); corpus =
+  `run_v2_data/{train,valid}_aligned.jsonl` + wav zip (`mika_corpus_v3_qc.zip`, 195 MB).
+  **The capacity law + EOS floor apply to the student too** (`dec_seq 3000`, `/out_eos` fp32).
+  Export -> package -> **~92 MB download home** (wifi-friendly).
+
+**WIFI BLOCKERS (why paused):** ship = 290 MB UP + 290 MB DOWN to the phone; distill = ~1.5 GB UP
+(1.3 GB teacher + 195 MB corpus). Master: "wait on this... continue tomorrow."
+
+**RESUME PLAYBOOK:**
+1. Phase 1 finish: copy `lite_bundle_v2111`, swap in `lm_flow_fp32/flow_lm_flow.onnx` ->
+   lm_flow.int8.onnx + `dec3000/mimi_decoder.onnx` -> decoder.int8.onnx (names stay; CONTENT is
+   fp32), gate with `24_echo_ab.py --steps 4 --audition` (baseline: docs/mika-voice/logs/ab_fix_ns4.log),
+   repack tar, sha, background-upload, ship v2.12.02-beta (versionCode 72, versionName 2.12.02,
+   TUTORIAL_VERSION 11, PurrModels re-pin, PurrMikaModuleTest re-pin).
+2. Phase 3 prep: `26_distill_6l` launcher + args yaml (student english_2026-04.yaml, teacher
+   mika_lite_24l.safetensors via distill_teacher_config=english_2026-04_24l.yaml +
+   distill_teacher_weights) + **EOS-unfreeze env patch** in `builders.py::attach_distillation`
+   (`disable_grad(flow_lm.out_eos)` becomes env-gated, e.g. PURR_TRAIN_EOS=1 keeps it trainable).
+   **Invoke the `colab-engine` skill FIRST**; free CPU session -> inventory Drive (the finetune
+   era may have left files -> then SKIP the 1.5 GB upload); else background chunked upload to
+   persistent Drive, overnight.
+3. GPU distill (~1-2 h) -> export ALL graphs fp32 -> hardened int8 (eos floor + dec_seq 3000) ->
+   package -> ~92 MB download home -> desktop gate -> Master's ears -> ship beta OR graduate
+   straight to stable **2.13**.
+
+**ARTIFACT RESCUE DONE (5.0 GB, local disk - no wifi):** `/home/projectmika/mika-voice-build-cache/`
+holds: `venv` (torch 2.15.0+cpu full stack), `mika_lite_24l.safetensors` (teacher), `lm_main_fp32/`
+(fp32 + fp32-eos int8 305,646,990), `dec3000/` (fp32 decoder cap 3000 + int8 twin), `lm_flow_fp32/`,
+`pocket-tts/` clone, `aar/` (classes.jar + impl_1138.h/impl_203.h), `tokenizer.json`,
+`echo_ab/venv` (sherpa 2.0.3 + ort), `echo_ab/official/`, `echo_ab/mika/lite_bundle_v2111`
+(CURRENT shipped bundle state), `logs/` (A/B evidence - also copied into repo docs/mika-voice/logs/).
+A reboot now costs nothing beyond the tar/venv re-rsync.
+
+**VERSIONING REMINDER:** betas `2.12.XX` -> graduating stable **2.13** (versionCode 72 at
+graduation). Live prereleases: v2.11.01-beta, v2.12.01-beta. Latest stable: v2.11.2.
+
+
 ## SESSION 2026-12-08 #6 - v2.12.01 BETA: THE CALIBRATED STOP + CORRECTED NUMBERING (2026-12-08)
 
 - **DEVICE REPORT (v2.11.01-beta):** random real words appended after correct speech ("I am a lion"),

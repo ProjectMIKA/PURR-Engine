@@ -1,0 +1,29 @@
+nohup: ignoring input
+[AB] mika ref: /home/projectmika/Documents/ProjectMIKA/PURR-Engine/app/src/main/res/raw/mika_ref_lite.wav sr= 24000 samples= 240000
+[AB] loading official bundle...
+[AB] official sample_rate: 24000
+[AB] loading mika bundle...
+[AB] mika sample_rate: 24000
+[AB] official_p1_anchor dur= 3.33s rms=0.0631 zero=0.03 -> /tmp/echo_ab_ns5/official_p1_anchor.wav
+[AB] mika24l_p1_anchor  dur= 3.37s rms=0.0615 zero=0.01 -> /tmp/echo_ab_ns5/mika24l_p1_anchor.wav
+[AB] official_p2_stutter dur= 4.00s rms=0.0734 zero=0.02 -> /tmp/echo_ab_ns5/official_p2_stutter.wav
+[AB] mika24l_p2_stutter dur= 4.31s rms=0.0572 zero=0.01 -> /tmp/echo_ab_ns5/mika24l_p2_stutter.wav
+[AB] official_p3_shout  dur= 3.28s rms=0.1154 zero=0.02 -> /tmp/echo_ab_ns5/official_p3_shout.wav
+[AB] mika24l_p3_shout   dur= 2.65s rms=0.0733 zero=0.01 -> /tmp/echo_ab_ns5/mika24l_p3_shout.wav
+[AB] official_p4_sass   dur= 3.94s rms=0.0730 zero=0.03 -> /tmp/echo_ab_ns5/official_p4_sass.wav
+[AB] mika24l_p4_sass    dur= 3.45s rms=0.0581 zero=0.01 -> /tmp/echo_ab_ns5/mika24l_p4_sass.wav
+[AB] official_p5_long   dur= 6.80s rms=0.0743 zero=0.01 -> /tmp/echo_ab_ns5/official_p5_long.wav
+[AB] mika24l_p5_long    dur= 6.27s rms=0.0477 zero=0.02 -> /tmp/echo_ab_ns5/mika24l_p5_long.wav
+[AB] official_p6_soft   dur= 5.28s rms=0.0571 zero=0.04 -> /tmp/echo_ab_ns5/official_p6_soft.wav
+[AB] mika24l_p6_soft    dur= 5.46s rms=0.0478 zero=0.02 -> /tmp/echo_ab_ns5/mika24l_p6_soft.wav
+[AB] official_ctrl_bria_p1 dur= 2.96s rms=0.1168 zero=0.05 -> /tmp/echo_ab_ns5/official_ctrl_bria_p1.wav
+[AB] VERDICT TABLE
+prompt     official (6L, zero-shot)     mika24l (finetuned)         
+p1_anchor   3.33s rms 0.063              3.37s rms 0.061            
+p2_stutter  4.00s rms 0.073              4.31s rms 0.057            
+p3_shout    3.28s rms 0.115              2.65s rms 0.073            
+p4_sass     3.94s rms 0.073              3.45s rms 0.058            
+p5_long     6.80s rms 0.074              6.27s rms 0.048            
+p6_soft     5.28s rms 0.057              5.46s rms 0.048            
+[AB] listen pack: /tmp/echo_ab_ns5/index.html
+[AB] done

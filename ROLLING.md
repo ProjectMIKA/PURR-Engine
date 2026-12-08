@@ -1,40 +1,44 @@
 # ⏳ ROLLING — PURR-Engine
-updated: 2026-12-08 00:5x · task: v2.12.01-beta — THE CALIBRATED STOP (shipping)
+updated: 2026-12-08 01:4x · task: PAUSED (slow wifi) — resume the over-generation chase tomorrow
 
 ## ⏳ NOW
-ROOT CAUSE of over-generation FOUND + FIXED (F1+F2): sherpa's C++ GenerationConfig defaults
-`num_steps=5` while EVERY approved render ran 4; EOS decision is trajectory-fragile (desktop ns4 vs
-ns5 swings p1 3.2s-4.5s) and the stop Gemm was int8-quantized (ARM/x86 kernel drift at the -4.0
-threshold). Impl proven IDENTICAL 1.13.8 vs 2.0.3 (780 lines); Kotlin GenerationConfig HAS
-numSteps + extra map (javap-confirmed from the AAR).
-FIXES SHIPPED IN CODE: app pins POCKET_NUM_STEPS=4 + temperature 0.7 + max_frames safety ceiling;
-21_quantize excludes /out_eos/Gemm (fp32 floor; ORT fusion renames — all 3 stage names listed).
-GATE: ns4 7/7 clean (audition p7 6.20s), ns5 7/7 render (p1 wobble only). Tar 242MB sha 4b91b455…9211e.
-versionCode 71 / versionName 2.12.01 / TV 10 / WHATS_NEW THE_CALIBRATED_STOP / PurrModels re-pinned.
-CORRECTED NUMBERING (Master): betas=current-stable minor, graduate +1; this series 2.12.XX -> stable 2.13;
-2.11 burnt by legacy patches. Doctrine updated: skill + README + PurrUpdateChecker KDoc + tests.
+v2.12.01-beta shipped (calibrated stop). Master's device verdict: closer + a REAL GIGGLE (model is rich)
+but STATIC during playback + still hallucinating words. Diagnosis: ARM int8 cliffs — static=decoder path,
+junk=lm_main backbone. Official 6L int8 is CLEAN on the same phone → int8 CAN work on ARM.
+PLAN APPROVED (Phase-3 CU pre-authorized): P1 hybrid fp32-audio-path bundle → P2 conditional fp32 studio /
+calibrated static quant → P3 THE REAL FIX: 6L depth-distill of her 24L into the official architecture with
+the EOS head TRAINED on her corpus (~92MB, faster, wifi-friendly download).
+PAUSED BY MASTER: slow wifi — 290MB ship up/down + ~1.5GB distill upload would take forever. Continue tomorrow.
+DONE TONIGHT: lm_flow fp32 exported (parity ✓), dec3000 fp32 ready, 5.0GB /tmp work RESCUED to
+~/mika-voice-build-cache/ (venv+torch, teacher safetensors, graphs, AAR, echo_ab, bundle, logs), A/B logs
+committed to docs/mika-voice/logs/, detailed HANDOFF Session #7 written.
 
-## ▶ NEXT
-1. Beta CI green -> create v2.12.01-beta (prerelease, --target 019a720) + upload tar -> tag CI attaches APK
-2. Verify releases/latest STAYS v2.11.2 · deliver: install over old, DEL LITE, GET ENGINE, audition line
-3. Confirm -> GRADUATE: merge beta->main, versionName 2.13 / versionCode 72, re-attach tar to stable, TV 11
-4. Then: 18M finetune cycle (pre-authorized) + optional EOS-head calibration (Phase G)
+## ▶ NEXT (tomorrow, in order)
+1. **PHASE 1 FINISH**: copy cache bundle → swap lm_flow_fp32/flow_lm_flow.onnx + dec3000/mimi_decoder.onnx
+   (fp32 CONTENT, keep filenames) → `24_echo_ab.py --steps 4 --audition` (baseline docs/mika-voice/logs/
+   ab_fix_ns4.log) → repack (~290MB) → background upload → ship **v2.12.02-beta** (vc72 / 2.12.02 / TV 11 /
+   PurrModels + PurrMikaModuleTest re-pin).
+2. **PHASE 3 PREP**: 26_distill_6l launcher + args (student english_2026-04.yaml [6L], teacher via
+   distill_teacher_config=english_2026-04_24l.yaml + distill_teacher_weights=mika_lite_24l.safetensors) +
+   EOS-unfreeze env patch in builders.py attach_distillation. **colab-engine skill FIRST** → free CPU session
+   → inventory Drive (finetune-era files? skip upload) → else background chunked upload overnight.
+3. **DISTILL GPU** (~1-2h): export fp32 → hardened int8 (eos floor + dec_seq 3000 for the student too) →
+   package → download ~92MB → gate → Master's ears → beta or graduate **stable 2.13**.
 
 ## 🧭 ANCHORS
-- commit 019a720 (beta) · A/B: /tmp/echo_ab/ab_fix_ns4.log (7/7) + ab_fix_ns5.log (diag)
-- tar: /tmp/mika_export/sherpa-onnx-pocket-tts-mika24l-int8.tar.bz2 (sha 4b91b455…)
-- AAR ground truth: /tmp/mika_export/aar/{classes.jar, impl_1138.h, impl_203.h}
-- bundle staging: /tmp/echo_ab/mika/lite_bundle_v2111 (+ _prevlm, _old1000 backups)
-- renders: /tmp/echo_ab_ns4_fix/ (keep; 7 lines both bundles)
+- cache: ~/mika-voice-build-cache/ (venv, mika_lite_24l.safetensors, lm_main_fp32, dec3000, lm_flow_fp32,
+  pocket-tts, aar, tokenizer.json, echo_ab/{venv,official,mika/lite_bundle_v2111}, logs)
+- repo evidence: docs/mika-voice/logs/{ab_fix_ns4,ab_fix_ns5,ab3,ab_ns5}.log · HANDOFF Session #7 = full playbook
+- releases: v2.12.01-beta LIVE (tar sha 4b91b455…9211e) · latest stable v2.11.2 · next stable target 2.13
+- scripts: 20 (--dec_seq/--only/--tokenizer), 21 (EOS floor exclusions), 24 (--audition), 25 (tokenless convert)
+- skills: purr-native-engine (SANDBOX + EOS FLOOR + CLEAN AUDIO PATH scars) · purr-release (numbering law)
 
 ## ⚡ CONTEXT
-est-since-compact: ~40k tok · boundary: no (release in flight)
+est-since-compact: context fresh tomorrow · boundary: READY (nothing in flight, resume doc self-sufficient)
 
 ## ✅ DONE (max 8, newest first)
-- [00:4x] ship edits done; committed 019a720; pushed beta; CI in flight
-- [00:3x] gate ns4 7/7 PASS + ns5 diagnostic; tar repacked sha 4b91b455
-- [00:2x] fp32 EOS floor verified in int8 graph (weight FLOAT, MatMul+Add path)
-- [00:1x] lm_main re-export + exclusion scar (Gemm fusion renames) solved
-- [00:0x] AAR javap: numSteps field EXISTS; impl identical across versions
-- [23:5x] ns4-vs-ns5 desktop matrix proved EOS trajectory sensitivity
-- earlier: v2.11.01-beta shipped (capacity fix, 7/7 then)
+- [01:4x] HANDOFF #7 + ROLLING resume stub + A/B logs committed; cache rescue verified 5.0GB
+- [01:3x] 5.0GB /tmp → ~/mika-voice-build-cache rsync (no wifi)
+- [01:2x] lm_flow fp32 export PASS (38MB) — hybrid bundle one assembly step away
+- [00:5x] v2.12.01-beta shipped + verified (latest stable still v2.11.2)
+- [00:4x] device verdict in: static + junk remain; giggle confirmed; decorum: pause for wifi

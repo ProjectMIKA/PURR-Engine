@@ -1,0 +1,29 @@
+nohup: ignoring input
+[AB] mika ref: /home/projectmika/Documents/ProjectMIKA/PURR-Engine/app/src/main/res/raw/mika_ref_lite.wav sr= 24000 samples= 240000
+[AB] loading official bundle...
+[AB] official sample_rate: 24000
+[AB] loading mika bundle...
+[AB] mika sample_rate: 24000
+[AB] official_p1_anchor dur= 4.15s rms=0.0807 zero=0.04 -> /home/projectmika/Downloads/mika-voice/echo_ab/official_p1_anchor.wav
+[AB] mika24l_p1_anchor  dur= 3.35s rms=0.0704 zero=0.01 -> /home/projectmika/Downloads/mika-voice/echo_ab/mika24l_p1_anchor.wav
+[AB] official_p2_stutter dur= 4.40s rms=0.0669 zero=0.03 -> /home/projectmika/Downloads/mika-voice/echo_ab/official_p2_stutter.wav
+[AB] mika24l_p2_stutter dur= 4.31s rms=0.0542 zero=0.01 -> /home/projectmika/Downloads/mika-voice/echo_ab/mika24l_p2_stutter.wav
+[AB] official_p3_shout  dur= 3.47s rms=0.1016 zero=0.02 -> /home/projectmika/Downloads/mika-voice/echo_ab/official_p3_shout.wav
+[AB] mika24l_p3_shout   dur= 2.92s rms=0.0746 zero=0.01 -> /home/projectmika/Downloads/mika-voice/echo_ab/mika24l_p3_shout.wav
+[AB] official_p4_sass   dur= 5.28s rms=0.0840 zero=0.02 -> /home/projectmika/Downloads/mika-voice/echo_ab/official_p4_sass.wav
+[AB] mika24l_p4_sass    dur= 3.79s rms=0.0519 zero=0.01 -> /home/projectmika/Downloads/mika-voice/echo_ab/mika24l_p4_sass.wav
+[AB] official_p5_long   dur= 6.55s rms=0.0793 zero=0.03 -> /home/projectmika/Downloads/mika-voice/echo_ab/official_p5_long.wav
+[AB] mika24l_p5_long    dur= 6.70s rms=0.0523 zero=0.02 -> /home/projectmika/Downloads/mika-voice/echo_ab/mika24l_p5_long.wav
+[AB] official_p6_soft   dur= 5.36s rms=0.0783 zero=0.03 -> /home/projectmika/Downloads/mika-voice/echo_ab/official_p6_soft.wav
+[AB] mika24l_p6_soft    dur= 5.38s rms=0.0570 zero=0.02 -> /home/projectmika/Downloads/mika-voice/echo_ab/mika24l_p6_soft.wav
+[AB] official_ctrl_bria_p1 dur= 2.82s rms=0.0898 zero=0.03 -> /home/projectmika/Downloads/mika-voice/echo_ab/official_ctrl_bria_p1.wav
+[AB] VERDICT TABLE
+prompt     official (6L, zero-shot)     mika24l (finetuned)         
+p1_anchor   4.15s rms 0.081              3.35s rms 0.070            
+p2_stutter  4.40s rms 0.067              4.31s rms 0.054            
+p3_shout    3.47s rms 0.102              2.92s rms 0.075            
+p4_sass     5.28s rms 0.084              3.79s rms 0.052            
+p5_long     6.55s rms 0.079              6.70s rms 0.052            
+p6_soft     5.36s rms 0.078              5.38s rms 0.057            
+[AB] listen pack: /home/projectmika/Downloads/mika-voice/echo_ab/index.html
+[AB] done

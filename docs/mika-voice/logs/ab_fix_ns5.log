@@ -1,0 +1,32 @@
+nohup: ignoring input
+[AB] mika ref: /home/projectmika/Documents/ProjectMIKA/PURR-Engine/app/src/main/res/raw/mika_ref_lite.wav sr= 24000 samples= 240000
+[AB] loading official bundle...
+[AB] official sample_rate: 24000
+[AB] loading mika bundle...
+[AB] mika sample_rate: 24000
+[AB] official_p1_anchor dur= 3.26s rms=0.0614 zero=0.05 -> /tmp/echo_ab_ns5_fix/official_p1_anchor.wav
+[AB] mika24l_p1_anchor  dur= 4.51s rms=0.0548 zero=0.02 -> /tmp/echo_ab_ns5_fix/mika24l_p1_anchor.wav
+[AB] official_p2_stutter dur= 4.72s rms=0.0752 zero=0.03 -> /tmp/echo_ab_ns5_fix/official_p2_stutter.wav
+[AB] mika24l_p2_stutter dur= 4.07s rms=0.0600 zero=0.01 -> /tmp/echo_ab_ns5_fix/mika24l_p2_stutter.wav
+[AB] official_p3_shout  dur= 5.37s rms=0.0759 zero=0.01 -> /tmp/echo_ab_ns5_fix/official_p3_shout.wav
+[AB] mika24l_p3_shout   dur= 3.00s rms=0.0758 zero=0.01 -> /tmp/echo_ab_ns5_fix/mika24l_p3_shout.wav
+[AB] official_p4_sass   dur= 4.32s rms=0.0618 zero=0.03 -> /tmp/echo_ab_ns5_fix/official_p4_sass.wav
+[AB] mika24l_p4_sass    dur= 3.79s rms=0.0500 zero=0.01 -> /tmp/echo_ab_ns5_fix/mika24l_p4_sass.wav
+[AB] official_p5_long   dur= 6.61s rms=0.0699 zero=0.02 -> /tmp/echo_ab_ns5_fix/official_p5_long.wav
+[AB] mika24l_p5_long    dur= 6.47s rms=0.0620 zero=0.01 -> /tmp/echo_ab_ns5_fix/mika24l_p5_long.wav
+[AB] official_p6_soft   dur= 5.10s rms=0.0464 zero=0.03 -> /tmp/echo_ab_ns5_fix/official_p6_soft.wav
+[AB] mika24l_p6_soft    dur= 5.40s rms=0.0518 zero=0.02 -> /tmp/echo_ab_ns5_fix/mika24l_p6_soft.wav
+[AB] official_p7_audition dur= 6.00s rms=0.1048 zero=0.02 -> /tmp/echo_ab_ns5_fix/official_p7_audition.wav
+[AB] mika24l_p7_audition dur= 6.17s rms=0.0604 zero=0.01 -> /tmp/echo_ab_ns5_fix/mika24l_p7_audition.wav
+[AB] official_ctrl_bria_p1 dur= 3.41s rms=0.0940 zero=0.04 -> /tmp/echo_ab_ns5_fix/official_ctrl_bria_p1.wav
+[AB] VERDICT TABLE
+prompt     official (6L, zero-shot)     mika24l (finetuned)         
+p1_anchor   3.26s rms 0.061              4.51s rms 0.055            
+p2_stutter  4.72s rms 0.075              4.07s rms 0.060            
+p3_shout    5.37s rms 0.076              3.00s rms 0.076            
+p4_sass     4.32s rms 0.062              3.79s rms 0.050            
+p5_long     6.61s rms 0.070              6.47s rms 0.062            
+p6_soft     5.10s rms 0.046              5.40s rms 0.052            
+p7_audition  6.00s rms 0.105              6.17s rms 0.060            
+[AB] listen pack: /tmp/echo_ab_ns5_fix/index.html
+[AB] done
