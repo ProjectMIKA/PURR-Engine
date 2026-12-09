@@ -1,9 +1,10 @@
 ## SESSION 2026-12-08 #8 - DAY 2: NETWORK DOWN / HYBRID VERDICT = EOS HEAD IS THE ROOT / DISTILL PACKAGE BUILT (2026-12-08 eve)
 
-- **NETWORK: DOWN for the whole session** (DNS dead, ping 1.1.1.1 100% loss, NetworkManager
-  `connected (site only):limited`, gh fails). Blocked: all uploads, Colab, GitHub ops.
-  Resume probe: `curl -sI https://api.github.com` (must print an HTTP line). Git push from this
-  session is DEFERRED - the commits below are LOCAL ONLY until the link returns.
+- **NETWORK: was DOWN for most of the session** (DNS dead, ping 1.1.1.1 100% loss, NetworkManager
+  `connected (site only):limited`, gh failing). Blocked early: uploads, Colab, GitHub ops. The link
+  RECOVERED late in the session - **this commit chain (incl. the distill package) IS PUSHED**
+  (origin/beta = 93befe2 verified via ls-remote; tree clean). Resume probe for tomorrow:
+  `curl -sI https://api.github.com` must print an HTTP line before starting Colab/upload work.
 - **HYBRID BUNDLE GATE (decoder+lm_flow FP32): VERDICT = DO NOT SHIP, but diagnostic GOLD.**
   int8 stack (ns4_fix): p1 3.23s, p7_audition 6.20s. Hybrid fp32 audio path: p1 **4.89s**,
   p7_audition **13.66s** (+7.5s of junk!), official 6L 5.33s. Same lm_main+EOS graph in both
