@@ -1,3 +1,54 @@
+## SESSION 2026-12-08 #8 - DAY 2: NETWORK DOWN / HYBRID VERDICT = EOS HEAD IS THE ROOT / DISTILL PACKAGE BUILT (2026-12-08 eve)
+
+- **NETWORK: DOWN for the whole session** (DNS dead, ping 1.1.1.1 100% loss, NetworkManager
+  `connected (site only):limited`, gh fails). Blocked: all uploads, Colab, GitHub ops.
+  Resume probe: `curl -sI https://api.github.com` (must print an HTTP line). Git push from this
+  session is DEFERRED - the commits below are LOCAL ONLY until the link returns.
+- **HYBRID BUNDLE GATE (decoder+lm_flow FP32): VERDICT = DO NOT SHIP, but diagnostic GOLD.**
+  int8 stack (ns4_fix): p1 3.23s, p7_audition 6.20s. Hybrid fp32 audio path: p1 **4.89s**,
+  p7_audition **13.66s** (+7.5s of junk!), official 6L 5.33s. Same lm_main+EOS graph in both
+  runs -> only the fp32-flow latents differed -> **the over-generation is IN THE MODEL**:
+  her EOS head (frozen-from-pretrained through the whole v2 finetune) is mis-calibrated for
+  multi-sentence shapes. int8 perturbations were randomly masking/unmasking it - THAT is the
+  whack-a-mole, finally explained. Log: docs/mika-voice/logs/ab_hybrid_ns4.log.
+  Bundle preserved: `~/mika-voice-build-cache/hybrid/lite_bundle_v2111` (479MB) - cached for
+  reference only; do not ship as v2.12.02.
+- **STRATEGY (sharpened):** Phase 3 is THE fix - 6L depth-distill with the EOS head TRAINED
+  on her corpus. Desktop can now GATE EOS behavior (fp32 path exposes it), so the audition
+  line + a multi-sentence stress set join the standard gate (`--audition` already wired).
+- **DISTILL PACKAGE BUILT & READY (local):**
+  * `docs/mika-voice/colab/mika_distill_6l.yaml` - student `english_2026-04.yaml` (6L,
+    d_model 1024), teacher `english_2026-04_24l.yaml` (24L, d_model 1024 - compat VERIFIED,
+    mimi 512/2 identical both), teacher weights `mika_lite_24l.safetensors` (flow_lm.* +
+    mimi.* in ONE file - tokenless mimi trick), `distill_cfg_coef 2.0` (training-target
+    guidance; ONNX export contract UNCHANGED - student runs single-pass at inference),
+    `eos_loss_weight 0.1` (THE PURR DELTA), lr 4e-4 cosine / warmup 1000 / batch 64 /
+    max_steps 60000 (official parity ~50k on their scale; early-stop on ladder),
+    run_dir runs/mika_distill_6l, ckpt every 2500.
+  * `docs/mika-voice/colab/26_distill_6l.py` - launcher: idempotent EOS-unfreeze patch
+    (builders.py::attach_distillation `disable_grad(flow_lm.out_eos)` -> env-gated by
+    PURR_TRAIN_EOS; adds the missing `import os`), sets PURR_TRAIN_EOS=1, optional
+    --steps override, runs `python -m training.train <cfg>` (CLI verified from source:
+    `assert len(sys.argv)==2`).
+- **RESCUE:** hybrid bundle + gate log copied into `~/mika-voice-build-cache/` (now ~5.5GB).
+  /tmp originals still present; cache is the source of truth.
+- **COLAB RUN RECIPE (when network returns):**
+  1. `git push origin beta` (local commits waiting).
+  2. Invoke `colab-engine` skill FIRST; free CPU session -> inventory Drive (finetune-era
+     files? if yes, skip uploads); upload otherwise: mika_lite_24l.safetensors (1.3GB),
+     mika_corpus_v3_qc.zip (195MB) + run_v2_data/*.jsonl (844KB) + 26_distill_6l.py +
+     mika_distill_6l.yaml (tiny). Chunked/background for the big two.
+  3. GPU runtime -> `python 26_distill_6l.py --repo /content/pocket-tts --config
+     /content/mika_distill_6l.yaml --steps 60000` (~1-2h; OOM -> batch 32/16).
+  4. Export chosen rung: 25_convert_rung_local (ckpt -> safetensors; mimi-in-teacher trick)
+     -> `20 --only all --dec_seq 3000` (CAPACITY LAW for the student's decoder too) ->
+     `21_quantize` (EOS floor exclusions - verify FLOAT weights) -> package (13-style).
+  5. Gate: `24_echo_ab.py --steps 4 --audition` (7 lines MUST pass, p7 < ~7s) + multi-sentence
+     stress -> Master's device -> ship as 2.12.02-beta or graduate stable **2.13**.
+- **LIVE STATE:** v2.12.01-beta is the latest live beta (static/junk unresolved - superseded
+  by the model-level fix); latest stable v2.11.2. Numbering: betas 2.12.XX -> stable 2.13.
+
+
 ## SESSION 2026-12-08 #7 - PAUSED ON SLOW WIFI: THE OVER-GENERATION CHASE CONTINUES (2026-12-08)
 
 **DEVICE VERDICT on v2.12.01-beta (Master's ears):** closer - good lines, and one **genuinely

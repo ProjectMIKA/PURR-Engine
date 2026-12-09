@@ -1,0 +1,54 @@
+# MIKA Voice // 6L depth distillation - her 24L teacher -> the OFFICIAL 6-layer student.
+# Recipe: kyutai-labs/pocket-tts training/configs/depth_distill.yaml (MIT), adapted:
+#  - student config = english_2026-04.yaml (6L / d_model 1024 - THE architecture the
+#    official sherpa bundle runs CLEAN on Master's device)
+#  - teacher = OUR rung-1500 finetune (english_2026-04_24l.yaml, 24L / d_model 1024, so
+#    every per-frame head transfers unchanged) + mika_lite_24l.safetensors
+#    (flow_lm.* AND mimi.* in one file - tokenless mimi for build_models too)
+#  - THE PURR DELTA: EOS HEAD UNFROZEN (launcher sets PURR_TRAIN_EOS=1; eos_loss_weight
+#    below). Her stop signal was frozen-from-pretrained through the whole v2 finetune and
+#    misbehaves on multi-sentence lines - desktop fp32 gate 2026-12-08: audition line
+#    13.66s vs 6.20s int8, official 5.33s. This run trains the stop on HER corpus.
+model_config: pocket_tts/config/english_2026-04.yaml
+start_from_pretrained: false
+# Official parity recipe: guidance baked into the training targets. The student is never
+# run with a null branch at inference, so the ONNX export contract is UNCHANGED.
+distill_cfg_coef: 2.0
+distill_teacher_config: pocket_tts/config/english_2026-04_24l.yaml
+distill_teacher_weights: /content/mika_lite_24l.safetensors
+
+data:
+  train_jsonl: /content/mika_tts/data/train_aligned.jsonl
+  valid_jsonl: /content/mika_tts/data/valid_aligned.jsonl
+  max_duration_sec: 30.0
+  max_voice_prompt_sec: 5.0
+
+flow:
+  type: lsd
+  kwargs: {}
+
+# Teacher targets are always fully conditioned - no CFG dropout (official recipe; asking a
+# student to predict conditioned targets from null inputs poisons the stop signal).
+text_dropout: 0.0
+voice_dropout: 0.0
+
+# THE PURR DELTA: the stop signal trains on her text shapes (pairs with PURR_TRAIN_EOS=1).
+eos_loss_weight: 0.1
+
+optim:
+  lr: 4e-4  # official screened value for depth distillation
+  schedule: cosine
+  warmup_steps: 1000
+
+run_dir: runs/mika_distill_6l
+batch_size: 64  # official value; drop to 32/16 if the Colab GPU OOMs (teacher 24L is live)
+grad_accum_steps: 1
+# Official parity by ~50k steps on their data scale; our corpus is tiny (449 lines) and the
+# 500-clip ladder showed rung-1500 as the sweet spot last time. Early-stop on the ladder +
+# audition gate (26 step: export -> 24_echo_ab) instead of burning the full 200k.
+max_steps: 60000
+ema_decay: 0.9999
+log_freq: 50
+valid_freq: 2500
+ckpt_freq: 2500
+num_ckpt_keep: 999
