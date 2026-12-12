@@ -1,14 +1,12 @@
 # ⏳ ROLLING — PURR-Engine
 
-## 🚀 NOW (2026-12-12 #9b) — MIKA 6L DISTILL RUNNING ON COLAB
-- Session `mika-distill` L4 LIVE (2.4 CU/h) · training ~1.96 it/s · ckpt+valid every 2500 (~21 min/rung) · 60k cap w/ early-stop.
-- VM layout: /content/{pocket-tts@e6d97d44 · mika_lite_24l.safetensors (HF dl sha 4393e996 OK) · mika_corpus/qc/wavs (500) · mika_tts/data/*.jsonl · 26_distill_6l.py · mika_distill_6l.yaml}
-- Walls cleared: gated kyutai repo → model_overrides weights_path → teacher file (mimi-only extract, builders.py:178) · sharding → loader_procs 1 + num_bucket_batches 1 + batch 32 · deps → jiwer/whisper-normalizer/utmos-pytorch · wire → HF+chunked 10MB×20 (sha 76f66345 OK).
-- POLL: echo 'import io; s=io.open("/content/train.log").read(); print(s[-1500:])' | colab exec -s mika-distill
-- NEXT: early-stop on ladder → export chosen rung LOCALLY (25 → 20 --dec_seq 3000 → 21 EOS floor → package) → 24_echo_ab gate → Master ears → 2.12.02-beta or graduate 2.13. TEARDOWN LAW: colab stop + sessions empty.
-
-updated: 2026-12-08 21:1x · task: NETWORK DOWN — hybrid verdict captured, DISTILL PACKAGE READY to run
-
+## 🚀 NOW (2026-12-12 #9b) — MIKA 6L DISTILL RUNNING + PIPELINE PROVEN ON RUNG 2500
+- Session `mika-distill` L4 LIVE · ~1.82 it/s · ckpt+valid every 2500 (~24 min/rung) · 60k cap w/ early-stop.
+- Trajectory: train 0.2201→0.0072 @2500 (valid 0.1237) → watch valid curve for the plateau pick.
+- PROVEN END-TO-END on rung 2500 (local): 25 export → 20 five graphs PARITY rtol 1e-4 → 21 int8 (EOS FLOOR VERIFIED float) → 13 bundle (name-match ok · tar step needs local out-dir fix) → 24 sherpa A/B: all 7 prompts render · p7_audition 8.49s (scars: 13.66s fp32 / 6.20s int8 + junk tails · official 5.18s) · p5_long 5.03s · LISTEN PACK ~/Downloads/mika-voice/echo_ab_rung2500/index.html
+- Artifacts: ~/mika-voice-build-cache/distill/{checkpoint_00002500.pt · args.yaml (sanitized to local mimi path) · rung2500.safetensors · onnx_rung2500/ · bundle_rung2500/}
+- POLL: echo 'import io; s=io.open("/content/train.log").read(); print(s[-1200:])' | colab exec -s mika-distill
+- NEXT: valid plateau → pick rung → full gate (7 lines MUST pass · p7 < ~7s) → package tar → Master ears → 2.12.02-beta or graduate 2.13. TEARDOWN LAW: colab stop + sessions empty.
 ## ⏳ NOW
 *** ROOT CAUSE FINALLY ISOLATED ***: hybrid fp32 gate proved the over-generation is IN THE MODEL —
 her EOS head (frozen-from-pretrained through the v2 finetune) is miscalibrated on multi-sentence text
