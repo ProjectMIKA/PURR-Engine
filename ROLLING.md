@@ -1,12 +1,12 @@
 # ⏳ ROLLING — PURR-Engine
 
-## 🚀 NOW (2026-12-12 #9b) — MIKA 6L DISTILL RUNNING + PIPELINE PROVEN ON RUNG 2500
-- Session `mika-distill` L4 LIVE · ~1.82 it/s · ckpt+valid every 2500 (~24 min/rung) · 60k cap w/ early-stop.
-- Trajectory: train 0.2201→0.0072 @2500 (valid 0.1237) → watch valid curve for the plateau pick.
-- PROVEN END-TO-END on rung 2500 (local): 25 export → 20 five graphs PARITY rtol 1e-4 → 21 int8 (EOS FLOOR VERIFIED float) → 13 bundle (name-match ok · tar step needs local out-dir fix) → 24 sherpa A/B: all 7 prompts render · p7_audition 8.49s (scars: 13.66s fp32 / 6.20s int8 + junk tails · official 5.18s) · p5_long 5.03s · LISTEN PACK ~/Downloads/mika-voice/echo_ab_rung2500/index.html
-- Artifacts: ~/mika-voice-build-cache/distill/{checkpoint_00002500.pt · args.yaml (sanitized to local mimi path) · rung2500.safetensors · onnx_rung2500/ · bundle_rung2500/}
-- POLL: echo 'import io; s=io.open("/content/train.log").read(); print(s[-1200:])' | colab exec -s mika-distill
-- NEXT: valid plateau → pick rung → full gate (7 lines MUST pass · p7 < ~7s) → package tar → Master ears → 2.12.02-beta or graduate 2.13. TEARDOWN LAW: colab stop + sessions empty.
+## 🚀 NOW (2026-12-12 #9c) — DISTILL COMPLETE + SESSION TORN DOWN + LADDER GATE RUNNING
+- 60k run DONE (9.2h L4 ≈ ~22 CU). VALID CURVE: BEST = rung 2500 (0.1237) · monotone rise to 0.1461 @60k = overfit (lr 4e-4 hot for 449 lines). Ladder candidates = 2500/5000/7500/10000.
+- TEARDOWN VERIFIED: `colab sessions` → No active sessions (Law 1).
+- HARVESTED: ~/mika-voice-build-cache/distill/{checkpoint_0000[2500..10000].pt ×4 · rung2500.safetensors · onnx_rung2500 · bundle_rung2500 · distill_harvest.tar.bz2} · listen packs ~/Downloads/mika-voice/echo_ab_rung*/index.html · trainer samples ~/Downloads/mika-voice/distill_harvest/samples (18).
+- RUNG-2500 GATE (proven): 7/7 prompts · p7_audition 8.49s · p5_long 5.03s · 5 graphs parity rtol 1e-4 · EOS floor FLOAT verified.
+- IN FLIGHT: /tmp/ladder.sh (PID 135109 · log /tmp/ladder.log) = rungs 5000/7500/10000 × [25→20→21→13→24] ≈ 45 min.
+- NEXT: ladder gate table → Master ears → pick ship rung → fix 13 tar path → tar+sha → v2.12.02-beta (vc72 · TV11 · LITE re-pin) or graduate 2.13 per purr-release. FALLBACK if all fail: gentle rerun lr ~1e-4 ckpt_freq 500 30k cap (~9-11 CU on Master's word).
 ## ⏳ NOW
 *** ROOT CAUSE FINALLY ISOLATED ***: hybrid fp32 gate proved the over-generation is IN THE MODEL —
 her EOS head (frozen-from-pretrained through the v2 finetune) is miscalibrated on multi-sentence text
@@ -49,6 +49,7 @@ est-since-compact: ~35k tok · boundary: READY (nothing in flight; everything ca
 
 ## ✅ DONE (max 8, newest first)
 - [2026-12-12 #9] Qwen3-TTS perf study SECOND-PASS VERIFIED + committed (license defect + scope caveat folded in; HANDOFF #9)
+- [2026-12-12 #9c] Distill 60k DONE (valid curve → rung 2500 best) · teardown verified · 4 ckpts harvested · ladder gate running
 - [2026-12-12 #9b] Mika distill LAUNCHED + green: HF teacher shortcut + chunked corpus (10MB x 20 sha OK) + 3 config walls cleared (deps · sharding · gated weights → teacher mimi)
 - [21:1x] HANDOFF #8 + ROLLING written; distill package (26 + yaml) committed LOCAL; push deferred (net down)
 - [21:0x] hybrid bundle + gate log rescued to cache (5.5GB total)
