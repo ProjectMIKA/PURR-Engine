@@ -79,7 +79,8 @@ if missing:
 print("[PKG] app name-match rules satisfied")
 
 suffix = "fp32" if args.fp32 else "int8"
-tar = "/content/sherpa-onnx-pocket-tts-mika24l-%s.tar.bz2" % suffix
+# Place the tarball beside the bundle dir (was hardcoded /content - breaks local runs).
+tar = os.path.join(os.path.dirname(args.out_dir) + chr(47) + "sherpa-onnx-pocket-tts-mika24l-%s.tar.bz2" % suffix)
 subprocess.run(["tar", "-cjf", tar, "-C", os.path.dirname(args.out_dir), os.path.basename(args.out_dir)], check=True)
 h = hashlib.sha256()
 with open(tar, "rb") as f:

@@ -1,12 +1,11 @@
 # ⏳ ROLLING — PURR-Engine
 
-## 🚀 NOW (2026-12-12 #9c) — DISTILL COMPLETE + SESSION TORN DOWN + LADDER GATE RUNNING
-- 60k run DONE (9.2h L4 ≈ ~22 CU). VALID CURVE: BEST = rung 2500 (0.1237) · monotone rise to 0.1461 @60k = overfit (lr 4e-4 hot for 449 lines). Ladder candidates = 2500/5000/7500/10000.
-- TEARDOWN VERIFIED: `colab sessions` → No active sessions (Law 1).
-- HARVESTED: ~/mika-voice-build-cache/distill/{checkpoint_0000[2500..10000].pt ×4 · rung2500.safetensors · onnx_rung2500 · bundle_rung2500 · distill_harvest.tar.bz2} · listen packs ~/Downloads/mika-voice/echo_ab_rung*/index.html · trainer samples ~/Downloads/mika-voice/distill_harvest/samples (18).
-- RUNG-2500 GATE (proven): 7/7 prompts · p7_audition 8.49s · p5_long 5.03s · 5 graphs parity rtol 1e-4 · EOS floor FLOAT verified.
-- IN FLIGHT: /tmp/ladder.sh (PID 135109 · log /tmp/ladder.log) = rungs 5000/7500/10000 × [25→20→21→13→24] ≈ 45 min.
-- NEXT: ladder gate table → Master ears → pick ship rung → fix 13 tar path → tar+sha → v2.12.02-beta (vc72 · TV11 · LITE re-pin) or graduate 2.13 per purr-release. FALLBACK if all fail: gentle rerun lr ~1e-4 ckpt_freq 500 30k cap (~9-11 CU on Master's word).
+## 🚀 NOW (2026-12-12 #9d) — LADDER GATED · FOUR LISTEN PACKS READY · RUNG-5000 TAR BUILT · AWAITING MASTER EARS
+- Gate (p7_audition/p5_long): r2500 8.49/5.03 · r5000 **7.15/4.75 BEST** · r7500 8.62/5.80 · r10000 11.10/6.15 (drift returns) · official 5.66/7.51. Valid curve: r2500 0.1237 best · monotone overfit to 0.1461 @60k (lr 4e-4 hot for 449 lines).
+- LISTEN: ~/Downloads/mika-voice/echo_ab_rung[2500|5000|7500|10000]/index.html (+ trainer samples in distill_harvest/samples).
+- RUNG-5000 SHIP TAR built (13 tar-path fix landed): distill/sherpa-onnx-pocket-tts-mika24l-int8.tar.bz2 · 88.6MB · sha256 1a4644e312cda06dfcb2f8ba9618df18f2d60499e36ea0636380a5693ba11101
+- RECOMMENDATION: rung 5000 (gate best · valid near-best · p2/p4 sane). Master listens → verdict.
+- NEXT (Phase C on verdict): vc72 · versionName 2.12.02 · TV 11 · PurrModels LITE re-pin (URL+sha) · PurrMikaModuleTest re-pin · purr-release tag-first (APK + 88.6MB tar) OR graduate 2.13 per Master. FALLBACK (all fail): gentle rerun lr ~1e-4 ckpt_freq 500 30k (~9-11 CU on word). Qwen lane P0/P1 parked on §7 rulings.
 ## ⏳ NOW
 *** ROOT CAUSE FINALLY ISOLATED ***: hybrid fp32 gate proved the over-generation is IN THE MODEL —
 her EOS head (frozen-from-pretrained through the v2 finetune) is miscalibrated on multi-sentence text
@@ -49,6 +48,7 @@ est-since-compact: ~35k tok · boundary: READY (nothing in flight; everything ca
 
 ## ✅ DONE (max 8, newest first)
 - [2026-12-12 #9] Qwen3-TTS perf study SECOND-PASS VERIFIED + committed (license defect + scope caveat folded in; HANDOFF #9)
+- [2026-12-12 #9d] Ladder gated (r5000 wins p7 7.15s) · 4 listen packs · rung-5000 tar 88.6MB sha 1a4644e3 · 13 tar-path fixed
 - [2026-12-12 #9c] Distill 60k DONE (valid curve → rung 2500 best) · teardown verified · 4 ckpts harvested · ladder gate running
 - [2026-12-12 #9b] Mika distill LAUNCHED + green: HF teacher shortcut + chunked corpus (10MB x 20 sha OK) + 3 config walls cleared (deps · sharding · gated weights → teacher mimi)
 - [21:1x] HANDOFF #8 + ROLLING written; distill package (26 + yaml) committed LOCAL; push deferred (net down)
