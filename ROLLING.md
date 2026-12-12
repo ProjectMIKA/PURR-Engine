@@ -1,4 +1,12 @@
 # ⏳ ROLLING — PURR-Engine
+
+## 🚀 NOW (2026-12-12 #9b) — MIKA 6L DISTILL RUNNING ON COLAB
+- Session `mika-distill` L4 LIVE (2.4 CU/h) · training ~1.96 it/s · ckpt+valid every 2500 (~21 min/rung) · 60k cap w/ early-stop.
+- VM layout: /content/{pocket-tts@e6d97d44 · mika_lite_24l.safetensors (HF dl sha 4393e996 OK) · mika_corpus/qc/wavs (500) · mika_tts/data/*.jsonl · 26_distill_6l.py · mika_distill_6l.yaml}
+- Walls cleared: gated kyutai repo → model_overrides weights_path → teacher file (mimi-only extract, builders.py:178) · sharding → loader_procs 1 + num_bucket_batches 1 + batch 32 · deps → jiwer/whisper-normalizer/utmos-pytorch · wire → HF+chunked 10MB×20 (sha 76f66345 OK).
+- POLL: echo 'import io; s=io.open("/content/train.log").read(); print(s[-1500:])' | colab exec -s mika-distill
+- NEXT: early-stop on ladder → export chosen rung LOCALLY (25 → 20 --dec_seq 3000 → 21 EOS floor → package) → 24_echo_ab gate → Master ears → 2.12.02-beta or graduate 2.13. TEARDOWN LAW: colab stop + sessions empty.
+
 updated: 2026-12-08 21:1x · task: NETWORK DOWN — hybrid verdict captured, DISTILL PACKAGE READY to run
 
 ## ⏳ NOW
@@ -43,6 +51,7 @@ est-since-compact: ~35k tok · boundary: READY (nothing in flight; everything ca
 
 ## ✅ DONE (max 8, newest first)
 - [2026-12-12 #9] Qwen3-TTS perf study SECOND-PASS VERIFIED + committed (license defect + scope caveat folded in; HANDOFF #9)
+- [2026-12-12 #9b] Mika distill LAUNCHED + green: HF teacher shortcut + chunked corpus (10MB x 20 sha OK) + 3 config walls cleared (deps · sharding · gated weights → teacher mimi)
 - [21:1x] HANDOFF #8 + ROLLING written; distill package (26 + yaml) committed LOCAL; push deferred (net down)
 - [21:0x] hybrid bundle + gate log rescued to cache (5.5GB total)
 - [20:5x] hybrid gate verdict: p7 13.66s vs 6.20s → EOS head = root; DO NOT SHIP hybrid

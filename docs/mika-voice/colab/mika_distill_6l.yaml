@@ -11,17 +11,31 @@
 #    13.66s vs 6.20s int8, official 5.33s. This run trains the stop on HER corpus.
 model_config: pocket_tts/config/english_2026-04.yaml
 start_from_pretrained: false
+# 2026-12-12: the repo config weights_path is the GATED kyutai/pocket-tts repo.
+# The trainer only extracts mimi.* from it (builders.py:178 - flow_lm is skipped
+# when start_from_pretrained is false) so we point it at OUR teacher file: its
+# mimi.* are the same codec the teacher uses = perfect latent alignment + no token.
+model_overrides:
+  weights_path: /content/mika_lite_24l.safetensors
 # Official parity recipe: guidance baked into the training targets. The student is never
 # run with a null branch at inference, so the ONNX export contract is UNCHANGED.
 distill_cfg_coef: 2.0
 distill_teacher_config: pocket_tts/config/english_2026-04_24l.yaml
 distill_teacher_weights: /content/mika_lite_24l.safetensors
+# Same mimi-from-our-file trick for the teacher build (its config weights_path is gated too).
+distill_teacher_overrides:
+  weights_path: /content/mika_lite_24l.safetensors
 
 data:
   train_jsonl: /content/mika_tts/data/train_aligned.jsonl
   valid_jsonl: /content/mika_tts/data/valid_aligned.jsonl
   max_duration_sec: 30.0
   max_voice_prompt_sec: 5.0
+  # v2.13 distill run (2026-12-12): our 449-line corpus cannot feed 3 loader
+  # procs x 5 bucket batches x 64 (shard error in trainer). Proven values from
+  # the mika_finetune_v2 run: single loader proc + bucketing disabled.
+  loader_procs: 1
+  num_bucket_batches: 1
 
 flow:
   type: lsd
@@ -41,7 +55,7 @@ optim:
   warmup_steps: 1000
 
 run_dir: runs/mika_distill_6l
-batch_size: 64  # official value; drop to 32/16 if the Colab GPU OOMs (teacher 24L is live)
+batch_size: 32  # official is 64; 32 keeps the live 24L teacher inside L4 memory (drop to 16 if OOM)
 grad_accum_steps: 1
 # Official parity by ~50k steps on their data scale; our corpus is tiny (449 lines) and the
 # 500-clip ladder showed rung-1500 as the sweet spot last time. Early-stop on the ladder +
