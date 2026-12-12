@@ -1,3 +1,27 @@
+## SESSION 2026-12-12 #9 - QWEN3-TTS PERF PORT STUDY: SECOND-PASS VERIFIED + COMMITTED (research only, zero code)
+
+- **Master surfaced two repos**: `Markon101/s25-ultra-compute-lab` (S25 Ultra / Snapdragon 8 Elite research lab, MIT) and
+  `Markon101/qwen3-tts.cpp` (`experimental/npu-max` — S25-optimized HTP/OpenCL/CPU fork of CHE3MZ/qwen3-tts.cpp). A prior
+  session had already written the study doc UNCOMMITTED; this session re-verified EVERY number against the live repos
+  (all matched — §10 of the doc) then committed it with two corrections:
+  1. **LICENSE (material)**: the fork's own acknowledgements admit upstream `predict-woo/qwen3-tts.cpp` has **NO
+     license**; CHE3MZ's MIT re-publication is shaky for inherited code → **algorithm/measurements import ONLY, never
+     fork source** (doc §6 upgraded from engineering preference to legal boundary).
+  2. **SCOPE**: on the `src1_spad`-fixed build only 0.6B HTP ICL long-form is verified (probe + e2e + user listening
+     pass); plain TTS / 1.7B / OpenCL / server / batch unexercised, no speed comparison → any HTP spike re-runs the
+     6-cell parity matrix first. Also confirmed their e2e gate needs `QWEN3_TTS_MAX_VOCODER=1` (invocation-error trap).
+- **HEADLINE NUMBERS (theirs, not ours — re-measure before claiming)**: 0.6B HTP **50.40 ms/frame = 1.59× real-time**;
+  1.7B HTP 68.14 ms/frame = 1.17× RT; vocoder HTP 398 ms/24f = **4.76× vs CPU / 2.69× vs Adreno OpenCL**, GPU dormant at
+  56.9 °C, RSS ~1.25 GB; predictor = **~71 % of generation time**. Top pick unchanged: **P1 reference-conditioning cache**
+  (we re-encode ECAPA+Mimi per chunk today — biggest Manga-Dub wall-clock win, bit-identical, zero quality risk).
+- **AWAITING MASTER (doc §7)**: (a) HTP spike yes/no; (b) license ledger call (upstream unlicensed → clean-room only;
+  Hexagon SDK/QAIRT = the one new NOTICE item); (c) parity gate in CI? Recommended order stays §8: **P0 parity+bench
+  harness → P1 cache → P2 streaming → P3 decoder placement → P4 oryon-1 tuning**; P5/P6 only after P0 data + rulings.
+- **VERIFIED (ran)**: study claims re-checked against live FORK_AUDIT / NPU_MAX_BACKEND_AUDIT / TOKEN_GENERATION_AUDIT /
+  icl-regression REPORT / README / LICENSE (raw fetches); NOTICE re-grepped (LunaVox attribution present — no gap).
+- **No code changed**; no GachaSwipe shared-core files touched (release Step 6 `check:sync` unaffected). The pocket-tts
+  distill lane (Sessions #6–#8) is UNTOUCHED and remains the ▶ NEXT lane in ROLLING.
+
 ## SESSION 2026-12-08 #8 - DAY 2: NETWORK DOWN / HYBRID VERDICT = EOS HEAD IS THE ROOT / DISTILL PACKAGE BUILT (2026-12-08 eve)
 
 - **NETWORK: was DOWN for most of the session** (DNS dead, ping 1.1.1.1 100% loss, NetworkManager

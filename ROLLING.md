@@ -29,10 +29,20 @@ RESCUED: hybrid bundle + gate log → ~/mika-voice-build-cache (now 5.5GB). Comm
 - live: v2.12.01-beta (tar sha 4b91b455…9211e) · latest stable v2.11.2 · target stable 2.13
 - scripts: 20/21/24/25/26 + variants · skills: purr-native-engine scars · purr-release numbering law
 
+## 🅿️ PARKED (48h)
+- [2026-12-12] Qwen3-TTS perf port study — **DOC SHIPPED + SECOND-PASS VERIFIED** → `docs/audit/qwen3-tts-perf-port-study.md`
+  (committed / HANDOFF #9). Top pick unchanged = P1 reference-conditioning cache; build order §8: P0 parity harness → P1 cache →
+  P2 streaming → P3 decoder placement → P4 oryon-1 tuning → P5/P6 gated. BLOCKED ON MASTER §7 rulings: (a) HTP spike yes/no
+  (their fixed build covers only 0.6B HTP ICL today), (b) license ledger: upstream predict-woo is UNLICENSED → algorithm-port
+  only, never fork source; Hexagon SDK/QAIRT = the one new NOTICE item, (c) parity gate in CI? Qwen lane — NOT the
+  pocket-tts distill in ▶ NEXT above.
+
 ## ⚡ CONTEXT
 est-since-compact: ~35k tok · boundary: READY (nothing in flight; everything cached/committed locally)
 
+
 ## ✅ DONE (max 8, newest first)
+- [2026-12-12 #9] Qwen3-TTS perf study SECOND-PASS VERIFIED + committed (license defect + scope caveat folded in; HANDOFF #9)
 - [21:1x] HANDOFF #8 + ROLLING written; distill package (26 + yaml) committed LOCAL; push deferred (net down)
 - [21:0x] hybrid bundle + gate log rescued to cache (5.5GB total)
 - [20:5x] hybrid gate verdict: p7 13.66s vs 6.20s → EOS head = root; DO NOT SHIP hybrid
