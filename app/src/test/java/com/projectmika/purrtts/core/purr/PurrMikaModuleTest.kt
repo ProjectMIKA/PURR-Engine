@@ -135,6 +135,9 @@ class PurrMikaModuleTest {
         // v2.12.01 BETA: EOS-decision floor (the stop Gemm stays fp32 in the int8 graph;
         // over-generation scar) + app-pinned num_steps=4. Gate: 7/7 lines at ns4 and ns5
         // including the audition line. New engine tar = new pin.
+        // v2.12.02 BETA (2026-12-12): THE STUDENT — 6L depth-distill (rung 5000) replaces the
+        // 24L bundle; her stop signal is trained on HER corpus; 88.6 MB int8 tar; gate 7/7
+        // with the audition line at 7.15s (vs the 13.66s fp32 scar). New tar = new pin.
         val spec = PurrDefaultPresets.modelCatalog().firstOrNull { it.id == PurrDefaultPresets.MIKA_ENGINE_LITE }
         assertTrue("LITE engine spec must exist", spec != null)
         assertTrue(spec!!.isSubCartridge)
@@ -142,14 +145,14 @@ class PurrMikaModuleTest {
         assertEquals(BackendType.SHERPA_ONNX, spec.backend)
         assertEquals(SherpaModelFamily.POCKET_TTS, spec.sherpaFamily)
         assertEquals(
-            "4b91b455ee64dd282f8d32d0f4ab0014e3d8bb4b0089df4ff2e1c6e83fa9211e",
+            "1a4644e312cda06dfcb2f8ba9618df18f2d60499e36ea0636380a5693ba11101",
             spec.expectedSha256
         )
         assertEquals("sherpa-onnx-pocket-tts-mika24l-int8.tar.bz2", spec.fileName)
         assertEquals(CartridgeCategory.TTS, spec.category)
         assertTrue(
             "beta engine asset must live on the beta prerelease",
-            spec.downloadUrl.contains("releases/download/v2.12.01-beta/")
+            spec.downloadUrl.contains("releases/download/v2.12.02-beta/")
         )
     }
 

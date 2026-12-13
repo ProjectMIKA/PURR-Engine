@@ -1,3 +1,19 @@
+# 🎓 PURR-TTS v2.12.02 BETA // The Student
+
+> **BETA CHANNEL.** Stable stays at v2.11.2 and `releases/latest` never serves this build. This series (`2.12.XX`) graduates to stable **2.13**.
+
+### ✨ What's New since v2.12.01 BETA
+
+**🎓 She was distilled - and now she STOPS.** The 24L LITE bundle was gibberish on device for one reason underneath all the others: her EOS head was frozen-from-pretrained through the entire finetune, mis-calibrated on multi-sentence text (Session #8 fp32 gate: 13.66s of junk audio). Every quantization and hybrid fix was treating symptoms. v2.12.02 replaces the 24L with a **6-layer depth-distilled student** trained from her 24L teacher - with the **EOS head trained on HER corpus** (`eos_loss_weight 0.1`, `PURR_TRAIN_EOS=1`). The student wears the OFFICIAL 6L architecture (the device-proven shape); the 60k-step valid curve peaks at rung 2500, and the desktop A/B gate + Master's ears both crown **rung 5000** (audition line 7.15s vs the 13.66s fp32 scar; long line 4.75s - faster than the official bundle).
+
+**📦 The engine got SMALLER.** 88.6 MB vs 242 MB - the 6L student is less than half the download, same GET ENGINE button, same tiers.
+
+### 📦 Android APK Packages (Attached Below)
+- `PURR-Engine_V2.12.02_Android.apk`
+- `sherpa-onnx-pocket-tts-mika24l-int8.tar.bz2` — MIKA // LITE engine (6L distill, rung 5000), 88.6 MB, SHA-256 `1a4644e312cda06dfcb2f8ba9618df18f2d60499e36ea0636380a5693ba11101` (the app auto-downloads this via GET ENGINE)
+
+---
+
 # 🌌 PURR-TTS v2.12.01 BETA // The Calibrated Stop
 
 > **BETA CHANNEL — second prerelease, first under the corrected numbering.** Stable stays at v2.11.2 and `releases/latest` never serves this build. Beta updates are manual, and the in-app check always points betas at the latest STABLE. This series (`2.12.XX`) graduates to stable **2.13**.

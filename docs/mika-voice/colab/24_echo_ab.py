@@ -146,7 +146,7 @@ with io.open(os.path.join(args.out, "index.html"), "w", encoding="utf-8") as fh:
     fh.write("</body></html>")
 
 print("[AB] VERDICT TABLE", flush=True)
-print("%-10s %-28s %-28s" % ("prompt", "official (6L, zero-shot)", "mika24l (finetuned)"), flush=True)
+print("%-10s %-28s %-28s" % ("prompt", "official (6L, zero-shot)", "mika6l (distill)"), flush=True)
 for pid, _, o, m in results:
     print("%-10s %-28s %-28s" % (pid, fmt(o), fmt(m)), flush=True)
 print("[AB] listen pack:", os.path.join(args.out, "index.html"), flush=True)

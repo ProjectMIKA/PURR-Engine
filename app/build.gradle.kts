@@ -18,8 +18,8 @@ android {
         applicationId = "com.projectmika.purrtts"
         minSdk = 26
         targetSdk = 35
-        versionCode = 71
-        versionName = "2.12.01"
+        versionCode = 72
+        versionName = "2.12.02"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 

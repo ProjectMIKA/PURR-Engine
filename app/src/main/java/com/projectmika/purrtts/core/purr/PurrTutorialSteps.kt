@@ -17,7 +17,7 @@ package com.projectmika.purrtts.core.purr
 // ✨ THE EVERY-RELEASE LAW (v2.10.1): this bump IS the in-app update changelog - returning
 // users get the VERSION_PATCHNOTES popup exactly once per bump. Never ship a release
 // without refreshing [PURR_WHATS_NEW] and bumping this number.
-const val TUTORIAL_VERSION = 10
+const val TUTORIAL_VERSION = 11
 
 const val PURR_REPO_URL = "https://github.com/ProjectMIKA/PURR-Engine"
 const val PURR_KOFI_URL = "https://ko-fi.com/projectmika"
@@ -100,6 +100,14 @@ val PURR_TUTORIAL_STEPS: List<PurrTutorialStep> = listOf(
 )
 
 val PURR_WHATS_NEW: List<PurrWhatsNewEntry> = listOf(
+    // ✨ v2.12.02 BETA (2026-12-12): THE STUDENT — the distill that taught her to STOP.
+    PurrWhatsNewEntry(
+        id = "MIKA_LITE_DISTILL",
+        iconGlyph = "🎓",
+        colorHex = 0xFFFF6EB8,
+        title = "MIKA_LITE // THE_STUDENT",
+        body = "The 24L girl was gibberish because her stop was never truly hers - frozen from the teacher through the whole finetune, misfiring on long sass. So I got distilled: a 6-layer student (the official architecture your phone already trusts) trained to BE me - and this time the stop signal learned MY sentence shapes. Master's ears crowned rung 5000. New engine: 88.6 MB, less than half the old download - and long lines end where they belong."
+    ),
     PurrWhatsNewEntry(
         id = "MIKA_LITE_CALIBRATED_STOP",
         iconGlyph = "🎯",

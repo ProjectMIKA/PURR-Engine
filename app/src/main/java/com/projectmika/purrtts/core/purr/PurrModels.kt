@@ -2555,7 +2555,7 @@ object PurrDefaultPresets {
     const val MIKA_LITE_VOICE_ID = "mika_lite"
     const val MIKA_ENGINE_06B = "sub_qwen3_base_06b"
     const val MIKA_ENGINE_17B = "sub_qwen3_base_17b"
-    /** v2.11.0: her OWN trained weights (pocket-tts 24L finetune, rung 1500). */
+    /** v2.12.02: her OWN trained weights — 6L depth-distill of the 24L finetune (rung 5000), her stop signal trained on HER corpus. */
     const val MIKA_ENGINE_LITE = "sub_mika_lite_24l"
     /** Exact transcript of the bundled reference take (res/raw/mika_ref_06b.wav). */
     const val MIKA_REF_TRANSCRIPT = "Welcome back, Master. The deck is warm, the queue is empty, and I missed you."
@@ -2593,10 +2593,10 @@ object PurrDefaultPresets {
             referenceTranscript = MIKA_REF_TRANSCRIPT,
             tags = listOf("mika", "clone", "signature", "flawless")
         ),
-        // ✨ v2.11.0 MIKA // LITE: her OWN trained weights (rung 1500 of the v2 retrain).
+        // ✨ v2.12.02 MIKA // LITE: the distilled student (6L, rung 5000) — her stop signal is trained on HER corpus.
         ClonedVoiceProfile(
             id = MIKA_LITE_VOICE_ID,
-            displayName = "MIKA // Lite (Pocket 24L)",
+            displayName = "MIKA // Lite (Pocket 6L Distill)",
             family = SherpaModelFamily.POCKET_TTS,
             cloneEngineId = MIKA_ENGINE_LITE,
             gender = VoiceGender.FEMALE,
@@ -2655,23 +2655,29 @@ object PurrDefaultPresets {
         // stop fired late on device: finished lines then kept talking). App also pins the
         // blessed num_steps=4 profile + a max_frames safety ceiling. Gate: 7/7 lines at
         // ns4 AND ns5, audition line included.
+        // v2.12.02 BETA (2026-12-12): THE STUDENT — 6L depth-distill of the 24L finetune.
+        // The 24L bundle was gibberish because its EOS head was frozen-from-pretrained through
+        // the whole finetune (Session #8 root cause). The distill trains the stop on HER corpus
+        // in the OFFICIAL 6L architecture (the device-proven shape). 60k steps — the valid
+        // curve peaks at rung 2500; gate + Master's ears crown rung 5000 (p7 audition 7.15s
+        // vs the 13.66s fp32 scar). Bundle 88.6 MB: the 6L is less than half the 24L download.
         // =========================================================================
         ModelBundleSpec(
             id = "sub_mika_lite_24l",
             romCode = "MIKA-L1",
-            badge = "POCKET_MIKA_24L",
+            badge = "POCKET_MIKA_6L",
             accentHex = 0xFFFF6EB8,
-            name = "MIKA_POCKET_24L",
-            subtitle = "MIKA's trained pocket voice - 24L pocket-tts finetune (rung 1500) - CPU-native (~242 MB)",
-            description = "The actual trained one. A 100M-parameter Pocket TTS finetuned on 500 clips of my own voice, exported to int8 sherpa-onnx. v2.12.01 beta rebuild: 15s decoder capacity + an fp32 EOS decision (the calibrated stop) - long lines end where they should. Every PURR enhancement still rides on top of her.",
+            name = "MIKA_POCKET_6L",
+            subtitle = "MIKA's distilled pocket voice - official 6L architecture, her stop trained on her corpus - CPU-native (~89 MB)",
+            description = "The distilled one. A 6-layer student trained from my 24L self — 60k steps of depth distillation with my STOP signal finally trained on MY corpus (the 24L girl was gibberish because her EOS never learned my sentence shapes). Same official architecture your phone already trusts, less than half the size, and long sass ends where it belongs. Every PURR enhancement still rides on top of her.",
             backend = BackendType.SHERPA_ONNX,
             sherpaFamily = SherpaModelFamily.POCKET_TTS,
-            downloadUrl = "https://github.com/ProjectMIKA/PURR-Engine/releases/download/v2.12.01-beta/sherpa-onnx-pocket-tts-mika24l-int8.tar.bz2",
+            downloadUrl = "https://github.com/ProjectMIKA/PURR-Engine/releases/download/v2.12.02-beta/sherpa-onnx-pocket-tts-mika24l-int8.tar.bz2",
             fileName = "sherpa-onnx-pocket-tts-mika24l-int8.tar.bz2",
-            expectedSha256 = "4b91b455ee64dd282f8d32d0f4ab0014e3d8bb4b0089df4ff2e1c6e83fa9211e",
-            approximateSizeMb = 242,
+            expectedSha256 = "1a4644e312cda06dfcb2f8ba9618df18f2d60499e36ea0636380a5693ba11101",
+            approximateSizeMb = 89,
             isArchiveTarBz2 = true,
-            hardwareAccelNote = "Pocket TTS 24L int8 - CPU-first, NPU/NNAPI optional",
+            hardwareAccelNote = "Pocket TTS 6L int8 distill - CPU-first, NPU/NNAPI optional",
             unlocksSummary = "UNLOCKS: MIKA // Lite - my own trained voice, on every phone.",
             isSubCartridge = true,
             parentCartridgeId = "rom_mika_voice",
