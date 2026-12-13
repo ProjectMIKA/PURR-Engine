@@ -1,11 +1,11 @@
 # ⏳ ROLLING — PURR-Engine
 
-## 🚀 NOW (2026-12-12 #9d) — LADDER GATED · FOUR LISTEN PACKS READY · RUNG-5000 TAR BUILT · AWAITING MASTER EARS
-- Gate (p7_audition/p5_long): r2500 8.49/5.03 · r5000 **7.15/4.75 BEST** · r7500 8.62/5.80 · r10000 11.10/6.15 (drift returns) · official 5.66/7.51. Valid curve: r2500 0.1237 best · monotone overfit to 0.1461 @60k (lr 4e-4 hot for 449 lines).
-- LISTEN: ~/Downloads/mika-voice/echo_ab_rung[2500|5000|7500|10000]/index.html (+ trainer samples in distill_harvest/samples).
-- RUNG-5000 SHIP TAR built (13 tar-path fix landed): distill/sherpa-onnx-pocket-tts-mika24l-int8.tar.bz2 · 88.6MB · sha256 1a4644e312cda06dfcb2f8ba9618df18f2d60499e36ea0636380a5693ba11101
-- RECOMMENDATION: rung 5000 (gate best · valid near-best · p2/p4 sane). Master listens → verdict.
-- NEXT (Phase C on verdict): vc72 · versionName 2.12.02 · TV 11 · PurrModels LITE re-pin (URL+sha) · PurrMikaModuleTest re-pin · purr-release tag-first (APK + 88.6MB tar) OR graduate 2.13 per Master. FALLBACK (all fail): gentle rerun lr ~1e-4 ckpt_freq 500 30k (~9-11 CU on word). Qwen lane P0/P1 parked on §7 rulings.
+## 🚀 NOW (2026-12-12 #9e) — v2.12.02-beta SHIPPED TO GITHUB · AWAITING CI APK + MASTER DEVICE GATE
+- Release LIVE: https://github.com/ProjectMIKA/PURR-Engine/releases/tag/v2.12.02-beta (prerelease · 88.6MB engine tar attached · releases/latest STILL v2.11.2 ✓).
+- App: vc72 · versionName 2.12.02 · TV11 THE_STUDENT card · LITE re-pinned (6L distill rung 5000 · 89MB · sha 1a4644e3) · spec id `sub_mika_lite_24l` KEPT for state compat · verify_project PASSED (92 Kotlin · 80 SHA bundles).
+- CI: tag run 49131968576 in flight (~8 min) → signs + attaches APK. CHECK: gh release view v2.12.02-beta --json assets.
+- MASTER ON-DEVICE: install beta (vc72 over 71) → DEL LITE → GET ENGINE (88.6MB!) → audition line + multi-sentence stress + one >15s line → report. PASS = graduate 2.13 (vc73) · FAIL = gentle rerun (lr ~1e-4 · ckpt_freq 500 · 30k · ~9-11 CU).
+- SCAR (this session): bash-heredoc multi-edit python CORRUPTED 6 files (truncated to fragments) → restored via git checkout → ALL 21 edits redone via the EDITOR TOOL. LAW: use the editor tool for source edits; never multi-edit through piped heredocs.
 ## ⏳ NOW
 *** ROOT CAUSE FINALLY ISOLATED ***: hybrid fp32 gate proved the over-generation is IN THE MODEL —
 her EOS head (frozen-from-pretrained through the v2 finetune) is miscalibrated on multi-sentence text
@@ -48,6 +48,7 @@ est-since-compact: ~35k tok · boundary: READY (nothing in flight; everything ca
 
 ## ✅ DONE (max 8, newest first)
 - [2026-12-12 #9] Qwen3-TTS perf study SECOND-PASS VERIFIED + committed (license defect + scope caveat folded in; HANDOFF #9)
+- [2026-12-12 #9e] v2.12.02-beta SHIPPED (release live + tar attached + vc72/TV11) · verify PASSED · editor-tool scar logged
 - [2026-12-12 #9d] Ladder gated (r5000 wins p7 7.15s) · 4 listen packs · rung-5000 tar 88.6MB sha 1a4644e3 · 13 tar-path fixed
 - [2026-12-12 #9c] Distill 60k DONE (valid curve → rung 2500 best) · teardown verified · 4 ckpts harvested · ladder gate running
 - [2026-12-12 #9b] Mika distill LAUNCHED + green: HF teacher shortcut + chunked corpus (10MB x 20 sha OK) + 3 config walls cleared (deps · sharding · gated weights → teacher mimi)
