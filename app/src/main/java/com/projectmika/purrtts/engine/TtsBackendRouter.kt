@@ -514,6 +514,9 @@ class TtsBackendRouter(
                 "rom_soprano_80m" -> "Soprano 80M"
                 "rom_neutts_2e" -> "NeuTTS Air"
                 "rom_phonon_31m", "sub_phonon_fp32" -> "Phonon 31M"
+                "sub_phonon_13m" -> "Phonon 13M"
+                "sub_phonon_68m" -> "Phonon 6.8M"
+                "sub_phonon_45m" -> "Phonon 4.5M"
                 "sub_chatterbox_turbo" -> "Chatterbox Q4"
                 else -> PurrDefaultPresets.modelCatalog().firstOrNull { it.id == reqSpecId }?.name
                     ?: PurrDefaultPresets.modelCatalog().firstOrNull { it.id == cartId }?.name

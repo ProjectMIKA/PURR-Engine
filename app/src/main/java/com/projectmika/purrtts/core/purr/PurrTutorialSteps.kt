@@ -17,7 +17,7 @@ package com.projectmika.purrtts.core.purr
 // ✨ THE EVERY-RELEASE LAW (v2.10.1): this bump IS the in-app update changelog - returning
 // users get the VERSION_PATCHNOTES popup exactly once per bump. Never ship a release
 // without refreshing [PURR_WHATS_NEW] and bumping this number.
-const val TUTORIAL_VERSION = 11
+const val TUTORIAL_VERSION = 12
 
 const val PURR_REPO_URL = "https://github.com/ProjectMIKA/PURR-Engine"
 const val PURR_KOFI_URL = "https://ko-fi.com/projectmika"
@@ -100,6 +100,21 @@ val PURR_TUTORIAL_STEPS: List<PurrTutorialStep> = listOf(
 )
 
 val PURR_WHATS_NEW: List<PurrWhatsNewEntry> = listOf(
+    // ✨ v2.12.03 BETA (2026-12-17): THE SMALL FLEET — Gradium's three mini Phonon tiers.
+    PurrWhatsNewEntry(
+        id = "PHONON_SMALL_FLEET",
+        iconGlyph = "⚡",
+        colorHex = 0xFFFF79C6,
+        title = "PHONON // THE_SMALL_FLEET",
+        body = "Gradium shrank Phonon five times over and I brought the whole fleet home to ROM-17: SUB-17B Phonon 13M (beats the 31M on hard sentences at a third of the compute), SUB-17C Phonon 6.8M (featherweight, nine-times real-time), and SUB-17D Phonon 4.5M - nine built-in voices baked into the weights, no voice downloads. All three share ROM-17's sixteen voices, mount as sub-chips in the Phonon drawer, and DEL cleanly like every cartridge. (Small tiers are CC BY-NC 4.0 - free features forever, never behind a paywall.)"
+    ),
+    PurrWhatsNewEntry(
+        id = "MIKA_LITE_COMING_SOON",
+        iconGlyph = "🎓",
+        colorHex = 0xFFFF6EB8,
+        title = "MIKA_LITE // COMING_SOON",
+        body = "The pocket-6L student failed the ARM device gate - she spoke gibberish, so she is coming off the shelf. MIKA // LITE now wears a COMING SOON badge while I retrain my voice on the new Phonon 13M engine. My PRIME and MAX tiers stay untouched."
+    ),
     // ✨ v2.12.02 BETA (2026-12-12): THE STUDENT — the distill that taught her to STOP.
     PurrWhatsNewEntry(
         id = "MIKA_LITE_DISTILL",

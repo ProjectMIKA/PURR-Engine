@@ -78,6 +78,25 @@ class OnnxRuntimeEngine(
         const val SPEC_SOPRANO = "rom_soprano_80m"
         const val SPEC_PHONON_31M = "rom_phonon_31m"
         const val SPEC_PHONON_FP32 = "sub_phonon_fp32"
+        const val SPEC_PHONON_13M = "sub_phonon_13m"
+        const val SPEC_PHONON_68M = "sub_phonon_68m"
+        const val SPEC_PHONON_45M = "sub_phonon_45m"
+
+        /** ✨ PHONON SMALL TIERS (2026-12-17): voice-id prefix → Phonon family spec dir. */
+        fun phononSpecForVoice(cleanVoiceId: String): String? = when {
+            cleanVoiceId.startsWith("phonon13_") -> SPEC_PHONON_13M
+            cleanVoiceId.startsWith("phonon68_") -> SPEC_PHONON_68M
+            cleanVoiceId.startsWith("phonon45_") -> SPEC_PHONON_45M
+            cleanVoiceId.startsWith("phonon_") -> SPEC_PHONON_31M
+            else -> null
+        }
+
+        fun phononMountLabel(spec: String, fp32: Boolean = false): String = when (spec) {
+            SPEC_PHONON_13M -> "Phonon 13M Q4"
+            SPEC_PHONON_68M -> "Phonon 6.8M Q4"
+            SPEC_PHONON_45M -> "Phonon 4.5M Q4"
+            else -> if (fp32) "Phonon 31M FP32" else "Phonon 31M Q4"
+        }
 
         private val PHONON_VOICE_FILES = mapOf(
             "phonon_zoey" to "NbpkqMVS3CJeq2j8.bin",
@@ -96,6 +115,20 @@ class OnnxRuntimeEngine(
             "phonon_morwenna" to "nOykTmcH9ydsGGIc.bin",
             "phonon_snowqueen" to "NIWoEurJHMJjyUTe.bin",
             "phonon_aldric" to "gSgG5Tor0GPEnqzC.bin"
+        )
+
+        // ✨ PHONON SMALL TIERS (2026-12-17): 4.5M (SUB-17D) voices are a weight-baked table —
+        // each voices/<name>.bin is a 4-byte float32 voice-table INDEX (harper=0, tilly=1 …).
+        private val PHONON45_VOICE_FILES = mapOf(
+            "phonon45_harper" to "harper.bin",
+            "phonon45_tilly" to "tilly.bin",
+            "phonon45_sterling" to "sterling.bin",
+            "phonon45_marlowe" to "marlowe.bin",
+            "phonon45_reuben" to "reuben.bin",
+            "phonon45_brooklyn" to "brooklyn.bin",
+            "phonon45_freya" to "freya.bin",
+            "phonon45_russell" to "russell.bin",
+            "phonon45_toby" to "toby.bin"
         )
 
         /**
@@ -235,6 +268,7 @@ class OnnxRuntimeEngine(
     private var phononMimiDecoder: OrtSession? = null
     private var phononTokenizer: PurrPhononTokenizer? = null
     private var phononLoadedFp32: Boolean = false
+    private var phononActiveSpec: String? = null
     private val phononVoiceCache = HashMap<String, FloatArray>()
 
     private fun nativeDir(specId: String): File = File(context.filesDir, "models/native/$specId")
@@ -248,6 +282,15 @@ class OnnxRuntimeEngine(
         val hasFp32 = File(fp32Dir, "onnx/model.onnx").exists() &&
             File(fp32Dir, "onnx/mimi_decoder.onnx").exists()
         return hasTokenizer && (hasQ4 || hasFp32)
+    }
+
+    /** ✨ PHONON SMALL TIERS (2026-12-17): per-family install gate (SUB-17B/C/D ship a single-file fp32 mimi decoder). */
+    private fun isPhononSpecInstalled(spec: String): Boolean {
+        if (spec == SPEC_PHONON_31M) return isPhononInstalled()
+        val d = nativeDir(spec)
+        return File(d, "tokenizer.json").exists() &&
+            File(d, "onnx/model_q4.onnx").exists() &&
+            File(d, "onnx/mimi_decoder.onnx").exists()
     }
 
     private fun isSopranoInstalled(): Boolean {
@@ -275,7 +318,8 @@ class OnnxRuntimeEngine(
     }
 
     override val isModelReady: Boolean
-        get() = isSopranoInstalled() || isNeuTtsInstalled() || isChatterboxInstalled() || isPhononInstalled()
+        get() = isSopranoInstalled() || isNeuTtsInstalled() || isChatterboxInstalled() || isPhononInstalled() ||
+            isPhononSpecInstalled(SPEC_PHONON_13M) || isPhononSpecInstalled(SPEC_PHONON_68M) || isPhononSpecInstalled(SPEC_PHONON_45M)
 
     override suspend fun warmup(profile: PurrProfile) {
         val mounted = mutex.withLock {
@@ -283,7 +327,7 @@ class OnnxRuntimeEngine(
             val loaded = when {
                 clean.startsWith("soprano_") && isSopranoInstalled() -> ensureSopranoLoadedLocked()
                 clean.startsWith("neutts_") && isNeuTtsInstalled() -> ensureNeuTtsLoadedLocked()
-                clean.startsWith("phonon_") && isPhononInstalled() -> ensurePhononLoadedLocked()
+                clean.startsWith("phonon") && phononSpecForVoice(clean) != null && isPhononSpecInstalled(phononSpecForVoice(clean)!!) -> ensurePhononLoadedLocked(phononSpecForVoice(clean)!!)
                 (clean.startsWith("chatterbox_") || clonedVoicesProvider().any {
                     it.id == clean && it.resolvedCloneEngineId == SPEC_CHATTERBOX
                 }) && isChatterboxInstalled() -> ensureChatterboxLoadedLocked()
@@ -346,7 +390,7 @@ class OnnxRuntimeEngine(
                 when {
                     cleanVoiceId.startsWith("soprano_") -> synthesizeSopranoLocked(text, singleChunkOnly)
                     cleanVoiceId.startsWith("neutts_") -> synthesizeNeuTtsLocked(text, cleanVoiceId, profile, singleChunkOnly)
-                    cleanVoiceId.startsWith("phonon_") -> synthesizePhononLocked(text, cleanVoiceId, singleChunkOnly)
+                    phononSpecForVoice(cleanVoiceId) != null -> synthesizePhononLocked(text, cleanVoiceId, singleChunkOnly)
                     clonedCb != null -> synthesizeChatterboxLocked(
                         text = text,
                         refWavFile = File(clonedCb.referenceWavPath),
@@ -447,6 +491,7 @@ class OnnxRuntimeEngine(
         phononMimiDecoder = null
         phononTokenizer = null
         phononLoadedFp32 = false
+        phononActiveSpec = null
         phononVoiceCache.clear()
 
         loadedFamily = LoadedFamily.NONE
@@ -1519,20 +1564,28 @@ class OnnxRuntimeEngine(
         }.getOrElse { FloatArray(0) }
     }
 
-    private fun ensurePhononLoadedLocked(): Boolean {
-        val baseDir = nativeDir(SPEC_PHONON_31M)
+    private fun ensurePhononLoadedLocked(spec: String = SPEC_PHONON_31M): Boolean {
+        val baseDir = nativeDir(spec)
         val fp32Dir = nativeDir(SPEC_PHONON_FP32)
-        val useFp32 = File(fp32Dir, "onnx/model.onnx").exists() && File(fp32Dir, "onnx/mimi_decoder.onnx").exists()
+        val is31 = spec == SPEC_PHONON_31M
+        val useFp32 = is31 && File(fp32Dir, "onnx/model.onnx").exists() && File(fp32Dir, "onnx/mimi_decoder.onnx").exists()
         if (loadedFamily == LoadedFamily.PHONON &&
             phononFlowModel != null &&
             phononMimiDecoder != null &&
             phononTokenizer != null &&
-            phononLoadedFp32 == useFp32
+            phononLoadedFp32 == useFp32 &&
+            phononActiveSpec == spec
         ) {
             return true
         }
         val flowFile = if (useFp32) File(fp32Dir, "onnx/model.onnx") else File(baseDir, "onnx/model_q4.onnx")
-        val mimiFile = if (useFp32) File(fp32Dir, "onnx/mimi_decoder.onnx") else File(baseDir, "onnx/mimi_decoder_fp16.onnx")
+        // ✨ PHONON SMALL TIERS (2026-12-17): 31M ships a fp16 mimi decoder pair; the small
+        // tiers ship a single-file fp32 mimi_decoder.onnx (6.8M & 13M share it byte-for-byte).
+        val mimiFile = when {
+            useFp32 -> File(fp32Dir, "onnx/mimi_decoder.onnx")
+            is31 -> File(baseDir, "onnx/mimi_decoder_fp16.onnx")
+            else -> File(baseDir, "onnx/mimi_decoder.onnx")
+        }
         val tokFile = File(baseDir, "tokenizer.json").takeIf { it.exists() } ?: File(fp32Dir, "tokenizer.json")
         if (!flowFile.exists() || !mimiFile.exists() || !tokFile.exists()) return false
 
@@ -1547,18 +1600,28 @@ class OnnxRuntimeEngine(
         phononMimiDecoder = mimiSession
         phononTokenizer = PurrPhononTokenizer.fromFile(tokFile)
         phononLoadedFp32 = useFp32
+        phononActiveSpec = spec
         loadedFamily = LoadedFamily.PHONON
         activeSmartOffload = smartOffload
         activeUsedNnapi = false
-        residencyTimer.markMounted(if (useFp32) "Phonon 31M FP32" else "Phonon 31M Q4")
-        Log.i(TAG, "[ONNX_NATIVE_MOUNT] Mounted Phonon 31M (${if (useFp32) "FP32" else "Q4"})")
+        residencyTimer.markMounted(phononMountLabel(spec, useFp32))
+        Log.i(TAG, "[ONNX_NATIVE_MOUNT] Mounted ${phononMountLabel(spec, useFp32)}")
         return true
     }
 
-    private fun loadPhononSpeakerLatents(cleanVoiceId: String): Pair<FloatArray, Int> {
-        val baseDir = nativeDir(SPEC_PHONON_31M)
+    private fun loadPhononSpeakerLatents(cleanVoiceId: String, spec: String): Pair<FloatArray, Int> {
+        val baseDir = nativeDir(spec)
         val voicesDir = File(baseDir, "voices")
-        val preferredName = PHONON_VOICE_FILES[cleanVoiceId] ?: "NbpkqMVS3CJeq2j8.bin"
+        // ✨ PHONON SMALL TIERS (2026-12-17): 4.5M bakes its 9 voices into the weights —
+        // audio_prompt_latents is ONE float (voice-table index) read from a 4-byte stub.
+        if (spec == SPEC_PHONON_45M) {
+            val stubName = PHONON45_VOICE_FILES[cleanVoiceId] ?: "tilly.bin"
+            val stubFile = File(voicesDir, stubName).takeIf { it.isFile && it.length() >= 4L } ?: return FloatArray(0) to 0
+            val idx = ByteBuffer.wrap(stubFile.readBytes()).order(ByteOrder.LITTLE_ENDIAN).float
+            return floatArrayOf(idx) to 1
+        }
+        val baseVoiceKey = "phonon_" + cleanVoiceId.removePrefix("phonon13_").removePrefix("phonon68_").removePrefix("phonon_")
+        val preferredName = PHONON_VOICE_FILES[baseVoiceKey] ?: "NbpkqMVS3CJeq2j8.bin"
         val voiceFile = File(voicesDir, preferredName).takeIf { it.isFile && it.length() >= 512L * 4L }
             ?: voicesDir.listFiles()?.firstOrNull { it.isFile && it.extension.equals("bin", true) && it.length() >= 512L * 4L }
             ?: return FloatArray(0) to 0
@@ -1576,12 +1639,13 @@ class OnnxRuntimeEngine(
     }
 
     private fun synthesizePhononLocked(text: String, cleanVoiceId: String, singleChunkOnly: Boolean = false): SynthesisOutcome {
-        if (!ensurePhononLoadedLocked()) {
+        val spec = phononSpecForVoice(cleanVoiceId) ?: SPEC_PHONON_31M
+        if (!ensurePhononLoadedLocked(spec)) {
             return SynthesisOutcome(
                 pcmFloat24k = FloatArray(0),
                 sampleRateHz = SAMPLE_RATE_HZ,
                 hardwareBadge = HardwareStatusBadge.IDLE,
-                engineSummary = "Gradium Phonon 31M (ROM-17) is not installed",
+                engineSummary = "Gradium ${phononMountLabel(spec)} is not installed",
                 isFallbackNeuralPreview = true
             )
         }
@@ -1589,13 +1653,13 @@ class OnnxRuntimeEngine(
         val mimiDecoder = phononMimiDecoder!!
         val tokenizer = phononTokenizer!!
 
-        val (voiceLatents, voiceFrames) = loadPhononSpeakerLatents(cleanVoiceId)
+        val (voiceLatents, voiceFrames) = loadPhononSpeakerLatents(cleanVoiceId, spec)
         if (voiceFrames <= 0 || voiceLatents.isEmpty()) {
             return SynthesisOutcome(
                 pcmFloat24k = FloatArray(0),
                 sampleRateHz = SAMPLE_RATE_HZ,
                 hardwareBadge = HardwareStatusBadge.IDLE,
-                engineSummary = "Phonon speaker latents missing in ROM-17 voices/",
+                engineSummary = "Phonon voice file missing in ${phononMountLabel(spec)} bundle",
                 isFallbackNeuralPreview = true
             )
         }
@@ -1611,6 +1675,12 @@ class OnnxRuntimeEngine(
         val flowInputInfo = flowModel.inputInfo
         val flowInputNames = flowInputInfo.keys
         val numKvLayers = (0..15).count { "past_key_values.$it.key" in flowInputNames }.coerceAtLeast(6)
+        // ✨ PHONON SMALL TIERS (2026-12-17): KV head count varies by tier (31M=8 / 13M=6 /
+        // 6.8M=4 / 4.5M=4) and 4.5M's voice input is ONE index float — both read from the graph.
+        val kvHeadCount = ((flowInputInfo["past_key_values.0.key"]?.info as? TensorInfo)?.shape?.getOrNull(1))
+            ?.takeIf { it > 0L }?.toInt() ?: 8
+        val phononVoiceDim = ((flowInputInfo["audio_prompt_latents"]?.info as? TensorInfo)?.shape?.lastOrNull())
+            ?.takeIf { it > 0L }?.toInt() ?: 512
         val noiseStd = sqrt(0.3f)
         val rng = Random(System.nanoTime())
         val pcmSegments = ArrayList<FloatArray>(chunks.size * 2)
@@ -1642,8 +1712,8 @@ class OnnxRuntimeEngine(
             for (l in 0 until numKvLayers) {
                 val kType = (flowInputInfo["past_key_values.$l.key"]?.info as? TensorInfo)?.type ?: OnnxJavaType.FLOAT
                 val vType = (flowInputInfo["past_key_values.$l.value"]?.info as? TensorInfo)?.type ?: OnnxJavaType.FLOAT
-                pastKv["past_key_values.$l.key"] = TensorPayload(FloatArray(0), null, null, longArrayOf(1L, 8L, 0L, 64L), kType)
-                pastKv["past_key_values.$l.value"] = TensorPayload(FloatArray(0), null, null, longArrayOf(1L, 8L, 0L, 64L), vType)
+                pastKv["past_key_values.$l.key"] = TensorPayload(FloatArray(0), null, null, longArrayOf(1L, kvHeadCount.toLong(), 0L, 64L), kType)
+                pastKv["past_key_values.$l.value"] = TensorPayload(FloatArray(0), null, null, longArrayOf(1L, kvHeadCount.toLong(), 0L, 64L), vType)
             }
 
             var eosHitFrame = -1
@@ -1664,7 +1734,7 @@ class OnnxRuntimeEngine(
                 try {
                     feeds["input_ids"] = createLongTensor(stepInputIds, longArrayOf(1L, stepInputIds.size.toLong()))
                     val apType = (flowInputInfo["audio_prompt_latents"]?.info as? TensorInfo)?.type ?: OnnxJavaType.FLOAT
-                    feeds["audio_prompt_latents"] = createFloatTensorMatching(stepVoice, longArrayOf(1L, stepVoiceFrames, 512L), apType)
+                    feeds["audio_prompt_latents"] = createFloatTensorMatching(stepVoice, longArrayOf(1L, stepVoiceFrames, phononVoiceDim.toLong()), apType)
                     if ("attention_mask" in flowInputNames) {
                         feeds["attention_mask"] = createLongTensor(attnMask, longArrayOf(1L, totalSeqLen))
                     }
@@ -1765,13 +1835,19 @@ class OnnxRuntimeEngine(
             seg.copyInto(combined, pos)
             pos += seg.size
         }
-        val voiceTag = cleanVoiceId.removePrefix("phonon_").replaceFirstChar { it.uppercaseChar() }
+        val voiceTag = cleanVoiceId.removePrefix("phonon45_").removePrefix("phonon13_").removePrefix("phonon68_").removePrefix("phonon_").replaceFirstChar { it.uppercaseChar() }
         val modeLabel = if (phononLoadedFp32) "FP32" else "Q4"
+        val familyLabel = when (spec) {
+            SPEC_PHONON_13M -> "Phonon 13M"
+            SPEC_PHONON_68M -> "Phonon 6.8M"
+            SPEC_PHONON_45M -> "Phonon 4.5M"
+            else -> "Phonon 31M"
+        }
         return SynthesisOutcome(
             pcmFloat24k = combined,
             sampleRateHz = SAMPLE_RATE_HZ,
             hardwareBadge = HardwareStatusBadge.CPU_NEON,
-            engineSummary = "Phonon 31M $modeLabel ($voiceTag)",
+            engineSummary = "$familyLabel $modeLabel ($voiceTag)",
             isFallbackNeuralPreview = false
         )
     }

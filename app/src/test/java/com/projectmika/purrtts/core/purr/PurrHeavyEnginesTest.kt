@@ -426,9 +426,43 @@ class PurrHeavyEnginesTest {
         val sub17 = catalog.firstOrNull { it.id == "sub_phonon_fp32" }
         assertTrue(rom17 != null && rom17.romCode == "ROM-17")
         assertTrue(sub17 != null && sub17.romCode == "SUB-17A" && sub17.parentCartridgeId == "rom_phonon_31m")
-        val phononVoices = PurrDefaultPresets.builtInVoices().filter { it.cartridgeId == "rom_phonon_31m" }
+        val phononVoices = PurrDefaultPresets.builtInVoices().filter { it.cartridgeId == "rom_phonon_31m" && it.requiredSubCartridgeId == null }
         assertEquals(16, phononVoices.size)
         assertTrue(phononVoices.all { it.engine == BackendType.ONNX_NATIVE && it.id.startsWith("phonon_") })
+    }
+
+    @Test
+    fun `phonon small tiers sub 17b 17c 17d and their voices are wired with pinned q4 bundles`() {
+        val catalog = PurrDefaultPresets.modelCatalog()
+        val sub13 = catalog.firstOrNull { it.id == "sub_phonon_13m" }
+        val sub68 = catalog.firstOrNull { it.id == "sub_phonon_68m" }
+        val sub45 = catalog.firstOrNull { it.id == "sub_phonon_45m" }
+        assertTrue(sub13 != null && sub13.romCode == "SUB-17B" && sub13.isSubCartridge && sub13.parentCartridgeId == "rom_phonon_31m")
+        assertTrue(sub68 != null && sub68.romCode == "SUB-17C" && sub68.isSubCartridge && sub68.parentCartridgeId == "rom_phonon_31m")
+        assertTrue(sub45 != null && sub45.romCode == "SUB-17D" && sub45.isSubCartridge && sub45.parentCartridgeId == "rom_phonon_31m")
+        for (s in listOf(sub13!!, sub68!!, sub45!!)) {
+            assertTrue("${s.id} sha", s.expectedSha256.matches(Regex("[0-9a-f]{64}")))
+            assertTrue("${s.id} url", s.downloadUrl.startsWith("https://huggingface.co/onnx-community/"))
+            assertEquals(BackendType.ONNX_NATIVE, s.backend)
+        }
+        assertEquals(16, sub13!!.extraAssets.count { it.relativePath.startsWith("voices/") })
+        assertEquals(16, sub68!!.extraAssets.count { it.relativePath.startsWith("voices/") })
+        assertEquals(9, sub45!!.extraAssets.count { it.relativePath.startsWith("voices/") })
+        assertTrue(sub45.extraAssets.any { it.relativePath == "voices/tilly.bin" && it.approxSizeBytes == 4L })
+        val v13 = PurrDefaultPresets.builtInVoices().filter { it.requiredSubCartridgeId == "sub_phonon_13m" }
+        val v68 = PurrDefaultPresets.builtInVoices().filter { it.requiredSubCartridgeId == "sub_phonon_68m" }
+        val v45 = PurrDefaultPresets.builtInVoices().filter { it.requiredSubCartridgeId == "sub_phonon_45m" }
+        assertEquals(16, v13.size)
+        assertTrue(v13.all { it.id.startsWith("phonon13_") && it.engine == BackendType.ONNX_NATIVE })
+        assertEquals(16, v68.size)
+        assertTrue(v68.all { it.id.startsWith("phonon68_") })
+        assertEquals(9, v45.size)
+        assertTrue(v45.all { it.id.startsWith("phonon45_") })
+        assertEquals("sub_phonon_13m", OnnxRuntimeEngine.phononSpecForVoice("phonon13_snowqueen"))
+        assertEquals("sub_phonon_68m", OnnxRuntimeEngine.phononSpecForVoice("phonon68_snowqueen"))
+        assertEquals("sub_phonon_45m", OnnxRuntimeEngine.phononSpecForVoice("phonon45_tilly"))
+        assertEquals("rom_phonon_31m", OnnxRuntimeEngine.phononSpecForVoice("phonon_snowqueen"))
+        assertTrue(OnnxRuntimeEngine.phononSpecForVoice("kokoro_bella") == null)
     }
 
     @Test

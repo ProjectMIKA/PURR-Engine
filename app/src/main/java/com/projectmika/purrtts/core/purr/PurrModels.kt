@@ -2115,7 +2115,42 @@ object PurrDefaultPresets {
             )
         )
 
-        // ✨ ZONOS3-Mini default voices (v2.7.0) — 192-d MECT-B2 speaker embeddings.
+        // ✨ PHONON SMALL TIERS (2026-12-17): the 13.3M (SUB-17B) & 6.8M (SUB-17C) ONNX bundles
+        // vendor the SAME 16 voice latents as ROM-17 (byte-identical sha256s). The 4.5M
+        // (SUB-17D) bakes 9 voices into its weights — audio_prompt_latents is ONE float =
+        // voice-table index, spoken from voices/<name>.bin (4-byte stub).
+        fun phononSmallFamilyVoices(prefix: String, label: String, subId: String) = listOf(
+            VoiceDescriptor(id = "${prefix}_zoey", displayName = "$label // Zoey (US Female • Upbeat)", engine = BackendType.ONNX_NATIVE, cartridgeId = "rom_phonon_31m", gender = VoiceGender.FEMALE, nativeTags = listOf("female", "american", "upbeat", "phonon", "24khz"), requiredSubCartridgeId = subId),
+            VoiceDescriptor(id = "${prefix}_juniper", displayName = "$label // Juniper (US Female • Cheerful)", engine = BackendType.ONNX_NATIVE, cartridgeId = "rom_phonon_31m", gender = VoiceGender.FEMALE, nativeTags = listOf("female", "american", "cheerful", "warm", "phonon"), requiredSubCartridgeId = subId),
+            VoiceDescriptor(id = "${prefix}_harper", displayName = "$label // Harper (US Female • Clear)", engine = BackendType.ONNX_NATIVE, cartridgeId = "rom_phonon_31m", gender = VoiceGender.FEMALE, nativeTags = listOf("female", "american", "clear", "crisp", "phonon"), requiredSubCartridgeId = subId),
+            VoiceDescriptor(id = "${prefix}_everly", displayName = "$label // Everly (US Female • Soft)", engine = BackendType.ONNX_NATIVE, cartridgeId = "rom_phonon_31m", gender = VoiceGender.FEMALE, nativeTags = listOf("female", "american", "soft", "warm", "phonon"), requiredSubCartridgeId = subId),
+            VoiceDescriptor(id = "${prefix}_easton", displayName = "$label // Easton (US Male • Steady)", engine = BackendType.ONNX_NATIVE, cartridgeId = "rom_phonon_31m", gender = VoiceGender.MALE, nativeTags = listOf("male", "american", "steady", "confident", "phonon"), requiredSubCartridgeId = subId),
+            VoiceDescriptor(id = "${prefix}_micah", displayName = "$label // Micah (US Male • Natural)", engine = BackendType.ONNX_NATIVE, cartridgeId = "rom_phonon_31m", gender = VoiceGender.MALE, nativeTags = listOf("male", "american", "natural", "young", "phonon"), requiredSubCartridgeId = subId),
+            VoiceDescriptor(id = "${prefix}_miles", displayName = "$label // Miles (US Male • Warm)", engine = BackendType.ONNX_NATIVE, cartridgeId = "rom_phonon_31m", gender = VoiceGender.MALE, nativeTags = listOf("male", "american", "warm", "baritone", "phonon"), requiredSubCartridgeId = subId),
+            VoiceDescriptor(id = "${prefix}_preston", displayName = "$label // Preston (US Male • Poised)", engine = BackendType.ONNX_NATIVE, cartridgeId = "rom_phonon_31m", gender = VoiceGender.MALE, nativeTags = listOf("male", "american", "poised", "narrator", "phonon"), requiredSubCartridgeId = subId),
+            VoiceDescriptor(id = "${prefix}_maeve", displayName = "$label // Maeve (UK Female • Smooth)", engine = BackendType.ONNX_NATIVE, cartridgeId = "rom_phonon_31m", gender = VoiceGender.FEMALE, languageCode = "en-GB", nativeTags = listOf("female", "british", "smooth", "narrator", "phonon"), requiredSubCartridgeId = subId),
+            VoiceDescriptor(id = "${prefix}_freya", displayName = "$label // Freya (UK Female • Bright)", engine = BackendType.ONNX_NATIVE, cartridgeId = "rom_phonon_31m", gender = VoiceGender.FEMALE, languageCode = "en-GB", nativeTags = listOf("female", "british", "bright", "crisp", "phonon"), requiredSubCartridgeId = subId),
+            VoiceDescriptor(id = "${prefix}_alfie", displayName = "$label // Alfie (UK Male • Lively)", engine = BackendType.ONNX_NATIVE, cartridgeId = "rom_phonon_31m", gender = VoiceGender.MALE, languageCode = "en-GB", nativeTags = listOf("male", "british", "lively", "energetic", "phonon"), requiredSubCartridgeId = subId),
+            VoiceDescriptor(id = "${prefix}_hugh", displayName = "$label // Hugh (UK Male • Classic)", engine = BackendType.ONNX_NATIVE, cartridgeId = "rom_phonon_31m", gender = VoiceGender.MALE, languageCode = "en-GB", nativeTags = listOf("male", "british", "classic", "deep", "phonon"), requiredSubCartridgeId = subId),
+            VoiceDescriptor(id = "${prefix}_silas", displayName = "$label // Captain Silas (Character Male)", engine = BackendType.ONNX_NATIVE, cartridgeId = "rom_phonon_31m", gender = VoiceGender.MALE, nativeTags = listOf("male", "character", "gruff", "warrior", "phonon"), requiredSubCartridgeId = subId),
+            VoiceDescriptor(id = "${prefix}_morwenna", displayName = "$label // Morwenna (Character Female)", engine = BackendType.ONNX_NATIVE, cartridgeId = "rom_phonon_31m", gender = VoiceGender.FEMALE, nativeTags = listOf("female", "character", "mysterious", "theatrical", "phonon"), requiredSubCartridgeId = subId),
+            VoiceDescriptor(id = "${prefix}_snowqueen", displayName = "$label // Snow Queen (Character Female)", engine = BackendType.ONNX_NATIVE, cartridgeId = "rom_phonon_31m", gender = VoiceGender.FEMALE, nativeTags = listOf("female", "character", "regal", "ice", "noble", "phonon"), requiredSubCartridgeId = subId),
+            VoiceDescriptor(id = "${prefix}_aldric", displayName = "$label // Master Aldric (Character Male)", engine = BackendType.ONNX_NATIVE, cartridgeId = "rom_phonon_31m", gender = VoiceGender.MALE, nativeTags = listOf("male", "character", "elder", "wise", "mentor", "phonon"), requiredSubCartridgeId = subId)
+        )
+        val phonon13Voices = phononSmallFamilyVoices("phonon13", "Phonon 13M", "sub_phonon_13m")
+        val phonon68Voices = phononSmallFamilyVoices("phonon68", "Phonon 6.8M", "sub_phonon_68m")
+        val phonon45Voices = listOf(
+            VoiceDescriptor(id = "phonon45_harper", displayName = "Phonon 4.5M // Harper (US Female • Friendly)", engine = BackendType.ONNX_NATIVE, cartridgeId = "rom_phonon_31m", gender = VoiceGender.FEMALE, nativeTags = listOf("female", "american", "friendly", "phonon", "builtin", "ultralight"), requiredSubCartridgeId = "sub_phonon_45m"),
+            VoiceDescriptor(id = "phonon45_tilly", displayName = "Phonon 4.5M // Tilly (UK Female • Warm)", engine = BackendType.ONNX_NATIVE, cartridgeId = "rom_phonon_31m", gender = VoiceGender.FEMALE, languageCode = "en-GB", nativeTags = listOf("female", "british", "warm", "bright", "phonon", "builtin"), requiredSubCartridgeId = "sub_phonon_45m"),
+            VoiceDescriptor(id = "phonon45_sterling", displayName = "Phonon 4.5M // Sterling (US Male • Theatrical)", engine = BackendType.ONNX_NATIVE, cartridgeId = "rom_phonon_31m", gender = VoiceGender.MALE, nativeTags = listOf("male", "american", "theatrical", "energetic", "phonon", "builtin"), requiredSubCartridgeId = "sub_phonon_45m"),
+            VoiceDescriptor(id = "phonon45_marlowe", displayName = "Phonon 4.5M // Marlowe (US Female • Bubbly)", engine = BackendType.ONNX_NATIVE, cartridgeId = "rom_phonon_31m", gender = VoiceGender.FEMALE, nativeTags = listOf("female", "american", "bubbly", "young", "phonon", "builtin"), requiredSubCartridgeId = "sub_phonon_45m"),
+            VoiceDescriptor(id = "phonon45_reuben", displayName = "Phonon 4.5M // Reuben (UK Male • Upbeat)", engine = BackendType.ONNX_NATIVE, cartridgeId = "rom_phonon_31m", gender = VoiceGender.MALE, languageCode = "en-GB", nativeTags = listOf("male", "british", "upbeat", "confident", "phonon", "builtin"), requiredSubCartridgeId = "sub_phonon_45m"),
+            VoiceDescriptor(id = "phonon45_brooklyn", displayName = "Phonon 4.5M // Brooklyn (US Female • Effusive)", engine = BackendType.ONNX_NATIVE, cartridgeId = "rom_phonon_31m", gender = VoiceGender.FEMALE, nativeTags = listOf("female", "american", "effusive", "young", "phonon", "builtin"), requiredSubCartridgeId = "sub_phonon_45m"),
+            VoiceDescriptor(id = "phonon45_freya", displayName = "Phonon 4.5M // Freya (UK Female • Sparkly)", engine = BackendType.ONNX_NATIVE, cartridgeId = "rom_phonon_31m", gender = VoiceGender.FEMALE, languageCode = "en-GB", nativeTags = listOf("female", "british", "sparkly", "glossy", "phonon", "builtin"), requiredSubCartridgeId = "sub_phonon_45m"),
+            VoiceDescriptor(id = "phonon45_russell", displayName = "Phonon 4.5M // Russell (US Male • High-Energy)", engine = BackendType.ONNX_NATIVE, cartridgeId = "rom_phonon_31m", gender = VoiceGender.MALE, nativeTags = listOf("male", "american", "high-energy", "encouraging", "phonon", "builtin"), requiredSubCartridgeId = "sub_phonon_45m"),
+            VoiceDescriptor(id = "phonon45_toby", displayName = "Phonon 4.5M // Toby (UK Male • Sparky)", engine = BackendType.ONNX_NATIVE, cartridgeId = "rom_phonon_31m", gender = VoiceGender.MALE, languageCode = "en-GB", nativeTags = listOf("male", "british", "sparky", "attentive", "phonon", "builtin"), requiredSubCartridgeId = "sub_phonon_45m")
+        )
+
         // English pack (SUB-18A) + multilingual pack (SUB-18B); tags drive PurrVoiceMatcher.
         val zonosVoices = listOf(
             VoiceDescriptor(
@@ -2230,7 +2265,7 @@ object PurrDefaultPresets {
             )
         )
 
-        return coreOsVoices + kokoroSherpa + kokoroFp32 + kokoroV11 + matcha + kittenVoices + kittenMiniVoices + kittenMicroVoices + inflectAndIcefallVoices + coquiVctkVoices + mmsVoices + vctkStudioVoices + matchaEnVoices + mimic3Voices + vitsLjsVoices + aishell3Voices + phononVoices + zonosVoices + sherpaSpecialized + heavyNativeVoices + proxyVoices
+        return coreOsVoices + kokoroSherpa + kokoroFp32 + kokoroV11 + matcha + kittenVoices + kittenMiniVoices + kittenMicroVoices + inflectAndIcefallVoices + coquiVctkVoices + mmsVoices + vctkStudioVoices + matchaEnVoices + mimic3Voices + vitsLjsVoices + aishell3Voices + phononVoices + phonon13Voices + phonon68Voices + phonon45Voices + zonosVoices + sherpaSpecialized + heavyNativeVoices + proxyVoices
     }
 
     /**
@@ -2605,6 +2640,28 @@ object PurrDefaultPresets {
             referenceTranscript = MIKA_LITE_REF_TRANSCRIPT,
             tags = listOf("mika", "lite", "pocket", "signature")
         )
+    )
+
+    /** ✨ PHONON SMALL TIERS (2026-12-17): the 13.3M (SUB-17B) & 6.8M (SUB-17C) ONNX repos vendor
+     *  the SAME 16 voice latents as ROM-17 (byte-identical sha256s — verified live), so the
+     *  voice asset rows are generated once against each repo root. */
+    private fun phononSharedVoiceAssets(repoBase: String): List<BundleAssetFile> = listOf(
+        BundleAssetFile("voices/NbpkqMVS3CJeq2j8.bin", "$repoBase/voices/NbpkqMVS3CJeq2j8.bin", "2023c0fddede488a609b911803345ebc333b406fbfb39d3444fae5c7459000db", 256000L),
+        BundleAssetFile("voices/NIWIOv5vTi5eRMj8.bin", "$repoBase/voices/NIWIOv5vTi5eRMj8.bin", "762de2a472be583d3e358ad1c1e3fca0e16e7d0be7c96c70ff5116ce7437e633", 256000L),
+        BundleAssetFile("voices/4SZHfMpw-p46Ywgs.bin", "$repoBase/voices/4SZHfMpw-p46Ywgs.bin", "331b969dbe31746edfdff9937fa8c27029d21c1fb3f41a6aa3dee6def0d17ce2", 256000L),
+        BundleAssetFile("voices/vjFyp2BcCyTlUmYb.bin", "$repoBase/voices/vjFyp2BcCyTlUmYb.bin", "a2bbd50a8587c0236c0d84ed81e10d91bce89ff92bb6604f830c4dcc0fc294e2", 256000L),
+        BundleAssetFile("voices/LMDIYE0Oa377Qh6Z.bin", "$repoBase/voices/LMDIYE0Oa377Qh6Z.bin", "6467e69cb22525b9a2784f661a543c0b018cba655ccc30be2e153ed2ac0f30ef", 256000L),
+        BundleAssetFile("voices/40QrMVgAxFiUnP9f.bin", "$repoBase/voices/40QrMVgAxFiUnP9f.bin", "186b193668d0e53f7570d24aa0f68609b6111208740eede15c15d52861c0457a", 256000L),
+        BundleAssetFile("voices/d9XCyhjo4JhkHF1d.bin", "$repoBase/voices/d9XCyhjo4JhkHF1d.bin", "ab542932f553e16be04d530ea2cddf1fbfc655d13074343d416bb76efaee86ae", 256000L),
+        BundleAssetFile("voices/qIxlZ7Ei8KvWlyQH.bin", "$repoBase/voices/qIxlZ7Ei8KvWlyQH.bin", "1b81d1228569972a7abeb81a854d34f18f37c1f6f7243a02b31c184308ebbae7", 256000L),
+        BundleAssetFile("voices/6PWnV0Nq4wu7RVBT.bin", "$repoBase/voices/6PWnV0Nq4wu7RVBT.bin", "f00756d86bcd873c0ab3c240a52a7470ac7f02e8cb12718e86d7563ecd9fa932", 256000L),
+        BundleAssetFile("voices/GgfEkEJtxZR7gnpy.bin", "$repoBase/voices/GgfEkEJtxZR7gnpy.bin", "ad1c36dc0e9a601ee13c75a418314263b7555ab44ee4428490c27c36d9b0ffa6", 256000L),
+        BundleAssetFile("voices/X6NceqF285Gr04gb.bin", "$repoBase/voices/X6NceqF285Gr04gb.bin", "58792454eab6b4f10235bec6f37c50794965ad60e24af349acaf784cdae3539b", 256000L),
+        BundleAssetFile("voices/YyKcxPG7iIgS3jsK.bin", "$repoBase/voices/YyKcxPG7iIgS3jsK.bin", "f73e14157996adc0b4269acbe3d5b6d7d069e814452edd811686aaa913090af4", 256000L),
+        BundleAssetFile("voices/xPDpsV3F592srkjA.bin", "$repoBase/voices/xPDpsV3F592srkjA.bin", "912924e4e01b22611359e2410242a97b8144dc7b7303f848e7bfce766f720d01", 256000L),
+        BundleAssetFile("voices/nOykTmcH9ydsGGIc.bin", "$repoBase/voices/nOykTmcH9ydsGGIc.bin", "a722d2c1add8deb449126e573cd07a09d5412df62fc171f71ec9121a46819323", 256000L),
+        BundleAssetFile("voices/NIWoEurJHMJjyUTe.bin", "$repoBase/voices/NIWoEurJHMJjyUTe.bin", "9a1eab420fa3bc69962fe9db70a256eeb0ebad7f37a90acb6eb001e106227038", 256000L),
+        BundleAssetFile("voices/gSgG5Tor0GPEnqzC.bin", "$repoBase/voices/gSgG5Tor0GPEnqzC.bin", "7d092280b59854b57ca6bd8775203dd9bd54b09983bcc9975cc4bdfb2488ded7", 256000L)
     )
 
     fun modelCatalog(): List<ModelBundleSpec> = listOf(
@@ -3103,6 +3160,97 @@ object PurrDefaultPresets {
                 BundleAssetFile("onnx/mimi_decoder.onnx", "https://huggingface.co/onnx-community/phonon-31m-en-ONNX/resolve/main/onnx/mimi_decoder.onnx", "3a33403772d285ac77279b61902e836c1ef031568548f83831f04da889a457f8", 33479L),
                 BundleAssetFile("onnx/mimi_decoder.onnx_data", "https://huggingface.co/onnx-community/phonon-31m-en-ONNX/resolve/main/onnx/mimi_decoder.onnx_data", "35c735bfde62100182ee84747135515612c960f9b54e74233d44a9b509e4128e", 43670480L),
                 BundleAssetFile("tokenizer.json", "https://huggingface.co/onnx-community/phonon-31m-en-ONNX/resolve/main/tokenizer.json", "", 169734L)
+            ),
+            isSubCartridge = true,
+            parentCartridgeId = "rom_phonon_31m",
+            category = CartridgeCategory.TTS,
+            releaseOrder = 17
+        ),
+        // ✨ PHONON SMALL TIERS (2026-12-17): Gradium's Dec-15 open-source small Phonon models.
+        // Same 8-frame loop contract as ROM-17 — head count differs (13M=6, 6.8M=4, 4.5M=4,
+        // engine reads it from the graph) and 4.5M voices are a weight-baked table (SUB-17D).
+        // Weights CC BY-NC 4.0; the 16 shared voices stay Apache-2.0.
+        ModelBundleSpec(
+            id = "sub_phonon_13m",
+            romCode = "SUB-17B",
+            badge = "PHONON_13M",
+            accentHex = 0xFFFF79C6,
+            name = "PHONON_13M_EN",
+            subtitle = "Gradium Phonon 13.3M Q4 Flow-LM + Mimi 24kHz • 16 Shared Voices (+29 MB)",
+            description = "Optional small flagship for ROM-17: Phonon 13.3M (6 layers, 384-wide, one-call flow head) beats the 31M on hard sentences (WER 1.83% vs 2.08%, Elo 1563 vs 1512) at a fraction of the compute. Shares the 16 ROM-17 voice latents byte-for-byte. Weights CC BY-NC 4.0.",
+            backend = BackendType.ONNX_NATIVE,
+            downloadUrl = "https://huggingface.co/onnx-community/phonon-13.3m-en-ONNX/resolve/main/onnx/model_q4.onnx_data",
+            fileName = "onnx/model_q4.onnx_data",
+            expectedSha256 = "740137cd009d900704930fd97e84a575759ebd654c1daf096de19fcc97b6bb2e",
+            approximateSizeMb = 29,
+            isArchiveTarBz2 = false,
+            hardwareAccelNote = "Gradium Phonon 13.3M Q4 + Mimi FP32 ONNX • 24kHz • CC BY-NC 4.0",
+            unlocksSummary = "UNLOCKS: Phonon 13M tier — 16 shared voices, faster & more accurate than 31M.",
+            extraAssets = listOf(
+                BundleAssetFile("onnx/model_q4.onnx", "https://huggingface.co/onnx-community/phonon-13.3m-en-ONNX/resolve/main/onnx/model_q4.onnx", "665d9f28d62bcca5f90897620dee653d551b08e42c31fc5191b1f18f74051abd", 226410L),
+                BundleAssetFile("onnx/mimi_decoder.onnx", "https://huggingface.co/onnx-community/phonon-13.3m-en-ONNX/resolve/main/onnx/mimi_decoder.onnx", "a3030a0deef86d4d073e2a7038f03de5cea48ddf29271f9818fce52f1670e228", 10909276L),
+                BundleAssetFile("tokenizer.json", "https://huggingface.co/onnx-community/phonon-13.3m-en-ONNX/resolve/main/tokenizer.json", "", 275562L)
+            ) + phononSharedVoiceAssets("https://huggingface.co/onnx-community/phonon-13.3m-en-ONNX/resolve/main"),
+            isSubCartridge = true,
+            parentCartridgeId = "rom_phonon_31m",
+            category = CartridgeCategory.TTS,
+            releaseOrder = 17
+        ),
+        ModelBundleSpec(
+            id = "sub_phonon_68m",
+            romCode = "SUB-17C",
+            badge = "PHONON_68M",
+            accentHex = 0xFFFF79C6,
+            name = "PHONON_68M_EN",
+            subtitle = "Gradium Phonon 6.8M Q4 Flow-LM + Mimi 24kHz • 16 Shared Voices (+23 MB)",
+            description = "Optional featherweight tier for ROM-17: Phonon 6.8M (6 layers, 256-wide, one-call flow head) with the 2.7M Mimi decoder — ~9x real-time on laptop CPU. Shares the 16 ROM-17 voice latents byte-for-byte. Weights CC BY-NC 4.0.",
+            backend = BackendType.ONNX_NATIVE,
+            downloadUrl = "https://huggingface.co/onnx-community/phonon-6.8m-en-ONNX/resolve/main/onnx/model_q4.onnx_data",
+            fileName = "onnx/model_q4.onnx_data",
+            expectedSha256 = "4ffe0b7baf2adc7c7c735460d0075d24ff6f382159fc117fe746e8031f38df21",
+            approximateSizeMb = 23,
+            isArchiveTarBz2 = false,
+            hardwareAccelNote = "Gradium Phonon 6.8M Q4 + Mimi FP32 ONNX • 24kHz • CC BY-NC 4.0",
+            unlocksSummary = "UNLOCKS: Phonon 6.8M tier — 16 shared voices at featherweight speed.",
+            extraAssets = listOf(
+                BundleAssetFile("onnx/model_q4.onnx", "https://huggingface.co/onnx-community/phonon-6.8m-en-ONNX/resolve/main/onnx/model_q4.onnx", "c2cd98fc13d2ed8894c8332f77c7174595b6a7b7bb37f0ea2d9d456166a24ed9", 228225L),
+                BundleAssetFile("onnx/mimi_decoder.onnx", "https://huggingface.co/onnx-community/phonon-6.8m-en-ONNX/resolve/main/onnx/mimi_decoder.onnx", "a3030a0deef86d4d073e2a7038f03de5cea48ddf29271f9818fce52f1670e228", 10909276L),
+                BundleAssetFile("tokenizer.json", "https://huggingface.co/onnx-community/phonon-6.8m-en-ONNX/resolve/main/tokenizer.json", "", 275562L)
+            ) + phononSharedVoiceAssets("https://huggingface.co/onnx-community/phonon-6.8m-en-ONNX/resolve/main"),
+            isSubCartridge = true,
+            parentCartridgeId = "rom_phonon_31m",
+            category = CartridgeCategory.TTS,
+            releaseOrder = 17
+        ),
+        ModelBundleSpec(
+            id = "sub_phonon_45m",
+            romCode = "SUB-17D",
+            badge = "PHONON_45M",
+            accentHex = 0xFFFF79C6,
+            name = "PHONON_45M_EN",
+            subtitle = "Gradium Phonon 4.5M Q4 + Mimi 24kHz • 9 Built-in Voices (+29 MB)",
+            description = "Optional ultra-light tier for ROM-17: Phonon 4.5M (6 layers, 256-wide) with 9 voices baked into the weights — audio_prompt_latents carries ONE float = voice-table index from the 4-byte voices/<name>.bin stubs. ~10x real-time on laptop CPU. Weights CC BY-NC 4.0.",
+            backend = BackendType.ONNX_NATIVE,
+            downloadUrl = "https://huggingface.co/onnx-community/phonon-4.5m-en-9voices-ONNX/resolve/main/onnx/model_q4.onnx_data",
+            fileName = "onnx/model_q4.onnx_data",
+            expectedSha256 = "7ae3b6faa58393b752a6fa9e6908251a8c944fc2eef1dc105de2b96c1fd3acf4",
+            approximateSizeMb = 29,
+            isArchiveTarBz2 = false,
+            hardwareAccelNote = "Gradium Phonon 4.5M Q4 + Mimi FP32 ONNX • 24kHz • CC BY-NC 4.0",
+            unlocksSummary = "UNLOCKS: Phonon 4.5M ultralight tier — 9 built-in English voices, no voice downloads.",
+            extraAssets = listOf(
+                BundleAssetFile("onnx/model_q4.onnx", "https://huggingface.co/onnx-community/phonon-4.5m-en-9voices-ONNX/resolve/main/onnx/model_q4.onnx", "448056cc15bbad570c0c5bb48a2b668b2314da363cb43604a7e4d39903fb0563", 212456L),
+                BundleAssetFile("onnx/mimi_decoder.onnx", "https://huggingface.co/onnx-community/phonon-4.5m-en-9voices-ONNX/resolve/main/onnx/mimi_decoder.onnx", "102ffca018c566cb135847b0d4090cf8b15208f9cc82edb00b5d89713b38af4e", 10909276L),
+                BundleAssetFile("tokenizer.json", "https://huggingface.co/onnx-community/phonon-4.5m-en-9voices-ONNX/resolve/main/tokenizer.json", "", 277974L),
+                BundleAssetFile("voices/harper.bin", "https://huggingface.co/onnx-community/phonon-4.5m-en-9voices-ONNX/resolve/main/voices/harper.bin", "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119", 4L),
+                BundleAssetFile("voices/tilly.bin", "https://huggingface.co/onnx-community/phonon-4.5m-en-9voices-ONNX/resolve/main/voices/tilly.bin", "e00e5eb9444182f352323374ef4e08ebcb784725fdd4fd612d7730540b3e0c8c", 4L),
+                BundleAssetFile("voices/sterling.bin", "https://huggingface.co/onnx-community/phonon-4.5m-en-9voices-ONNX/resolve/main/voices/sterling.bin", "d88c86f15bbea365d658ad95a81d45367c465f7af6f7264fb077f01747ddc77d", 4L),
+                BundleAssetFile("voices/marlowe.bin", "https://huggingface.co/onnx-community/phonon-4.5m-en-9voices-ONNX/resolve/main/voices/marlowe.bin", "ea2845900b5856c9bf354b1aa9761b5aa6888e5ed61738fe9579ca42bc0f6054", 4L),
+                BundleAssetFile("voices/reuben.bin", "https://huggingface.co/onnx-community/phonon-4.5m-en-9voices-ONNX/resolve/main/voices/reuben.bin", "4f4b9b7d8b86633e2824e2f439819357b0cd010ab410ea1a691b12c5f94e91e0", 4L),
+                BundleAssetFile("voices/brooklyn.bin", "https://huggingface.co/onnx-community/phonon-4.5m-en-9voices-ONNX/resolve/main/voices/brooklyn.bin", "fca31f1667a6aa1bba12fca4e4ea1becd503379d80da3213af07f6cc5702828d", 4L),
+                BundleAssetFile("voices/freya.bin", "https://huggingface.co/onnx-community/phonon-4.5m-en-9voices-ONNX/resolve/main/voices/freya.bin", "fedcca07b1ccdacce623cb6d8afdeed0314e8508d763e228871f18d4e0ebb7c4", 4L),
+                BundleAssetFile("voices/russell.bin", "https://huggingface.co/onnx-community/phonon-4.5m-en-9voices-ONNX/resolve/main/voices/russell.bin", "ee0a6628f97214b7ef5d15c54388ea478862369e517aa4ef4593aea18c3ff618", 4L),
+                BundleAssetFile("voices/toby.bin", "https://huggingface.co/onnx-community/phonon-4.5m-en-9voices-ONNX/resolve/main/voices/toby.bin", "03e3c2420f5066a5fa6e36735ed8cc4f6a251046263e1a6024f009deeee3b952", 4L)
             ),
             isSubCartridge = true,
             parentCartridgeId = "rom_phonon_31m",

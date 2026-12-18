@@ -1129,7 +1129,7 @@ fun ModelCatalogTab(
                                 "rom_coqui_vits" -> "COQUI VITS LJSPEECH PACKS (${childSubs.size})"
                                 "rom_meta_mms" -> "META MMS LANGUAGE PACKS (${childSubs.size})"
                                 "rom_mimic3_neural" -> "MIMIC3 LANGUAGE PACKS (${childSubs.size})"
-                                "rom_phonon_31m" -> "PHONON FP32 STUDIO UPGRADE (${childSubs.size})"
+                                "rom_phonon_31m" -> "PHONON SMALL TIERS & SUB-MODULES (${childSubs.size})"
                                 "tool_manga_dub_studio" -> "GEMMA 4 VISION CARTRIDGES (${childSubs.size})"
                                 "rom_mika_voice" -> "MIKA VOICE TIERS (3)"
                                 else -> "SUB-MODULES FOR ${spec.romCode} (${childSubs.size})"
@@ -1281,7 +1281,7 @@ fun ModelCatalogTab(
                                         "rom_coqui_vits" -> "// Install Coqui VCTK 109-Speaker Hub above OR standalone Coqui LJSpeech / Neon AI Studio below!"
                                         "rom_meta_mms" -> "// Install Meta MMS English above OR add Spanish, French & German language packs below!"
                                         "rom_mimic3_neural" -> "// Install Mycroft Mimic3 Spanish above OR add Korean KSS (ko-KR) below!"
-                                        "rom_phonon_31m" -> "// Install ROM-17 Phonon 31M Q4 (55MB, 16 voices) above; optionally add SUB-17A FP32 weights below!"
+                                        "rom_phonon_31m" -> "// Install ROM-17 Phonon 31M Q4 (55MB, 16 voices) above; add 13M (SUB-17B), 6.8M (SUB-17C), 4.5M (SUB-17D) tiers or FP32 below!"
                                         "rom_mika_voice" -> "// My voice tiers - engines download on demand and your stock Qwen voices stay exactly as you left them."
                                         else -> "// Expansion sub-cartridges for ${spec.romCode}:"
                                     }
@@ -1764,6 +1764,9 @@ private fun MikaTierChips(
         Triple(PurrDefaultPresets.MIKA_ENGINE_06B, PurrDefaultPresets.MIKA_PRIME_VOICE_ID, "MIKA // PRIME"),
         Triple(PurrDefaultPresets.MIKA_ENGINE_17B, PurrDefaultPresets.MIKA_MAX_VOICE_ID, "MIKA // MAX")
     )
+    // ✨ PHONON SMALL TIERS (2026-12-17): MIKA // LITE is COMING SOON — the pocket-6L
+    // bundle failed the ARM device gate (gibberish) and is being retrained on Phonon 13M.
+    val comingSoonEngines = setOf(PurrDefaultPresets.MIKA_ENGINE_LITE)
     tiers.forEach { (engineId, voiceId, label) ->
         val engineSpec = catalog.firstOrNull { it.id == engineId }
         val engineState = forgeState.modelStates[engineId]
@@ -1773,6 +1776,7 @@ private fun MikaTierChips(
             engineState?.state == DownloadState.EXTRACTING
         val failed = engineState?.state == DownloadState.FAILED
         val isActive = tierActive(voiceId)
+        val comingSoon = engineId in comingSoonEngines
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -1803,6 +1807,48 @@ private fun MikaTierChips(
                     fontSize = 9.sp
                 )
                 when {
+                    comingSoon -> Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(5.dp)
+                    ) {
+                        // ✨ PHONON SMALL TIERS (2026-12-17): no install button while retraining;
+                        // an old installed pocket bundle stays deletable so it can be swept.
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(4.dp))
+                                .background(MikaColors.MikaAmber.copy(alpha = 0.12f))
+                                .border(1.dp, MikaColors.MikaAmber.copy(alpha = 0.6f), RoundedCornerShape(4.dp))
+                                .padding(horizontal = 7.dp, vertical = 3.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = "COMING SOON",
+                                color = MikaColors.MikaAmber,
+                                fontFamily = FontFamily.Monospace,
+                                fontWeight = FontWeight.Black,
+                                fontSize = 8.5.sp
+                            )
+                        }
+                        if (installed) {
+                            Box(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(4.dp))
+                                    .background(MikaColors.DangerRed.copy(alpha = 0.10f))
+                                    .border(1.dp, MikaColors.DangerRed.copy(alpha = 0.5f), RoundedCornerShape(4.dp))
+                                    .clickable { engineSpec?.let { viewModel.deleteModelBundle(it) } }
+                                    .padding(horizontal = 7.dp, vertical = 3.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = "DEL",
+                                    color = MikaColors.DangerRed,
+                                    fontFamily = FontFamily.Monospace,
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 8.5.sp
+                                )
+                            }
+                        }
+                    }
                     isActive -> Row(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(4.dp)
@@ -1894,6 +1940,15 @@ private fun MikaTierChips(
                         onClick = { engineSpec?.let { viewModel.startModelDownload(it) } }
                     )
                 }
+            }
+            if (comingSoon) {
+                Text(
+                    text = "// Phonon 13M retrain in progress - MIKA // LITE returns with her Phonon voice.",
+                    color = MikaColors.MikaAmber.copy(alpha = 0.85f),
+                    fontFamily = FontFamily.Monospace,
+                    fontSize = 8.sp,
+                    lineHeight = 11.sp
+                )
             }
             if (busy) {
                 LinearProgressIndicator(

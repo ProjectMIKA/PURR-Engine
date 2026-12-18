@@ -780,3 +780,32 @@ Four stacked bugs, each hidden by the one before it. Burn all four in:
 - Layout note (NOT the bug): current-lib states are `[2,B,T,H,D]`, official `[2,B,H,T,D]`. The C++
   creates initial states from the graph's declared shapes and passes output->input opaquely, so
   axis order is self-consistent; CAPACITY is the killer.
+
+## v2.13 — PHONON SMALL TIERS (2026-12-17): SUB-17B/C/D + graph-driven shapes
+
+Gradium Dec-15 open-source small models (4.5M / 6.8M / 13.3M) landed as subs of ROM-17.
+13.3M beats 31M (WER 1.83% vs 2.08%, Elo 1563 vs 1512). Spike: `MIKA-Lab/purr-phonon-small`.
+
+- **One loop, four head counts**: KV heads 31M=8 · 13.3M=6 · 6.8M=4 · 4.5M=4 — engine reads
+  `past_key_values.0.key` shape dim[1] (`kvHeadCount`); 6 KV layers, audio 32, block 8, voice 512.
+  eos 4.0 + framesAfterEos (≤4 words → 3) confirmed in upstream generation_config; num_flow_steps 1.
+- **4.5M voice = weight-baked table**: `audio_prompt_latents` [1,1,1] = ONE float index
+  (`phononVoiceDim` from graph = 1). voices/<name>.bin = 4-byte f32 stubs (harper=0, tilly=1
+  default, sterling=2, marlowe=3, reuben=4, brooklyn=5, freya=6, russell=7, toby=8).
+- **Voices**: 13.3M/6.8M vendor the SAME 16 latents as 31M (sha-identical) → per-family prefixes
+  phonon13_/phonon68_/phonon45_ (requiredSubCartridgeId = the sub spec);
+  `phononSpecForVoice()` routes prefix → spec; `loadPhononSpeakerLatents(id, spec)`.
+- **Engine**: `ensurePhononLoadedLocked(spec)` per-family dirs (small tiers: single-file fp32
+  `mimi_decoder.onnx`; 31M keeps fp16 pair + fp32 studio); `phononActiveSpec` field (reset in
+  closeAll); `isPhononSpecInstalled(spec)`; dispatch by `phononSpecForVoice != null`.
+- **Specs** (parent rom_phonon_31m, onnx-community repos gated:false): sub_phonon_13m (SUB-17B,
+  29MB, sha 740137cd…) · sub_phonon_68m (SUB-17C, 23MB, sha 4ffe0b7b…) · sub_phonon_45m (SUB-17D,
+  29MB, sha 7ae3b6fa…); shared voice rows via `phononSharedVoiceAssets(repoBase)`.
+- **LICENSE**: weights CC BY-NC 4.0 (31M Apache-2.0 stays default); NOTICE §6 carries the
+  monetization boundary. Voices Apache-2.0.
+- **MIKA // LITE → COMING SOON**: MikaTierChips shows amber COMING SOON (no GET ENGINE; DEL if old
+  pocket bundle installed) — pocket-6L failed the ARM device gate; retrain rides Phonon 13M later.
+- **Phase 2 NEXT**: multilingual 40M (phonon-40m-{ar,nl,fi,hi,it,ja,ko,no,pl,sv}) — upstream
+  gated:auto, no ONNX → self-export on Colab (9L/512-wide, selective-quant, WER-gated), voices
+  safetensors→.bin, host on HF, per-language subs + language gate.
+

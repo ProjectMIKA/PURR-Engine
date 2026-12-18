@@ -1,3 +1,23 @@
+# 🌌 PURR-TTS v2.12.03 BETA // The Small Fleet
+
+> **BETA CHANNEL.** Stable stays at v2.11.2 and `releases/latest` never serves this build. This series (`2.12.XX`) graduates to stable **2.13**.
+
+### ✨ What's New since v2.12.02 BETA
+
+**⚡ Phonon got 5x smaller — and the whole fleet is in the bay.** Gradium open-sourced three new small Phonon models on Dec 15, and ROM-17 now carries all of them as sub-chips (one shared 16-voice set, byte-identical latents):
+- **SUB-17B Phonon 13M** (+29 MB) — beats the 31M on hard sentences (WER 1.83% vs 2.08%, Elo 1563 vs 1512) at ~1/3 the compute.
+- **SUB-17C Phonon 6.8M** (+23 MB) — featherweight, ~9× real-time.
+- **SUB-17D Phonon 4.5M** (+29 MB) — 9 built-in voices baked into the weights (no voice downloads, one-float voice-table index); ~10× real-time.
+
+Under the hood: the Phonon loader now reads KV head count and voice dim straight from the graph (31M=8 heads · 13M=6 · 6.8M=4 · 4.5M=4), so every tier rides the same 8-frame loop. **ROM-17's 31M (Apache-2.0) is unchanged.** The small-tier weights are CC BY-NC 4.0 — free features forever (NOTICE §6).
+
+**🎓 MIKA // LITE is COMING SOON.** The pocket-6L student spoke gibberish on ARM (device gate), so she's off the shelf while her retrain moves to the new Phonon 13M engine. Her chip shows a COMING SOON badge (old installs stay deletable); PRIME and MAX untouched.
+
+### 📦 Android APK Packages (Attached Below)
+- `PURR-Engine_V2.12.03_Android.apk`
+
+---
+
 # 🎓 PURR-TTS v2.12.02 BETA // The Student
 
 > **BETA CHANNEL.** Stable stays at v2.11.2 and `releases/latest` never serves this build. This series (`2.12.XX`) graduates to stable **2.13**.

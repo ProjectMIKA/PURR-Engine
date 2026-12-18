@@ -66,3 +66,16 @@ under the license; they describe what the license does not cover)
      `app/src/main/cpp/third_party/zonos1` via `scripts/fetch_zonos_sources.sh`; the
      model weights are downloaded at runtime by the user into app-private storage and
      remain governed by their upstream licenses.
+
+6. GRADIUM PHONON FAMILY WEIGHTS & VOICES (v2.13)
+   - Gradium Phonon 31M (gradium/phonon-31m-en; onnx-community/phonon-31m-en-ONNX
+     conversion, ROM-17): Apache License 2.0
+   - Gradium Phonon small tiers — 13.3M, 6.8M and 4.5M (gradium/phonon-13.3m-en,
+     gradium/phonon-6.8m-en, gradium/phonon-4.5m-en-9voices; onnx-community ONNX
+     conversions, SUB-17B / SUB-17C / SUB-17D): CC BY-NC 4.0 (non-commercial).
+     MONETIZATION BOUNDARY: the CC BY-NC bundles must never gate any paid or
+     monetized feature — they stay free-only, or are removed/swapped (Apache-2.0
+     31M or a commercial Gradium license) before any commercial tier ships.
+   - Gradium Phonon voice catalog (gradium/phonon-voices): Apache License 2.0
+   - The model weights are downloaded at runtime by the user into app-private
+     storage and remain governed by their upstream licenses.

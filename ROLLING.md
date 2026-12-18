@@ -1,26 +1,33 @@
 # ⏳ ROLLING — PURR-Engine
-updated: 2026-12-13 · task: PAUSED after device-gate FAIL on v2.12.02-beta — root cause FOUND, fix planned · full anatomy: HANDOFF #10 (top of HANDOFF.md)
+updated: 2026-12-17 · task: PHONON SMALL TIERS (SUB-17B/C/D) + LITE COMING SOON implemented on disk — verify PASSED · awaiting Master review → commit/push → CI · full anatomy: HANDOFF #11 (top of HANDOFF.md)
 
 ## ⏳ NOW
-v2.12.02-beta (vc72 · 6L distill rung-5000 · 88.6MB) SHIPPED → MASTER DEVICE GATE FAILED: "sounds like her but pure gibberish" = lm_main backbone emits garbage codes on ARM only (timbre path intact). x86 gate was genuinely green (7/7 · p7 7.15s · parity rtol 1e-4 · EOS floor float).
-ROOT CAUSE FOUND in our vendored clone: kyutai's quantization doctrine = SELECTIVE int8 — `pocket_tts/quantization.py` RECOMMENDED_CONFIG {"attention","ffn"} only · flow_net + Mimi decoder stay fp32 · WER-gated (scripts/evaluate_quantization.py). OUR 21 blanket ORT-dynamic-int8'd the ENTIRE flow_lm_main graph (4000-bin lookup table + text embeddings + all projections) — x86-lucky, ARM-fatal. The official bundle is device-clean BECAUSE of the selective strategy.
-COLAB TORN DOWN (sessions empty ✓) · all artifacts LOCAL · no Colab needed for the fix.
+- Phase 0 spike DONE (`MIKA-Lab/purr-phonon-small`): 4/4 ONNX bundles speak on the SAME 8-frame loop. KV heads 31M=8 / 13.3M=6 / 6.8M=4 / 4.5M=4 — read from the graph. 4.5M voice = ONE index float (stubs: harper=0 tilly=1(default) sterling=2 marlowe=3 reuben=4 brooklyn=5 freya=6 russell=7 toby=8). 16 shared voice .bins sha-identical 31M↔13M↔6.8M. eos 4.0 + framesAfterEos 1/3 + num_flow_steps 1 CONFIRMED in upstream generation_config. ~6–10x RT on laptop CPU. Seed-deterministic.
+- Phase 1 CODE (on disk, UNCOMMITTED): PurrModels — phonon13_/phonon68_ (16 each via phononSmallFamilyVoices) + phonon45_ (9) voices (requiredSubCartridgeId) · specs sub_phonon_13m (SUB-17B, 29MB) / sub_phonon_68m (SUB-17C, 23MB) / sub_phonon_45m (SUB-17D, 29MB) w/ pinned sha256 + phononSharedVoiceAssets(repoBase). OnnxRuntimeEngine — phononSpecForVoice/phononMountLabel, ensurePhononLoadedLocked(spec), graph-read kvHeadCount + phononVoiceDim, 45M index-voice path (PHONON45_VOICE_FILES), prefix dispatch, phononActiveSpec. ModelCatalogTab header/guide, TtsBackendRouter labels, PurrHeavyEnginesTest new test.
+- Phase 3 CODE (on disk): MikaTierChips — MIKA // LITE = amber COMING SOON (no GET ENGINE; DEL if old bundle installed; note "Phonon 13M retrain in progress").
+- NOTICE §6 GRADIUM PHONON (31M Apache-2.0 · small tiers CC BY-NC 4.0 + monetization boundary) · README hub line · skills purr-tts-engine §8 + purr-native-engine v2.13 appended.
+- verify_project.py PASSED (92 balanced Kotlin, 83 SHA bundles).
 
-## ▶ NEXT (resume in order)
-1. `27_selective_quantize.py`: enumerate flow_lm_main.onnx nodes → int8 ONLY attn+ffn matmuls (lookup/embeddings/EOS/projections fp32) — reuse 21 machinery + kyutai group doctrine.
-2. Rebuild rung-5000 bundle (decoder stays int8 this round — one variable) → x86 gate `24_echo_ab 7/7` + Whisper WER spot-check.
-3. v2.12.03-beta (vc73 · versionName 2.12.03 · TV stays 11 · LITE re-pin new sha) → tag-first → Master DEL/GET/test.
-4. Clean → graduate 2.13 (merge beta→main · vc74 · re-pin stable · releases/latest flips). Still bad → decoder→fp32 (doctrine) → lm_main-fp32 diagnostic → PRIME safety net.
-5. Optional parallel: Gemini research — csukuangfj/pocket-tts-onnx-export quantization approach + sherpa/ORT ARM node quirks (non-blocking; recipe already in hand).
+## ▶ NEXT (in order)
+1. Master review diff → commit + push main → CI `testDebugUnitTest` = the compile gate (no Gradle locally!) → fix-forward if red.
+2. Phase 2 MULTILINGUAL (Colab free CPU; invoke colab-engine FIRST): gated:auto 40m-<lang> repos need HF auth → selective-quant ONNX export (fp32 mimi + q4/selective-int8 lm, WER-gated) → voices safetensors→.bin + voices.jsonl → host public HF → 10 per-language subs under ROM-17 + language-gate wiring.
+3. Phase 4 release: version bump candidate 2.13 stable graduation (or 2.12.03-beta) · RELEASE_NOTES · tag-first + APK attach → Master device gate (13M voices · 6.8M · 4.5M index voices · one multilingual).
+4. SKILL_MAP audit log entry (next audit due ~42 skills).
+
+## 🅿️ PARKED (48h+)
+- 27_selective_quantize.py (pocket-6L ARM int8 fix) — fallback only; LITE retrain rides Phonon 13M (Master: training later).
+- Mika retrain on Phonon 13M (corpus mika_corpus_v3_qc 449 aligned lines ready) — after multilingual.
+- xn-ptts runtime evaluation (QNN NPU; also runs pocket checkpoints) — research.
+- PRIME promotion decision · 24L fp32 studio bundle retire-or-keep · Qwen lane P0/P1 · GachaSwipe §60B.
 
 ## 🧭 ANCHORS
-- artifacts: ~/mika-voice-build-cache/distill/{checkpoint_0000[2500..10000].pt ×4 · rung5000.safetensors · onnx_rung5000 · bundle_rung5000 · ship tar 88.6MB sha 1a4644e3 · progress.jsonl · args.yaml}
-- listen packs: ~/Downloads/mika-voice/echo_ab_rung{2500,5000,7500,10000}/index.html · trainer samples ~/Downloads/mika-voice/distill_harvest/samples (18)
-- pocket-tts clone @ e6d97d44: ~/mika-voice-build-cache/pocket-tts (quantization.py + evaluate_quantization.py = the doctrine)
+- spike lab: MIKA-Lab/purr-phonon-small/{scripts,models,out}; README = contract table + rerun cmds; pins out/sha_pins.txt (13.3m 740137cd data / 665d9f28 onnx / a3030a0d mimi; 6.8m 4ffe0b7b / c2cd98fc; 4.5m 7ae3b6fa / 448056cc / 102ffca0; tok13/68 79bc603c, tok45 36bc375e).
+- PURR files: PurrModels.kt (voices ~2140+, helper 2648, specs 3170–3259), OnnxRuntimeEngine.kt (consts 79–99, 45map 120–132, ensure 1567+, synth 1640–1910), ModelCatalogTab.kt (1132/1284, LITE 1767+/1810/1944), TtsBackendRouter.kt (516–519), PurrHeavyEnginesTest.kt (~434).
 - release: v2.12.02-beta live (APK + tar · releases/latest = v2.11.2) · logs: /tmp/{export20,quant21,gate24,ladder}.log
 - distill recipe: docs/mika-voice/colab/{26_distill_6l.py, mika_distill_6l.yaml} · qwen study (parked): docs/audit/qwen3-tts-perf-port-study.md
 
 ## ✅ DONE (max 8, newest first)
+- [2026-12-17 #11] Phonon small tiers: spike 4/4 speak · SUB-17B/C/D code + voices + pins · LITE COMING SOON · NOTICE/README/skills · verify PASSED (uncommitted)
 - [2026-12-13 #10] device gate FAILED → kyutai selective-quant doctrine found · handoffs written · session paused clean
 - [2026-12-12 #9e] v2.12.02-beta SHIPPED (release + APK + tar · vc72 · TV11 · verify PASSED · 13b7210)
 - [2026-12-12 #9d] ladder gated (rung 5000 wins p7 7.15s) · 4 listen packs · 13 tar-path fixed
