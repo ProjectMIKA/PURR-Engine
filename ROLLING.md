@@ -1,5 +1,5 @@
 # ⏳ ROLLING — PURR-Engine
-updated: 2026-12-17 · task: PHONON SMALL TIERS (SUB-17B/C/D) + LITE COMING SOON implemented on disk — verify PASSED · awaiting Master review → commit/push → CI · full anatomy: HANDOFF #11 (top of HANDOFF.md)
+updated: 2026-12-18 · task: v2.12.03-beta SHIPPED (commit d95fca5 · tag v2.12.03-beta · prerelease live · CI 3/3 GREEN · APK 134.77MB attached) — NEXT = Master device gate → Phase 2 multilingual · full anatomy: HANDOFF #11 (top of HANDOFF.md)
 
 ## ⏳ NOW
 - Phase 0 spike DONE (`MIKA-Lab/purr-phonon-small`): 4/4 ONNX bundles speak on the SAME 8-frame loop. KV heads 31M=8 / 13.3M=6 / 6.8M=4 / 4.5M=4 — read from the graph. 4.5M voice = ONE index float (stubs: harper=0 tilly=1(default) sterling=2 marlowe=3 reuben=4 brooklyn=5 freya=6 russell=7 toby=8). 16 shared voice .bins sha-identical 31M↔13M↔6.8M. eos 4.0 + framesAfterEos 1/3 + num_flow_steps 1 CONFIRMED in upstream generation_config. ~6–10x RT on laptop CPU. Seed-deterministic.
@@ -9,9 +9,9 @@ updated: 2026-12-17 · task: PHONON SMALL TIERS (SUB-17B/C/D) + LITE COMING SOON
 - verify_project.py PASSED (92 balanced Kotlin, 83 SHA bundles).
 
 ## ▶ NEXT (in order)
-1. Master review diff → commit + push main → CI `testDebugUnitTest` = the compile gate (no Gradle locally!) → fix-forward if red.
+1. WATCH CI runs (branch 50229193538 · tag 50229282379 + 50229287210) → green = compile gate + unit tests passed; tag run attaches `PURR-Engine_V2.12.03_Android.apk` to the v2.12.03-beta release. Red → fix-forward on beta → re-run. THEN Master device gate: install vc73 APK → ROM-17 drawer → SUB-17B/17C/17D GET ENGINE → voices + 4.5M built-ins → LITE chip shows COMING SOON.
 2. Phase 2 MULTILINGUAL (Colab free CPU; invoke colab-engine FIRST): gated:auto 40m-<lang> repos need HF auth → selective-quant ONNX export (fp32 mimi + q4/selective-int8 lm, WER-gated) → voices safetensors→.bin + voices.jsonl → host public HF → 10 per-language subs under ROM-17 + language-gate wiring.
-3. Phase 4 release: version bump candidate 2.13 stable graduation (or 2.12.03-beta) · RELEASE_NOTES · tag-first + APK attach → Master device gate (13M voices · 6.8M · 4.5M index voices · one multilingual).
+3. Phase 4 graduation: version bump 2.13 (vc74) · full-cycle RELEASE_NOTES · merge beta→main · tag-first + APK attach → Master device gate (13M voices · 6.8M · 4.5M index voices · one multilingual).
 4. SKILL_MAP audit log entry (next audit due ~42 skills).
 
 ## 🅿️ PARKED (48h+)
@@ -27,6 +27,7 @@ updated: 2026-12-17 · task: PHONON SMALL TIERS (SUB-17B/C/D) + LITE COMING SOON
 - distill recipe: docs/mika-voice/colab/{26_distill_6l.py, mika_distill_6l.yaml} · qwen study (parked): docs/audit/qwen3-tts-perf-port-study.md
 
 ## ✅ DONE (max 8, newest first)
+- [2026-12-18 #11b] v2.12.03-beta SHIPPED: commit d95fca5 · tag v2.12.03-beta · prerelease live · CI 3/3 GREEN (50229193538 branch 6m49s · tag 50229282379 + 50229287210) · APK 134.77MB attached · releases/latest stays v2.11.2 · vc73 · TV12 · awaiting device gate
 - [2026-12-17 #11] Phonon small tiers: spike 4/4 speak · SUB-17B/C/D code + voices + pins · LITE COMING SOON · NOTICE/README/skills · verify PASSED (uncommitted)
 - [2026-12-13 #10] device gate FAILED → kyutai selective-quant doctrine found · handoffs written · session paused clean
 - [2026-12-12 #9e] v2.12.02-beta SHIPPED (release + APK + tar · vc72 · TV11 · verify PASSED · 13b7210)
