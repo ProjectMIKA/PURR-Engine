@@ -1,7 +1,15 @@
 # ⏳ ROLLING — PURR-Engine
-updated: 2026-12-18 · task: v2.12.03-beta SHIPPED (commit d95fca5 · tag v2.12.03-beta · prerelease live · CI 3/3 GREEN · APK 134.77MB attached) — NEXT = Master device gate → Phase 2 multilingual · full anatomy: HANDOFF #11 (top of HANDOFF.md)
+updated: 2026-12-20 · task: NEW LANE — MIKA // LITE retrain on Phonon 13.3M (full finetune) · Phase A DONE · NEXT = Master gate-click → Colab T4 ladder · v2.12.03-beta device gate still pending · full anatomy: HANDOFF #11
 
-## ⏳ NOW
+## ▶ ACTIVE LANE (2026-12-20): MIKA // LITE retrain on Phonon 13.3M — full finetune
+- HOW: Phonon is native in transformers v5.27.0 (GradiumPhononTTSForConditionalGeneration, loss built in: LSD flow + eos 0.1 on precomputed labels). Lab: `MIKA-Lab/purr-mika-phonon-ft/` (prep_data.py · finetune.py · audition.py · contract_smoke.py; out/ gitignored; MIKA-Lab commit 824becc).
+- DATA DONE: out/data/{train.pt 449 items 59,231 frames · valid.pt 48 items 6,222} via eustlb/pocket-tts-audio-tokenizer (target latents (T,32)); voice = forged chip mika.bin → (125,512) constant prompt (variants: catalog / none).
+- CONTRACT PROVEN locally on the OPEN 31m stand-in (contract_smoke.py): loss 2.3422 + backward 145 grads. SCAR: repos ship legacy tokenizer.json (audio ids 4004-4006 → embed crash) + tokenizer.5.0.0.json (correct 4/5/6) — finetune.py asserts ids vs config.
+- HF ORG: `ProjectMIKA/mika-phonon-ft-internals` (private) created ✓ (fine-grained token "Mika Phanon Model", exec --env only, revoke after ship). Public model repo `mika-lite-phonon-13m` at Phase D. NEVER upload the corpus.
+- ▶ NEXT: Master clicks Agree&access on https://huggingface.co/gradium/phonon-13.3m-en (403 until then) → `colab new -s mika-phonon-ft --gpu T4` → smoke 50 steps → full ladder (lr 1e-5, batch 16, 5k steps, ckpt/500, latent-stats frozen) → audition packs → Master rung pick → ONNX export to the 8-frame loop + selective quant → spec `sub_mika_lite_phonon13`.
+- CU: balance 414.85 (2026-12-20). Est T4 ladder ~1-1.5h ≈ 1.5-2 CU. Local prep on AC (free).
+
+## ⏳ NOW (old lane — v2.12.03-beta)
 - Phase 0 spike DONE (`MIKA-Lab/purr-phonon-small`): 4/4 ONNX bundles speak on the SAME 8-frame loop. KV heads 31M=8 / 13.3M=6 / 6.8M=4 / 4.5M=4 — read from the graph. 4.5M voice = ONE index float (stubs: harper=0 tilly=1(default) sterling=2 marlowe=3 reuben=4 brooklyn=5 freya=6 russell=7 toby=8). 16 shared voice .bins sha-identical 31M↔13M↔6.8M. eos 4.0 + framesAfterEos 1/3 + num_flow_steps 1 CONFIRMED in upstream generation_config. ~6–10x RT on laptop CPU. Seed-deterministic.
 - Phase 1 CODE (on disk, UNCOMMITTED): PurrModels — phonon13_/phonon68_ (16 each via phononSmallFamilyVoices) + phonon45_ (9) voices (requiredSubCartridgeId) · specs sub_phonon_13m (SUB-17B, 29MB) / sub_phonon_68m (SUB-17C, 23MB) / sub_phonon_45m (SUB-17D, 29MB) w/ pinned sha256 + phononSharedVoiceAssets(repoBase). OnnxRuntimeEngine — phononSpecForVoice/phononMountLabel, ensurePhononLoadedLocked(spec), graph-read kvHeadCount + phononVoiceDim, 45M index-voice path (PHONON45_VOICE_FILES), prefix dispatch, phononActiveSpec. ModelCatalogTab header/guide, TtsBackendRouter labels, PurrHeavyEnginesTest new test.
 - Phase 3 CODE (on disk): MikaTierChips — MIKA // LITE = amber COMING SOON (no GET ENGINE; DEL if old bundle installed; note "Phonon 13M retrain in progress").
@@ -16,7 +24,7 @@ updated: 2026-12-18 · task: v2.12.03-beta SHIPPED (commit d95fca5 · tag v2.12.
 
 ## 🅿️ PARKED (48h+)
 - 27_selective_quantize.py (pocket-6L ARM int8 fix) — fallback only; LITE retrain rides Phonon 13M (Master: training later).
-- Mika retrain on Phonon 13M (corpus mika_corpus_v3_qc 449 aligned lines ready) — after multilingual.
+- ~~Mika retrain on Phonon 13M~~ → ACTIVE LANE 2026-12-20 (above).
 - xn-ptts runtime evaluation (QNN NPU; also runs pocket checkpoints) — research.
 - PRIME promotion decision · 24L fp32 studio bundle retire-or-keep · Qwen lane P0/P1 · GachaSwipe §60B.
 
