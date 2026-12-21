@@ -25,6 +25,7 @@ updated: 2026-12-21 · task: MIKA // LITE retrain v2 — breadth round: Stage 0 
 ## 🅿️ PARKED (48h+)
 - 27_selective_quantize.py (pocket-6L ARM int8 fix) — fallback only; LITE retrain rides Phonon 13M (Master: training later).
 - ~~Mika retrain on Phonon 13M~~ → ACTIVE LANE 2026-12-20 (above).
+- **MANNERISM INJECTION (parked, design DONE 2026-12-21)**: TTS middleware silently injects trained catgirl words (Nyaa/Mrrp/Mmm...) into the synthesis copy (rate-limited, seeded, MIKA-voice-gated) — see docs/mika-voice/mannerism_injection_notes.md · build AFTER the voice ships.
 - xn-ptts runtime evaluation (QNN NPU; also runs pocket checkpoints) — research.
 - PRIME promotion decision · 24L fp32 studio bundle retire-or-keep · Qwen lane P0/P1 · GachaSwipe §60B.
 
