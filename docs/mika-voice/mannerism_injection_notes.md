@@ -13,7 +13,7 @@ correctly wherever they appear in text.
   (KV-cache/history laws untouched).
 - WHAT: probabilistically insert trained mannerism words at safe slots:
   sentence-initial ("Nyaa, ..."), sentence-terminal ("..., nyaa."), or standalone
-  tail ("... Mrrp."). Vocabulary = ONLY words present in mannerisms.tsv.
+  tail ("... Mrow."). Vocabulary = ONLY words present in mannerisms.tsv.
 - GUARDS: rate-limit (<= 1 per utterance, ~10-20% of utterances, per-utterance
   cooldown), seeded/deterministic per utterance id (reproducible A/B),
   MIKA-voice-gated (rom_mika_voice cartridge only — other characters never nya),
