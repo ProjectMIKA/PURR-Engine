@@ -52,6 +52,15 @@ beta series jumps to **`2.12.XX`**, graduating to stable **`2.13`**. Grandfather
   re-attach it to the stable release and update the pinned URL + sha in
   `PurrModels.kt` (direct asset URLs from a prerelease work, but the stable release
   must stay self-contained).
+  **Guard test moves in the SAME commit (v2.13 scar, 2026-12-23)**: `PurrMikaModuleTest >
+  lite engine spec is pinned to the exported bundle` asserts the LITE `downloadUrl` host
+  release. The v2.13 graduation re-pin (v2.12.02-beta -> v2.13) tripped it in tag-CI (278
+  tests, 1 failed, APK never attached). Whenever a `downloadUrl` in PurrModels changes,
+  update that test in the same commit - it now asserts the stable `v2.13` path AND that the
+  pin contains no `-beta`. Recovery when tag-CI fails after publish: fix -> commit -> merge
+  main -> `git tag -f v2.13 <newsha>` -> `git push origin :refs/tags/v2.13` + re-push tag ->
+  release flips to DRAFT (scar) -> `gh release edit v2.13 --target <newsha> --draft=false
+  --latest` -> verify `releases/latest` -> new tag-CI attaches the APK.
 - **Beta release order (same scar, beta flavor)**: `gh release create vX.Y.0N-beta
   --target <full-sha> --prerelease --title ... --notes-file ...` FIRST, then
   `git push origin beta vX.Y.0N-beta` → tag-CI attaches the APK.

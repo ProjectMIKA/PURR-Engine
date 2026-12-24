@@ -1,5 +1,5 @@
 # ⏳ ROLLING — PURR-Engine
-updated: 2026-12-23 · task: ⏸️ LANE 1 SHELVED (home wifi) · LANE 2: v2.12.04-beta PUBLISHED (tag-CI 51508168192) · other: v2.12.03-beta device gate (Master)
+updated: 2026-12-23 · task: ⏸️ LANE 1 SHELVED (home wifi) · LANE 2: v2.13 STABLE SHIPPED (graduated 2.12.XX · CI green · APK+tar attached) · next: v2.13 device audition
 
 ## ⏸️ SHELVED LANE (resume on home wifi): MIKA // LITE phonon 13.3M retrain — v2.1 redo
 - v2 round INVALID: v4 inversion targets garbage @300 steps (610/1000 train items) → r2000 gibberish (default AND no prompt). Root cause + local replays: out/inv_v4test · scars: MIKA-Lab/purr-mika-phonon-ft/README.md §Scars 2026-12-22 · full record HANDOFF §SESSION 2026-12-22 #12.
@@ -8,13 +8,12 @@ updated: 2026-12-23 · task: ⏸️ LANE 1 SHELVED (home wifi) · LANE 2: v2.12.
 - ARTIFACTS: MIKA-Lab/purr-mika-phonon-ft/out/ (data_v2, rungs_v2/ckpt-2000, inv_v4test, diag_v2, listen_v2) · ~/Downloads/mika-voice/{corpus_v3,corpus_v4_raw} · /tmp/m13/* · whisper venv ~/mika-voice-build-cache/venv · HF internals ProjectMIKA/mika-phonon-ft-internals run1/ run2/ (both INVALID) · commits MIKA-Lab 93b70f0+f118765, PURR 792cd49.
 - housekeeping: HF token "Mika Phanon Model" leaked in chat logs — REVOKE after ship.
 
-## ▶ LANE 2 (2026-12-23): v2.12.04-beta PUBLISHED — tag-CI attaching APK (run 51508168192)
+## ▶ LANE 2 (2026-12-23): v2.13 STABLE SHIPPED — the 2.12.XX cycle graduated (docs push 7dc)
 - Master asks shipped in-place: PACING dial 0.70–1.45 → 0.50..2.50 (UI + transport clamp + 9 MangaDub coerces) · PurrProfile += narratorPitch/dialogueRateMultiplier/dialoguePitch/dialogueVolumeMultiplier (neutral defaults, serialization-safe) · scorer routes narrator mix (ACTION + SOFT narration — dead branch woken) vs dialogue mix · TtsForgeScreen: DualVoiceMixerSection (2 collapsible NARRATOR/DIALOGUE mixers, PACING/PITCH/VOLUME each + per-lane RESET) replaces shared split section · SimpleSliderRow deleted · vc73→74, versionName 2.12.04 · scorer tests updated + 4 new · purr-native-engine skill § synced.
-- SHIPPED 2e4b492 · tag-CI 51508168192 GREEN 22:27:43 · APK PURR-Engine_V2.12.04_Android.apk 134.77MB attached · stable endpoint v2.11.2 untouched. NEXT: Master device audition.
+- SHIPPED 2e4b492 (beta) · tag-CI 51508168192 GREEN 22:27:43 · APK PURR-Engine_V2.12.04_Android.apk 134.77MB attached.
+- GRADUATED v2.13 (Master decree): vc75 · versionName 2.13 · tutorial v14 + STABLE_2_13 card · RELEASE_NOTES full-cycle section · LITE tar re-attached to v2.13 + PurrModels pin re-targeted (sha unchanged 1a4644e3) · PurrMikaModuleTest guard updated to stable pin + no -beta law · beta→main ff d2177c8 → guard-test fix 6d70b69 (tag-CI 1 failed 278: lite pin test → tag moved, release re-published --latest) → tag-CI 51512631447 GREEN 23:02:54 · v2.13 release: APK 134.77MB + tar 88.6MB · releases/latest = v2.13. NEXT: Master device audition on v2.13.
 
-## ▶ OTHER LANE: PURR v2.12.03-beta — Master device gate pending (since Dec 18)
-- vc73 APK live (CI 3/3 green · tag prerelease · APK attached) → ROM-17 drawer → SUB-17B/17C/17D GET ENGINE → 13M/6.8M voices + 4.5M built-ins → LITE chip COMING SOON.
-- then: Phase 2 MULTILINGUAL 40M (invoke colab-engine first; gated repos need HF auth; self-export selective-quant WER-gated; 10 lang subs) · graduate 2.13 (merge beta→main, vc74) · SKILL_MAP audit (next due ~42).
+## ▶ AFTER AUDITION: Phase 2 MULTILINGUAL 40M (invoke colab-engine first; gated repos need HF auth; self-export selective-quant WER-gated; 10 lang subs) · SKILL_MAP audit (next due ~42) · phonon 13.3M retrain on home wifi (Lane 1).
 
 ## 🅿️ PARKED
 - mannerism injection middleware — design docs/mika-voice/mannerism_injection_notes.md; build AFTER voice ships · 27_selective_quantize.py fallback only · PRIME promotion (Qwen3 0.6B ICL clone = on-device safety net) · 24L fp32 studio bundle retire-or-keep · Qwen lane P0/P1 (§7 rulings) · xn-ptts QNN eval · Gemini research brief · GachaSwipe §60B dev OAuth.
@@ -24,6 +23,7 @@ updated: 2026-12-23 · task: ⏸️ LANE 1 SHELVED (home wifi) · LANE 2: v2.12.
 - PURR files (line numbers in HANDOFF #11): PurrModels.kt · OnnxRuntimeEngine.kt · ModelCatalogTab.kt · TtsBackendRouter.kt · PurrHeavyEnginesTest.kt.
 
 ## ✅ DONE (newest first)
+- [2026-12-23 #14] v2.13 STABLE SHIPPED (6d70b69 · tag-CI 51512631447 green · APK 134.77MB + LITE tar 88.6MB · latest endpoint · graduation: re-pin + guard test + draft-recovery scar)
 - [2026-12-23 #13] v2.12.04-beta PUBLISHED (2e4b492 · prerelease · CI 51508168192) — per-voice mix + 0.5x–2.5x dial
 - [2026-12-22 #12] v2 round invalid → root cause v4 inversion targets · QC-gate scar law · shelved for home wifi
 - [2026-12-18 #11b] v2.12.03-beta SHIPPED (d95fca5 · prerelease · CI 3/3 · APK 134.77MB · vc73 TV12) — awaiting device gate
