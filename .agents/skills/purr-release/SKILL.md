@@ -135,6 +135,21 @@ signing if no keystore exists. Never commit keystores (`.gitignore` covers `*.ke
   layer decodes escapes and mangles them into invalid Kotlin). Kotlin char literals for
   straight and curly quotes need NO escaping at all.
 
+- **v2.12.04 surrogate-pair scar (2026-12-23)**: the same gen-tooling law bites PYTHON too —
+  writing an emoji as a surrogate PAIR (ud83c/udfa7 halves in a Python string) is invalid
+  UTF-8: `io.open(...,'w').write()` throws `UnicodeEncodeError: surrogates not allowed`
+  MID-WRITE, leaving the target .kt file TRUNCATED (verify_project then fails
+  "missing or invalid package declaration"). Recovery: `git checkout -- <file>` (the write
+  never got committed) and re-apply. ALWAYS build emojis with `chr(0x1F3A7)` /
+  `🎧` (full codepoint), never surrogate halves, never backslash escapes.
+- **v2.12.04 release-order refinement (2026-12-23)**: `gh release create --target <sha>`
+  422s with "target_commitish is invalid" when the commit is not on the remote yet — the
+  beta order that works: (1) `git push origin beta` (branch only — no tag, no CI fire),
+  (2) `gh release create vX.Y.0N-beta --target <full-sha> --prerelease --notes-file`,
+  (3) `git tag vX.Y.0N-beta <sha>` + `git push origin vX.Y.0N-beta` (the release API
+  already minted the remote tag at the exact sha; the local tag push is a verified no-op
+  and the tag-push event is what feeds tag-CI). ls-remote the tag == sha before walking away.
+
 - **v2.10.0 tag-CI 429 scar (2026-12-05)**: the `Fetch Prebuilt sherpa-onnx Android JNI AAR`
   step died twice with `curl: (22) HTTP 429` - GitHub rate-limited the unauthenticated release-asset
   download after three heavy CI runs in one hour. It is INFRA, not code: the green main-run
