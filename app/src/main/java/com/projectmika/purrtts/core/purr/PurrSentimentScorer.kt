@@ -196,15 +196,28 @@ object PurrSentimentScorer {
             }
         }
 
-        if (role == SegmentRole.ACTION || (role == SegmentRole.NARRATION && profile.actionHandlingMode == ActionHandlingMode.NARRATE_SOFT)) {
-            if (role == SegmentRole.ACTION) {
-                rate *= profile.narrationRateMultiplier
-                volume *= profile.narrationVolumeMultiplier
-            }
+        // ✨ PER-VOICE MIX (v2.12.04): the narrator mix (pacing / pitch / volume trims)
+        // rides the narrator voice lanes — ACTION blocks plus SOFT narration prose — while
+        // every other lane (dialogue, plain narration) rides the dialogue mix. Defaults are
+        // neutral (1.0), so legacy profiles are byte-identical. v2.12.04 also wakes the dead
+        // NARRATE_SOFT branch: the mode promises "softer and slower narrator prose" and now
+        // actually delivers it instead of silently dropping through.
+        val useNarratorMix = role == SegmentRole.ACTION ||
+            (role == SegmentRole.NARRATION && profile.actionHandlingMode == ActionHandlingMode.NARRATE_SOFT)
+        if (useNarratorMix) {
+            rate *= profile.narrationRateMultiplier
+            pitch *= profile.narratorPitch
+            volume *= profile.narrationVolumeMultiplier
+        } else {
+            rate *= profile.dialogueRateMultiplier
+            pitch *= profile.dialoguePitch
+            volume *= profile.dialogueVolumeMultiplier
         }
 
         return ProsodyModulation(
-            speakingRate = rate.coerceIn(0.65f, 1.50f),
+            // v2.12.04: the PACING dial now spans 0.50x .. 2.50x (was 0.70x..1.45x in the UI
+            // and clamped to 0.65..1.50 here) — the transport bound follows the dial.
+            speakingRate = rate.coerceIn(0.50f, 2.50f),
             pitch = pitch.coerceIn(0.88f, 1.12f),
             volumeGain = volume.coerceIn(0.30f, 1.25f)
         )

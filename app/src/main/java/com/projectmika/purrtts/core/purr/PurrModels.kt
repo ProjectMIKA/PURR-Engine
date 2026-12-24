@@ -721,6 +721,16 @@ data class PurrProfile(
     val narrationRateMultiplier: Float = 0.92f,
     val baseSpeed: Float = 1.0f,
     val basePitch: Float = 1.0f,
+    // ✨ PER-VOICE MIX (v2.12.04): with DUAL_VOICE_SPLIT on, the narrator and dialogue
+    // voices are independent instruments — each lane gets its own PACING / PITCH / VOLUME
+    // trim through the DUAL_VOICE_MIXER (TtsForgeScreen). narrationRateMultiplier /
+    // narrationVolumeMultiplier keep their serialized names (they ARE the narrator lane's
+    // pacing & volume); the dialogue lane rides the four fields below. All defaults are
+    // neutral, so legacy saved profiles sound byte-identical after the upgrade.
+    val narratorPitch: Float = 1.0f,
+    val dialogueRateMultiplier: Float = 1.0f,
+    val dialoguePitch: Float = 1.0f,
+    val dialogueVolumeMultiplier: Float = 1.0f,
     // ✨ THREE-WAY TEXT BENDER (v1.8.3): slang / honorifics / stutters are independently
     // toggleable so each can carry its own default per vibe preset. On flagship neural voices
     // ONLY slang survives Neural Pure (pronunciation aid); honorifics & stutters are

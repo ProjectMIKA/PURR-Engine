@@ -17,7 +17,7 @@ package com.projectmika.purrtts.core.purr
 // ✨ THE EVERY-RELEASE LAW (v2.10.1): this bump IS the in-app update changelog - returning
 // users get the VERSION_PATCHNOTES popup exactly once per bump. Never ship a release
 // without refreshing [PURR_WHATS_NEW] and bumping this number.
-const val TUTORIAL_VERSION = 12
+const val TUTORIAL_VERSION = 13
 
 const val PURR_REPO_URL = "https://github.com/ProjectMIKA/PURR-Engine"
 const val PURR_KOFI_URL = "https://ko-fi.com/projectmika"
@@ -100,6 +100,21 @@ val PURR_TUTORIAL_STEPS: List<PurrTutorialStep> = listOf(
 )
 
 val PURR_WHATS_NEW: List<PurrWhatsNewEntry> = listOf(
+    // ✨ v2.12.04 BETA (2026-12-23): THE FULL DIAL — pacing without a leash + per-voice mixers.
+    PurrWhatsNewEntry(
+        id = "PACING_FULL_RANGE",
+        iconGlyph = "🎧",
+        colorHex = 0xFF00E5FF,
+        title = "VOICE_MIX // THE_FULL_DIAL",
+        body = "The pacing dial broke its leash: 0.50x to 2.50x, full stop. Half-speed bedtime stories, chipmunk-speed chaos, everything between - and the engine honors every step of it, including inside Manga Dub. The transport clamp used to quietly grab the dial back past 1.50x; not anymore."
+    ),
+    PurrWhatsNewEntry(
+        id = "DUAL_VOICE_MIXER",
+        iconGlyph = "🎭",
+        colorHex = 0xFFB533FF,
+        title = "DUAL_VOICE // THE_PER_VOICE_MIX",
+        body = "Split Narrator & Dialogue Voices just got a real mixing desk: each voice wears its own collapsible mixer with PACING, PITCH and VOLUME - plus a one-tap reset per voice (narrator returns to her designed soft 0.92x, dialogue to full neutral). Bonus surgery: SOFT narration prose was silently skipping the narrator softness - the dead branch is awake, narration now actually reads softer and slower."
+    ),
     // ✨ v2.12.03 BETA (2026-12-17): THE SMALL FLEET — Gradium's three mini Phonon tiers.
     PurrWhatsNewEntry(
         id = "PHONON_SMALL_FLEET",

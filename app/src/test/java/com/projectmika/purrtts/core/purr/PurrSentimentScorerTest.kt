@@ -233,11 +233,14 @@ class PurrSentimentScorerTest {
 
     @Test
     fun `prosody outputs coerce into safe transport bounds`() {
+        // v2.12.04: the transport bound follows the 0.50x..2.50x PACING dial on BOTH lanes.
         val wildProfile = defaultProfile.copy(
             baseSpeed = 1.0f,
             basePitch = 1.0f,
             narrationRateMultiplier = 4.0f,
+            dialogueRateMultiplier = 4.0f,
             narrationVolumeMultiplier = 4.0f,
+            dialogueVolumeMultiplier = 4.0f,
             sentimentConfig = SentimentCurveConfig(
                 enabled = true,
                 toneOverride = ArchetypeTone.AUTO,
@@ -246,14 +249,76 @@ class PurrSentimentScorerTest {
             )
         )
         val angry = PurrSentimentScorer.score("hate baka", ArchetypeTone.AUTO)
-        val mod = PurrSentimentScorer.computeProsodyModulation(angry, wildProfile, SegmentRole.ACTION)
+        val narratorMod = PurrSentimentScorer.computeProsodyModulation(angry, wildProfile, SegmentRole.ACTION)
+        val dialogueMod = PurrSentimentScorer.computeProsodyModulation(angry, wildProfile, SegmentRole.DIALOGUE)
 
-        assertTrue(mod.speakingRate in 0.65f..1.50f)
-        assertTrue(mod.pitch in 0.88f..1.12f)
-        assertTrue(mod.volumeGain in 0.30f..1.25f)
-        assertEquals(1.50f, mod.speakingRate, 0.0001f)
-        assertEquals(1.12f, mod.pitch, 0.0001f)
-        assertEquals(1.25f, mod.volumeGain, 0.0001f)
+        for (mod in listOf(narratorMod, dialogueMod)) {
+            assertTrue(mod.speakingRate in 0.50f..2.50f)
+            assertTrue(mod.pitch in 0.88f..1.12f)
+            assertTrue(mod.volumeGain in 0.30f..1.25f)
+            assertEquals(2.50f, mod.speakingRate, 0.0001f)
+            assertEquals(1.12f, mod.pitch, 0.0001f)
+            assertEquals(1.25f, mod.volumeGain, 0.0001f)
+        }
+    }
+
+    // ---------- Per-voice mix (v2.12.04) ----------
+
+    @Test
+    fun `dialogue voice mix trims ride dialogue segments`() {
+        val mixed = defaultProfile.copy(
+            dialogueRateMultiplier = 2.0f,
+            dialoguePitch = 1.06f,
+            dialogueVolumeMultiplier = 0.90f
+        )
+        val sentiment = PurrSentimentScorer.score("anything", ArchetypeTone.NORMAL)
+        val mod = PurrSentimentScorer.computeProsodyModulation(sentiment, mixed, SegmentRole.DIALOGUE)
+
+        assertEquals(2.0f, mod.speakingRate, 0.0001f)
+        assertEquals(1.06f, mod.pitch, 0.0001f)
+        assertEquals(0.90f, mod.volumeGain, 0.0001f)
+    }
+
+    @Test
+    fun `narrator pitch rides action blocks without touching dialogue`() {
+        val mixed = defaultProfile.copy(narratorPitch = 1.04f)
+        val sentiment = PurrSentimentScorer.score("anything", ArchetypeTone.NORMAL)
+
+        val actionMod = PurrSentimentScorer.computeProsodyModulation(sentiment, mixed, SegmentRole.ACTION)
+        val dialogueMod = PurrSentimentScorer.computeProsodyModulation(sentiment, mixed, SegmentRole.DIALOGUE)
+
+        assertEquals(1.04f, actionMod.pitch, 0.0001f)
+        assertEquals(1.0f, dialogueMod.pitch, 0.0001f)
+    }
+
+    @Test
+    fun `soft narration prose now rides the narrator mix`() {
+        // v2.12.04: the dead NARRATE_SOFT branch woke up — soft narration prose gets the
+        // narrator pacing/volume trims (the mode description always promised this).
+        val profile = defaultProfile.copy(
+            actionHandlingMode = ActionHandlingMode.NARRATE_SOFT,
+            narrationRateMultiplier = 0.92f,
+            narrationVolumeMultiplier = 0.78f
+        )
+        val sentiment = PurrSentimentScorer.score("anything", ArchetypeTone.NORMAL)
+        val mod = PurrSentimentScorer.computeProsodyModulation(sentiment, profile, SegmentRole.NARRATION)
+
+        assertEquals(0.92f, mod.speakingRate, 0.0001f)
+        assertEquals(0.78f, mod.volumeGain, 0.0001f)
+    }
+
+    @Test
+    fun `pacing dial extremes 0_5x and 2_5x survive transport coercion`() {
+        val sentiment = PurrSentimentScorer.score("anything", ArchetypeTone.NORMAL)
+        val slow = PurrSentimentScorer.computeProsodyModulation(
+            sentiment, defaultProfile.copy(baseSpeed = 0.5f), SegmentRole.DIALOGUE
+        )
+        val fast = PurrSentimentScorer.computeProsodyModulation(
+            sentiment, defaultProfile.copy(baseSpeed = 2.5f), SegmentRole.DIALOGUE
+        )
+
+        assertEquals(0.5f, slow.speakingRate, 0.0001f)
+        assertEquals(2.5f, fast.speakingRate, 0.0001f)
     }
 
     @Test

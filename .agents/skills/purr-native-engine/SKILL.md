@@ -43,8 +43,12 @@ contracts, and scars. GachaSwipe = behavioral origin; keep parity when porting.
 - **PITCH-LOCK LAW**: when `basePitch ≈ 1.0`, archetype pace overrides may slow rate but must NOT
   touch pitch (guarded by `pitchOffsetAllowed = basePitch !in 0.995..1.005`). ROBOT pins
   rate 0.98/pitch 1.0; KUUDERE 0.97; YANDERE ≤ 0.94; DOMINANT_LOVE ≤ 0.95.
-- ACTION chunks multiply rate by `narrationRateMultiplier` (0.92) and volume by
-  `narrationVolumeMultiplier` (0.78).
+- PER-VOICE MIX (v2.12.04): the narrator mix (rate `narrationRateMultiplier` 0.92,
+  pitch `narratorPitch` 1.0, volume `narrationVolumeMultiplier` 0.78) rides ACTION blocks
+  AND SOFT narration prose (the old dead NARRATE_SOFT branch now applies it); every other
+  lane rides the dialogue mix (`dialogueRateMultiplier`/`dialoguePitch`/
+  `dialogueVolumeMultiplier`, all neutral 1.0 defaults). Transport clamp follows the
+  0.50x..2.50x PACING dial; pitch stays 0.88..1.12, volumeGain 0.30..1.25.
 
 ## DSP rack (`PurrDspProcessor`, all 24kHz mono float32)
 - Order: 25ms anti-pop fade-in → 120ms exponential sentence tail taper → (only if EQ/effect

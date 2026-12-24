@@ -736,8 +736,7 @@ fun TtsForgeScreen(
 
                                             VoicePacingPitchSection(
                                                 activeProfile = activeProfile,
-                                                viewModel = viewModel,
-                                                includeNarratorMultipliers = false
+                                                viewModel = viewModel
                                             )
                                         }
                                     }
@@ -860,10 +859,10 @@ fun TtsForgeScreen(
                                                     color = MikaColors.NeonPurple.copy(alpha = 0.25f)
                                                 )
 
-                                                VoicePacingPitchSection(
+                                                // v2.12.04 PER-VOICE MIX: one collapsible mixer per voice
+                                                DualVoiceMixerSection(
                                                     activeProfile = activeProfile,
-                                                    viewModel = viewModel,
-                                                    includeNarratorMultipliers = true
+                                                    viewModel = viewModel
                                                 )
                                             }
                                         }
@@ -1375,8 +1374,7 @@ private fun EngineDropdownSelector(
 @Composable
 private fun VoicePacingPitchSection(
     activeProfile: PurrProfile,
-    viewModel: TtsForgeViewModel,
-    includeNarratorMultipliers: Boolean
+    viewModel: TtsForgeViewModel
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(
@@ -1398,12 +1396,7 @@ private fun VoicePacingPitchSection(
                 leadingIcon = CyberIconType.REFRESH,
                 onClick = {
                     viewModel.updateActiveProfile {
-                        it.copy(
-                            baseSpeed = 1.0f,
-                            basePitch = 1.0f,
-                            narrationRateMultiplier = 0.94f,
-                            narrationVolumeMultiplier = 0.80f
-                        )
+                        it.copy(baseSpeed = 1.0f, basePitch = 1.0f)
                     }
                 }
             )
@@ -1414,7 +1407,8 @@ private fun VoicePacingPitchSection(
             icon = CyberIconType.SPEED_GAUGE,
             valueText = "${"%.2f".format(activeProfile.baseSpeed)}x",
             value = activeProfile.baseSpeed,
-            range = 0.70f..1.45f,
+            // v2.12.04: full-range dial — half-speed bedtime stories to chipmunk-speed 2.5x chaos
+            range = 0.50f..2.50f,
             step = 0.05f,
             accent = MikaColors.NeonCyan,
             onChange = { v -> viewModel.updateActiveProfile { it.copy(baseSpeed = v) } }
@@ -1431,24 +1425,129 @@ private fun VoicePacingPitchSection(
             onChange = { v -> viewModel.updateActiveProfile { it.copy(basePitch = v) } }
         )
 
-        if (includeNarratorMultipliers) {
-            SimpleSliderRow(
-                label = "NARRATOR_SPEED_MULTIPLIER",
-                icon = CyberIconType.BOOK_NARRATOR,
+    }
+}
+
+@Composable
+private fun DualVoiceMixerSection(
+    activeProfile: PurrProfile,
+    viewModel: TtsForgeViewModel
+) {
+    // ✨ PER-VOICE MIX (v2.12.04): with SPLIT NARRATOR & "DIALOGUE" VOICES on, each lane
+    // becomes an independent instrument — its own collapsible PACING / PITCH / VOLUME mixer
+    // with a per-lane RESET. The narrator lane resets to the engine's designed soft-narration
+    // defaults (0.92x / 1.00 / 0.78); the dialogue lane resets to full neutral (1.00x).
+    var narratorExpanded by remember { mutableStateOf(true) }
+    var dialogueExpanded by remember { mutableStateOf(false) }
+
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        ExpandableTerminalSection(
+            title = "NARRATOR_VOICE_MIX",
+            subtitle = "// narrator pacing · pitch · volume",
+            expanded = narratorExpanded,
+            onToggle = { narratorExpanded = !narratorExpanded },
+            accent = MikaColors.NeonCyan
+        ) {
+            MikaTagPill(
+                label = "RESET (0.92x / 1.00 / 0.78)",
+                selected = true,
+                activeColor = MikaColors.MikaAmber,
+                leadingIcon = CyberIconType.REFRESH,
+                onClick = {
+                    viewModel.updateActiveProfile {
+                        it.copy(
+                            narrationRateMultiplier = 0.92f,
+                            narratorPitch = 1.0f,
+                            narrationVolumeMultiplier = 0.78f
+                        )
+                    }
+                }
+            )
+            Spacer(modifier = Modifier.height(6.dp))
+            SteppedSliderRow(
+                label = "PACING (SPEED)",
+                icon = CyberIconType.SPEED_GAUGE,
                 valueText = "${"%.2f".format(activeProfile.narrationRateMultiplier)}x",
                 value = activeProfile.narrationRateMultiplier,
-                range = 0.75f..1.15f,
-                accent = MikaColors.NeonPurple,
+                range = 0.50f..2.50f,
+                step = 0.05f,
+                accent = MikaColors.NeonCyan,
                 onChange = { v -> viewModel.updateActiveProfile { it.copy(narrationRateMultiplier = v) } }
             )
-            SimpleSliderRow(
-                label = "NARRATOR_VOLUME",
+            SteppedSliderRow(
+                label = "PITCH",
+                icon = CyberIconType.PITCH_TUNER,
+                valueText = "${"%.2f".format(activeProfile.narratorPitch)}x",
+                value = activeProfile.narratorPitch,
+                range = 0.88f..1.12f,
+                step = 0.02f,
+                accent = MikaColors.NeonPink,
+                onChange = { v -> viewModel.updateActiveProfile { it.copy(narratorPitch = v) } }
+            )
+            SteppedSliderRow(
+                label = "VOLUME",
                 icon = CyberIconType.BOOK_NARRATOR,
                 valueText = "${(activeProfile.narrationVolumeMultiplier * 100).roundToInt()}%",
                 value = activeProfile.narrationVolumeMultiplier,
-                range = 0.50f..1.00f,
-                accent = MikaColors.NeonPurple,
+                range = 0.50f..1.25f,
+                step = 0.05f,
+                accent = MikaColors.NeonCyan,
                 onChange = { v -> viewModel.updateActiveProfile { it.copy(narrationVolumeMultiplier = v) } }
+            )
+        }
+
+        ExpandableTerminalSection(
+            title = "DIALOGUE_VOICE_MIX",
+            subtitle = "// dialogue pacing · pitch · volume",
+            expanded = dialogueExpanded,
+            onToggle = { dialogueExpanded = !dialogueExpanded },
+            accent = MikaColors.NeonPink
+        ) {
+            MikaTagPill(
+                label = "RESET (1.00x / 1.00 / 1.00)",
+                selected = true,
+                activeColor = MikaColors.MikaAmber,
+                leadingIcon = CyberIconType.REFRESH,
+                onClick = {
+                    viewModel.updateActiveProfile {
+                        it.copy(
+                            dialogueRateMultiplier = 1.0f,
+                            dialoguePitch = 1.0f,
+                            dialogueVolumeMultiplier = 1.0f
+                        )
+                    }
+                }
+            )
+            Spacer(modifier = Modifier.height(6.dp))
+            SteppedSliderRow(
+                label = "PACING (SPEED)",
+                icon = CyberIconType.SPEED_GAUGE,
+                valueText = "${"%.2f".format(activeProfile.dialogueRateMultiplier)}x",
+                value = activeProfile.dialogueRateMultiplier,
+                range = 0.50f..2.50f,
+                step = 0.05f,
+                accent = MikaColors.NeonPink,
+                onChange = { v -> viewModel.updateActiveProfile { it.copy(dialogueRateMultiplier = v) } }
+            )
+            SteppedSliderRow(
+                label = "PITCH",
+                icon = CyberIconType.PITCH_TUNER,
+                valueText = "${"%.2f".format(activeProfile.dialoguePitch)}x",
+                value = activeProfile.dialoguePitch,
+                range = 0.88f..1.12f,
+                step = 0.02f,
+                accent = MikaColors.NeonPink,
+                onChange = { v -> viewModel.updateActiveProfile { it.copy(dialoguePitch = v) } }
+            )
+            SteppedSliderRow(
+                label = "VOLUME",
+                icon = CyberIconType.BOOK_NARRATOR,
+                valueText = "${(activeProfile.dialogueVolumeMultiplier * 100).roundToInt()}%",
+                value = activeProfile.dialogueVolumeMultiplier,
+                range = 0.50f..1.25f,
+                step = 0.05f,
+                accent = MikaColors.NeonPink,
+                onChange = { v -> viewModel.updateActiveProfile { it.copy(dialogueVolumeMultiplier = v) } }
             )
         }
     }
@@ -1495,43 +1594,6 @@ private fun SteppedSliderRow(
                     onClick = { onChange((value + step).coerceIn(range.start, range.endInclusive)) }
                 )
             }
-        }
-        Slider(
-            value = value.coerceIn(range.start, range.endInclusive),
-            onValueChange = onChange,
-            valueRange = range,
-            colors = SliderDefaults.colors(
-                thumbColor = accent,
-                activeTrackColor = accent,
-                inactiveTrackColor = accent.copy(alpha = 0.22f)
-            )
-        )
-    }
-}
-
-@Composable
-private fun SimpleSliderRow(
-    label: String,
-    icon: CyberIconType? = null,
-    valueText: String,
-    value: Float,
-    range: ClosedFloatingPointRange<Float>,
-    accent: Color,
-    onChange: (Float) -> Unit
-) {
-    Column(modifier = Modifier.fillMaxWidth()) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                if (icon != null) {
-                    MikaCyberIcon(type = icon, tint = accent, size = 12.dp)
-                }
-                Text(label, color = MikaColors.CyanWhite, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold, fontSize = 10.sp)
-            }
-            Text(valueText, color = accent, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Black, fontSize = 10.sp)
         }
         Slider(
             value = value.coerceIn(range.start, range.endInclusive),

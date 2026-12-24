@@ -1,3 +1,20 @@
+# 🌌 PURR-TTS v2.12.04 BETA // The Full Dial
+
+> **BETA CHANNEL.** Stable stays at v2.11.2 and `releases/latest` never serves this build. This series (`2.12.XX`) graduates to stable **2.13**.
+
+### ✨ What's New since v2.12.03 BETA
+
+**🎧 The pacing dial goes ALL the way.** VOICE_PACING_&_PITCH now spans **0.50x – 2.50x** (was 0.70x–1.45x with a silent 1.50x engine clamp on top). The transport bound follows the dial, and all nine Manga Dub speed coerces were widened to match — so a 2.5x dub or a 0.5x bedtime story survives the whole pipeline untouched.
+
+**🎭 Split voices get a real mixing desk.** With SPLIT NARRATOR & "DIALOGUE" VOICES on, the shared pacing section is replaced by two collapsible per-voice mixers — **NARRATOR_VOICE_MIX** and **DIALOGUE_VOICE_MIX** — each carrying its own PACING (0.50–2.50x), PITCH (0.88–1.12x) and VOLUME (50–125%) steppers with a per-lane RESET (narrator returns to her designed 0.92x softness, dialogue to full neutral). New profile fields ship with neutral defaults, so every existing profile sounds byte-identical after the upgrade.
+
+**🧼 SOFT narration actually softens now.** The NARRATE_SOFT mode promised "softer and slower narrator prose" but a dead branch silently dropped the narrator trims on narration segments — they only fired on *action* blocks. The branch is awake: soft narration now rides the narrator pacing/pitch/volume mix for real.
+
+### 📦 Android APK Packages (Attached Below)
+- `PURR-Engine_V2.12.04_Android.apk`
+
+---
+
 # 🌌 PURR-TTS v2.12.03 BETA // The Small Fleet
 
 > **BETA CHANNEL.** Stable stays at v2.11.2 and `releases/latest` never serves this build. This series (`2.12.XX`) graduates to stable **2.13**.

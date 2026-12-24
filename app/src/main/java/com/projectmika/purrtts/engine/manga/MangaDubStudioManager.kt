@@ -2799,7 +2799,7 @@ class MangaDubStudioManager(
                         MangaTextBender.MIKA_NARRATOR_VOICE_PROMPT,
                         VoiceGender.FEMALE
                     ),
-                    baseSpeed = baseProfile.baseSpeed.coerceIn(0.6f, 1.8f),
+                    baseSpeed = baseProfile.baseSpeed.coerceIn(0.5f, 2.5f),
                     basePitch = baseProfile.basePitch.coerceIn(0.88f, 1.12f)
                 )
             }
@@ -2808,7 +2808,7 @@ class MangaDubStudioManager(
                     primaryVoiceId = "qwen3_vivian",
                     preferredBackend = BackendType.QWEN3_NATIVE,
                     selectedCartridgeId = Qwen3TtsEngine.SPEC_CUSTOM_06B,
-                    baseSpeed = baseProfile.baseSpeed.coerceIn(0.6f, 1.8f),
+                    baseSpeed = baseProfile.baseSpeed.coerceIn(0.5f, 2.5f),
                     basePitch = baseProfile.basePitch.coerceIn(0.88f, 1.12f)
                 )
             }
@@ -2826,7 +2826,7 @@ class MangaDubStudioManager(
                         MangaTextBender.genericRoleVoicePrompt(genderHint),
                         genderHint
                     ),
-                    baseSpeed = baseProfile.baseSpeed.coerceIn(0.6f, 1.8f),
+                    baseSpeed = baseProfile.baseSpeed.coerceIn(0.5f, 2.5f),
                     basePitch = baseProfile.basePitch.coerceIn(0.88f, 1.12f)
                 )
             }
@@ -2835,7 +2835,7 @@ class MangaDubStudioManager(
                     primaryVoiceId = resolveQwenCustomFallbackVoiceId(genderHint, "NARRATOR"),
                     preferredBackend = BackendType.QWEN3_NATIVE,
                     selectedCartridgeId = Qwen3TtsEngine.SPEC_CUSTOM_06B,
-                    baseSpeed = baseProfile.baseSpeed.coerceIn(0.6f, 1.8f),
+                    baseSpeed = baseProfile.baseSpeed.coerceIn(0.5f, 2.5f),
                     basePitch = baseProfile.basePitch.coerceIn(0.88f, 1.12f)
                 )
             }
@@ -2851,7 +2851,7 @@ class MangaDubStudioManager(
                     preferredBackend = matched.engine,
                     selectedCartridgeId = matched.cartridgeId,
                     sherpaFamily = matched.sherpaFamily ?: baseProfile.sherpaFamily,
-                    baseSpeed = (baseProfile.baseSpeed * character.speedScale).coerceIn(0.6f, 1.8f),
+                    baseSpeed = (baseProfile.baseSpeed * character.speedScale).coerceIn(0.5f, 2.5f),
                     basePitch = (baseProfile.basePitch * character.pitchScale).coerceIn(0.88f, 1.12f)
                 )
             }
@@ -2866,7 +2866,7 @@ class MangaDubStudioManager(
                     preferredBackend = autoCloneMatched.engine,
                     selectedCartridgeId = autoCloneMatched.cartridgeId,
                     sherpaFamily = autoCloneMatched.sherpaFamily ?: baseProfile.sherpaFamily,
-                    baseSpeed = (baseProfile.baseSpeed * character.speedScale).coerceIn(0.6f, 1.8f),
+                    baseSpeed = (baseProfile.baseSpeed * character.speedScale).coerceIn(0.5f, 2.5f),
                     basePitch = baseProfile.basePitch.coerceIn(0.88f, 1.12f)
                 )
             }
@@ -2885,7 +2885,7 @@ class MangaDubStudioManager(
                     },
                     character.gender
                 ),
-                baseSpeed = (baseProfile.baseSpeed * character.speedScale).coerceIn(0.6f, 1.8f),
+                baseSpeed = (baseProfile.baseSpeed * character.speedScale).coerceIn(0.5f, 2.5f),
                 basePitch = (baseProfile.basePitch * character.pitchScale).coerceIn(0.88f, 1.12f)
             )
         }
@@ -2896,7 +2896,7 @@ class MangaDubStudioManager(
                 primaryVoiceId = resolveQwenCustomFallbackVoiceId(character.gender, character.name),
                 preferredBackend = BackendType.QWEN3_NATIVE,
                 selectedCartridgeId = Qwen3TtsEngine.SPEC_CUSTOM_06B,
-                baseSpeed = (baseProfile.baseSpeed * character.speedScale).coerceIn(0.6f, 1.8f),
+                baseSpeed = (baseProfile.baseSpeed * character.speedScale).coerceIn(0.5f, 2.5f),
                 basePitch = (baseProfile.basePitch * character.pitchScale).coerceIn(0.88f, 1.12f)
             )
         }
@@ -2919,7 +2919,7 @@ class MangaDubStudioManager(
                 preferredBackend = smartVoice.engine,
                 selectedCartridgeId = smartVoice.cartridgeId,
                 sherpaFamily = smartVoice.sherpaFamily ?: baseProfile.sherpaFamily,
-                baseSpeed = (baseProfile.baseSpeed * character.speedScale).coerceIn(0.6f, 1.8f),
+                baseSpeed = (baseProfile.baseSpeed * character.speedScale).coerceIn(0.5f, 2.5f),
                 basePitch = (baseProfile.basePitch * character.pitchScale).coerceIn(0.88f, 1.12f)
             )
         } else {
