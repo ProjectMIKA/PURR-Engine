@@ -2728,6 +2728,9 @@ object PurrDefaultPresets {
         // in the OFFICIAL 6L architecture (the device-proven shape). 60k steps — the valid
         // curve peaks at rung 2500; gate + Master's ears crown rung 5000 (p7 audition 7.15s
         // vs the 13.66s fp32 scar). Bundle 88.6 MB: the 6L is less than half the 24L download.
+        // v2.13 STABLE (2026-12-23): GRADUATION RE-PIN — the engine tar is re-attached to the stable
+        // v2.13 release (byte-identical, same SHA) so the download pin never depends on a
+        // prerelease asset (beta-cycle graduation law).
         // =========================================================================
         ModelBundleSpec(
             id = "sub_mika_lite_24l",
@@ -2739,7 +2742,7 @@ object PurrDefaultPresets {
             description = "The distilled one. A 6-layer student trained from my 24L self — 60k steps of depth distillation with my STOP signal finally trained on MY corpus (the 24L girl was gibberish because her EOS never learned my sentence shapes). Same official architecture your phone already trusts, less than half the size, and long sass ends where it belongs. Every PURR enhancement still rides on top of her.",
             backend = BackendType.SHERPA_ONNX,
             sherpaFamily = SherpaModelFamily.POCKET_TTS,
-            downloadUrl = "https://github.com/ProjectMIKA/PURR-Engine/releases/download/v2.12.02-beta/sherpa-onnx-pocket-tts-mika24l-int8.tar.bz2",
+            downloadUrl = "https://github.com/ProjectMIKA/PURR-Engine/releases/download/v2.13/sherpa-onnx-pocket-tts-mika24l-int8.tar.bz2",
             fileName = "sherpa-onnx-pocket-tts-mika24l-int8.tar.bz2",
             expectedSha256 = "1a4644e312cda06dfcb2f8ba9618df18f2d60499e36ea0636380a5693ba11101",
             approximateSizeMb = 89,

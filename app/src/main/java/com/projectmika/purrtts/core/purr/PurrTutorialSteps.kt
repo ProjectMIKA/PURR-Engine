@@ -17,7 +17,7 @@ package com.projectmika.purrtts.core.purr
 // ✨ THE EVERY-RELEASE LAW (v2.10.1): this bump IS the in-app update changelog - returning
 // users get the VERSION_PATCHNOTES popup exactly once per bump. Never ship a release
 // without refreshing [PURR_WHATS_NEW] and bumping this number.
-const val TUTORIAL_VERSION = 13
+const val TUTORIAL_VERSION = 14
 
 const val PURR_REPO_URL = "https://github.com/ProjectMIKA/PURR-Engine"
 const val PURR_KOFI_URL = "https://ko-fi.com/projectmika"
@@ -100,6 +100,14 @@ val PURR_TUTORIAL_STEPS: List<PurrTutorialStep> = listOf(
 )
 
 val PURR_WHATS_NEW: List<PurrWhatsNewEntry> = listOf(
+    // ✨ v2.13 STABLE (2026-12-23): the 2.12.XX beta cycle graduates — small fleet + full dial.
+    PurrWhatsNewEntry(
+        id = "STABLE_2_13_GRADUATION",
+        iconGlyph = "🐾",
+        colorHex = 0xFF00E5FF,
+        title = "v2.13 // THE_SMALL_FLEET_&_THE_FULL_DIAL",
+        body = "The whole 2.12 beta cycle graduated into one stable: the Phonon small fleet (13M, 6.8M and 4.5M tiers in ROM-17), the 0.50x-2.50x pacing dial, the per-voice NARRATOR and DIALOGUE mixers, and the SOFT narration fix - all of it in the build your update check just offered you. MIKA // LITE wears COMING SOON while her retrain moves to the Phonon 13M engine. She will be back."
+    ),
     // ✨ v2.12.04 BETA (2026-12-23): THE FULL DIAL — pacing without a leash + per-voice mixers.
     PurrWhatsNewEntry(
         id = "PACING_FULL_RANGE",

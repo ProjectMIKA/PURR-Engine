@@ -1,3 +1,25 @@
+# 🐾 PURR-TTS v2.13 // The Small Fleet, Fully Dialed
+
+### ✨ What's New since v2.11.2
+
+**🩹 Stable fresh out of the beta oven.** The whole 2.12.XX cycle graduates: four betas, one signing key, one versionCode lineage – install this stable right over v2.11.2 (or over any 2.12 beta) and everything carries over. `releases/latest` serves this build now, and CHECK_FOR_UPDATES wakes every stable install.
+
+**🎧 The pacing dial goes ALL the way.** VOICE_PACING_&_PITCH spans **0.50x – 2.50x** (was 0.70x–1.45x with a silent 1.50x engine clamp on top). The transport bound follows the dial, and all nine Manga Dub speed coerces were widened to match — a 2.5x dub or a 0.5x bedtime story survives the whole pipeline untouched.
+
+**🎭 Split voices get a real mixing desk.** With SPLIT NARRATOR & "DIALOGUE" VOICES on, the shared pacing section is replaced by two collapsible per-voice mixers — **NARRATOR_VOICE_MIX** and **DIALOGUE_VOICE_MIX** — each carrying its own PACING (0.50–2.50x), PITCH (0.88–1.12x) and VOLUME (50–125%) steppers with a per-lane RESET (narrator returns to her designed 0.92x softness, dialogue to full neutral). New profile fields ship with neutral defaults, so every existing profile sounds byte-identical.
+
+**🧼 SOFT narration actually softens now.** NARRATE_SOFT promised "softer and slower narrator prose" but a dead branch silently dropped the narrator trims on narration segments — they only fired on *action* blocks. The branch is awake.
+
+**⚡ Phonon got 5x smaller — the small fleet is in the bay.** Gradium's three mini Phonon tiers live in ROM-17 as sub-chips (one shared 16-voice set, byte-identical latents): SUB-17B Phonon 13M (beats the 31M on hard sentences — WER 1.83% vs 2.08% — at ~1/3 the compute), SUB-17C Phonon 6.8M (~9x real-time) and SUB-17D Phonon 4.5M (9 built-in voices baked into the weights, ~10x real-time). The loader reads KV head count and voice dim straight from the graph; ROM-17's 31M is unchanged. Small-tier weights are CC BY-NC 4.0 — free features forever.
+
+**🎓 MIKA // LITE — COMING SOON.** The pocket-6L student failed the ARM device gate (gibberish — the calibrated-stop and 6L-distill rounds of the beta cycle were still not enough on ARM), so she comes off the shelf while her retrain moves to the new Phonon 13M engine. Her chip wears a COMING SOON badge (old installs stay deletable); PRIME and MAX untouched. Her 88.6 MB engine tar stays attached below so the download pin is self-contained, ready for the retrain to replace it.
+
+### 📦 Android APK Packages (Attached Below)
+- `PURR-Engine_V2.13_Android.apk`
+- `sherpa-onnx-pocket-tts-mika24l-int8.tar.bz2` — MIKA // LITE engine (6L distill, rung 5000), 88.6 MB, SHA-256 `1a4644e312cda06dfcb2f8ba9618df18f2d60499e36ea0636380a5693ba11101` (re-attached to this stable release; the app auto-downloads it via GET ENGINE)
+
+---
+
 # 🌌 PURR-TTS v2.12.04 BETA // The Full Dial
 
 > **BETA CHANNEL.** Stable stays at v2.11.2 and `releases/latest` never serves this build. This series (`2.12.XX`) graduates to stable **2.13**.
