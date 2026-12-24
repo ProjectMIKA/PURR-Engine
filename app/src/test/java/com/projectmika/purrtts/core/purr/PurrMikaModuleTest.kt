@@ -150,9 +150,15 @@ class PurrMikaModuleTest {
         )
         assertEquals("sherpa-onnx-pocket-tts-mika24l-int8.tar.bz2", spec.fileName)
         assertEquals(CartridgeCategory.TTS, spec.category)
+        // v2.13 STABLE (2026-12-23): GRADUATION RE-PIN - the tar is re-attached to the stable
+        // release (byte-identical, same SHA) so the pin never depends on a prerelease asset.
         assertTrue(
-            "beta engine asset must live on the beta prerelease",
-            spec.downloadUrl.contains("releases/download/v2.12.02-beta/")
+            "engine asset must live on the stable v2.13 release",
+            spec.downloadUrl.contains("releases/download/v2.13/")
+        )
+        assertTrue(
+            "graduation law: the stable pin must never point at a prerelease asset",
+            !spec.downloadUrl.contains("-beta")
         )
     }
 
