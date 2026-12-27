@@ -17,7 +17,7 @@ package com.projectmika.purrtts.core.purr
 // ✨ THE EVERY-RELEASE LAW (v2.10.1): this bump IS the in-app update changelog - returning
 // users get the VERSION_PATCHNOTES popup exactly once per bump. Never ship a release
 // without refreshing [PURR_WHATS_NEW] and bumping this number.
-const val TUTORIAL_VERSION = 15
+const val TUTORIAL_VERSION = 16
 
 const val PURR_REPO_URL = "https://github.com/ProjectMIKA/PURR-Engine"
 const val PURR_KOFI_URL = "https://ko-fi.com/projectmika"
@@ -100,20 +100,27 @@ val PURR_TUTORIAL_STEPS: List<PurrTutorialStep> = listOf(
 )
 
 val PURR_WHATS_NEW: List<PurrWhatsNewEntry> = listOf(
-    // ✨ v2.13.01 BETA (2026-12-27): THE OPEN DOOR — the Forge learns Simplified Chinese.
+    // ✨ v2.13.02 BETA (2026-12-27): PIPER WORLD — the bay learns ten more tongues.
     PurrWhatsNewEntry(
-        id = "LOCALIZATION_ZH",
-        iconGlyph = "🌐",
-        colorHex = 0xFF00E5FF,
-        title = "LOCALIZATION // 简体中文_JOINS_THE_FORGE",
-        body = "The whole Forge now speaks Simplified Chinese: a language selector in SYSTEM_SETTINGS, localized cartridge status chips, action buttons, toasts, dialogs and all eight Academy steps. Your Android system language is honored automatically on first launch, and community locales (es/ja) now have a documented ladder in docs/LOCALIZATION.md."
+        id = "PIPER_WORLD",
+        iconGlyph = "🌍",
+        colorHex = 0xFF00FF41,
+        title = "PIPER_WORLD // TEN_MORE_TONGUES",
+        body = "Eleven new MIT-licensed Piper sub-cartridges land in ROM-07: Russian (Irina + Dmitri), Arabic (Kareem), Ukrainian, Polish (Darkman), Dutch (Pim), Turkish (DFKI), Persian (Gyro), Brazilian Portuguese (Faber), Vietnamese (VAIS1000 with lexicon/FST) and Hindi (Pratham). SHA-256 verified straight from the sherpa-onnx tts-models assets."
     ),
     PurrWhatsNewEntry(
-        id = "ACADEMY_LANGUAGE_DOOR",
-        iconGlyph = "🐾",
-        colorHex = 0xFF00FF41,
-        title = "ACADEMY_DOOR // PICK_YOUR_LANGUAGE",
-        body = "New travelers choose the UI language right on the Academy welcome slide — SYSTEM / EN / 简体中文 — before the tutorial even starts. The choice survives restarts: Android 13+ stores it as a per-app language, older devices carry it through the app itself. Returning users find the same selector in SYSTEM_SETTINGS."
+        id = "LANG_FILTER",
+        iconGlyph = "🔎",
+        colorHex = 0xFF00E5FF,
+        title = "LANG_FILTER // FIND_YOUR_LANGUAGE",
+        body = "A third LANG dropdown joins FLT and SRT in the Cartridge Bay HUD: pick a language and the rack, the list and the bus counter show only engines that speak it — derived automatically from each pack's voice language tags. Labels use native endonyms (Русский, فارسی, हिन्दी…), so the filter needs no translation itself."
+    ),
+    PurrWhatsNewEntry(
+        id = "SYSTEM_ENGINE_TIP",
+        iconGlyph = "🛡️",
+        colorHex = 0xFFFFD700,
+        title = "MORE_LANGS // SYSTEM_ENGINE_BRIDGE",
+        body = "The language filter shows a tip: system TTS engines like RHVoice (Russian, Tatar, Kyrgyz, Georgian — F-Droid) or eSpeak-NG (~140 languages) plug straight into CORE_OS, and their voices are discovered automatically through the existing bridge."
     )
 )
 

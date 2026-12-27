@@ -1,3 +1,18 @@
+# 🌌 PURR-TTS v2.13.02 BETA // The World Bay
+
+### ✨ What's New since v2.13.01
+
+**🌍 PIPER WORLD — eleven new tongues.** The ROM-07 bay gains 11 MIT-licensed Piper sub-cartridges: Russian (Irina + Dmitri), Arabic (Kareem), Ukrainian, Polish (Darkman), Dutch (Pim), Turkish (DFKI), Persian (Gyro), Brazilian Portuguese (Faber), Vietnamese (VAIS1000, lexicon + rule FST) and Hindi (Pratham). Every pack is SHA-256 verified against the official sherpa-onnx tts-models release assets (GitHub asset digests).
+
+**🔎 LANG filter in the Cartridge Bay HUD.** A third LANG dropdown joins FLT and SRT: ALL (default) or a language — the motherboard rack, the cartridge list and the bus counter then show only engines that speak it. Languages are derived automatically from each pack's voice language tags (hub containers inherit their sub-cartridges), labels use native endonyms, and the choice persists like every other bay control. RHVoice/eSpeak-NG system engines stay reachable through CORE_OS and the filter shows a tip about them.
+
+**🧪 New tests.** PurrCatalogLanguageFilterTest guards the derivation against the real catalog — a future voice pack that forgets its language tag fails CI, not a user's phone.
+
+### 📦 Android APK Packages (Attached Below)
+- `PURR-Engine_V2.13.02_Android.apk`
+
+---
+
 # 🌌 PURR-TTS v2.13.01 BETA // The Open Door
 
 ### ✨ What's New since v2.13

@@ -372,5 +372,8 @@ private val ACADEMY_STEP_BODY_RES: Map<String, Int> = mapOf(
 /** ✨ CURRENT-RELEASE PATCHNOTE TRANSLATIONS (v2.14) — historical cards stay English. */
 private val ACADEMY_WHATS_NEW_RES: Map<String, Int> = mapOf(
     "LOCALIZATION_ZH" to R.string.whatsnew_localization_zh,
-    "ACADEMY_LANGUAGE_DOOR" to R.string.whatsnew_academy_door
+    "ACADEMY_LANGUAGE_DOOR" to R.string.whatsnew_academy_door,
+    "PIPER_WORLD" to R.string.whatsnew_piper_world,
+    "LANG_FILTER" to R.string.whatsnew_lang_filter,
+    "SYSTEM_ENGINE_TIP" to R.string.whatsnew_system_engine_tip
 )
