@@ -6,7 +6,7 @@ updated: 2026-12-27 · task: LANE 3 ACTIVE — issue triage + v2.14 localization
 - Issue #3 (zh-CN localization) answered — Phase-1 list adopted as-is: string externalization + language selector + zh-rCN + community path. zh-CN is the only OFFICIAL locale (Master decree 2026-12-27); others = community PRs via docs/LOCALIZATION.md.
 - LANDED (scaffold): PurrLocale.kt (locale store: API33+ LocaleManager, pre-33 prefs+wrap) · strings.xml externalization starter set (43 keys: settings sheet subs, catalog status chips, EJECT/DOWNLOAD actions, category descriptions, ACTIVE/BUS chips) · values-zh-rCN (40 keys + tts_service_label) · res/xml/locales_config.xml + manifest localeConfig · APP_LANGUAGE pill row in MikaSettingsSheet (SYSTEM/EN/简体中文, MikaTagPill) · MainActivity.attachBaseContext wrap · docs/LOCALIZATION.md (contributor law: codes stay English, // prefix kept, placeholders intact, en+zh same-commit).
 - DESIGN LAW: SNAKE_CODE labels (> 1. CHOOSE_TTS_ENGINE, PREFERRED_VOICE, ROM-17) stay untranslated — system-code aesthetic.
-- VERIFY: no Android SDK locally — CI gradle gate REQUIRED. Check `./gradlew :app:testDebugUnitTest` on CI before release.
+- VERIFY: CI gradle gate IN FLIGHT — run 52057360566 (ef2f337), poll file /tmp/purr_ci_watch.txt (watcher detached 2026-12-27) · commit beta ef2f337 pushed.
 - NEXT (Phase A continuation): spec.subtitle/description in ModelCatalogManager (data, not UI) · TtsForgeViewModel toasts (need context.getString or resId pattern) · PurrModels enum state labels · module-window hardcodes (12 files total) · versionName bump at release time (v2.14).
 
 ## ⏸️ SHELVED LANE (resume on home wifi): MIKA // LITE phonon 13.3M retrain — v2.1 redo
