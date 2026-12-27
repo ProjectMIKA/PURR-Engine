@@ -1,5 +1,7 @@
 package com.projectmika.purrtts.ui.forge
 
+import com.projectmika.purrtts.R
+
 import android.graphics.BitmapFactory
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -37,6 +39,7 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
+import androidx.compose.ui.res.stringResource
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -279,7 +282,7 @@ fun MangaDubStudioModuleWindowBody(
             titleContentColor = MikaColors.DangerRed,
             textContentColor = MikaColors.PrimaryText,
             title = {
-                Text("CANCEL THE RUNNING DUB?", fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Black, fontSize = 13.sp)
+                Text(stringResource(R.string.md_cancel_running_dub), fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Black, fontSize = 13.sp)
             },
             text = {
                 Text(
@@ -294,12 +297,12 @@ fun MangaDubStudioModuleWindowBody(
                     pendingCancelConfirm = false
                     viewModel.cancelMangaWork()
                 }) {
-                    Text("CANCEL DUB", color = MikaColors.DangerRed, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Black)
+                    Text(stringResource(R.string.md_cancel_dub), color = MikaColors.DangerRed, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Black)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { pendingCancelConfirm = false }) {
-                    Text("KEEP GOING", color = MikaColors.NeonCyan, fontFamily = FontFamily.Monospace)
+                    Text(stringResource(R.string.md_keep_going), color = MikaColors.NeonCyan, fontFamily = FontFamily.Monospace)
                 }
             }
         )
@@ -313,7 +316,7 @@ fun MangaDubStudioModuleWindowBody(
             titleContentColor = MikaColors.DangerRed,
             textContentColor = MikaColors.PrimaryText,
             title = {
-                Text("DELETE MANGA PROJECT?", fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Black, fontSize = 13.sp)
+                Text(stringResource(R.string.md_delete_project), fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Black, fontSize = 13.sp)
             },
             text = {
                 Text(
@@ -328,12 +331,12 @@ fun MangaDubStudioModuleWindowBody(
                     viewModel.deleteMangaProject(targetProj.id)
                     pendingDeleteProject = null
                 }) {
-                    Text("DELETE", color = MikaColors.DangerRed, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Black)
+                    Text(stringResource(R.string.md_delete), color = MikaColors.DangerRed, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Black)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { pendingDeleteProject = null }) {
-                    Text("CANCEL", color = MikaColors.NeonCyan, fontFamily = FontFamily.Monospace)
+                    Text(stringResource(R.string.md_cancel), color = MikaColors.NeonCyan, fontFamily = FontFamily.Monospace)
                 }
             }
         )
@@ -346,7 +349,7 @@ fun MangaDubStudioModuleWindowBody(
             titleContentColor = MikaColors.DangerRed,
             textContentColor = MikaColors.PrimaryText,
             title = {
-                Text("DELETE CHAPTER?", fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Black, fontSize = 13.sp)
+                Text(stringResource(R.string.md_delete_chapter), fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Black, fontSize = 13.sp)
             },
             text = {
                 Text(
@@ -361,12 +364,12 @@ fun MangaDubStudioModuleWindowBody(
                     viewModel.deleteMangaChapter(projId, targetCh.id)
                     pendingDeleteChapter = null
                 }) {
-                    Text("DELETE", color = MikaColors.DangerRed, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Black)
+                    Text(stringResource(R.string.md_delete), color = MikaColors.DangerRed, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Black)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { pendingDeleteChapter = null }) {
-                    Text("CANCEL", color = MikaColors.NeonCyan, fontFamily = FontFamily.Monospace)
+                    Text(stringResource(R.string.md_cancel), color = MikaColors.NeonCyan, fontFamily = FontFamily.Monospace)
                 }
             }
         )
@@ -379,7 +382,7 @@ fun MangaDubStudioModuleWindowBody(
             titleContentColor = MikaColors.DangerRed,
             textContentColor = MikaColors.PrimaryText,
             title = {
-                Text("CLEAR ALL MANGA PROJECTS?", fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Black, fontSize = 13.sp)
+                Text(stringResource(R.string.md_clear_all_projects), fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Black, fontSize = 13.sp)
             },
             text = {
                 Text(
@@ -393,12 +396,12 @@ fun MangaDubStudioModuleWindowBody(
                     viewModel.deleteAllMangaProjects()
                     pendingClearAllProjects = false
                 }) {
-                    Text("CLEAR ALL", color = MikaColors.DangerRed, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Black)
+                    Text(stringResource(R.string.md_clear_all), color = MikaColors.DangerRed, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Black)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { pendingClearAllProjects = false }) {
-                    Text("CANCEL", color = MikaColors.NeonCyan, fontFamily = FontFamily.Monospace)
+                    Text(stringResource(R.string.md_cancel), color = MikaColors.NeonCyan, fontFamily = FontFamily.Monospace)
                 }
             }
         )
@@ -595,7 +598,7 @@ fun MangaDubStudioModuleWindowBody(
             value = seriesTitleInput,
             onValueChange = { seriesTitleInput = it },
             label = { Text("SERIES_TITLE (FOR NEW MANGA PROJECT)", fontSize = 8.5.sp, fontFamily = FontFamily.Monospace) },
-            placeholder = { Text("e.g. Solo Cyber Leveling", fontSize = 10.sp, fontFamily = FontFamily.Monospace, color = MikaColors.DimText) },
+            placeholder = { Text(stringResource(R.string.md_placeholder_series_title), fontSize = 10.sp, fontFamily = FontFamily.Monospace, color = MikaColors.DimText) },
             singleLine = true,
             textStyle = TextStyle(color = MikaColors.CyanWhite, fontFamily = FontFamily.Monospace, fontSize = 11.sp),
             colors = OutlinedTextFieldDefaults.colors(
@@ -611,7 +614,7 @@ fun MangaDubStudioModuleWindowBody(
             value = directorNotesInput,
             onValueChange = { directorNotesInput = it },
             label = { Text("DIRECTOR'S NOTES (OPTIONAL LLM DIRECTION)", fontSize = 8.5.sp, fontFamily = FontFamily.Monospace) },
-            placeholder = { Text("e.g. the bunny dude has a deep, gravelly voice", fontSize = 10.sp, fontFamily = FontFamily.Monospace, color = MikaColors.DimText) },
+            placeholder = { Text(stringResource(R.string.md_placeholder_director_notes), fontSize = 10.sp, fontFamily = FontFamily.Monospace, color = MikaColors.DimText) },
             minLines = 1,
             maxLines = 3,
             textStyle = TextStyle(color = MikaColors.CyanWhite, fontFamily = FontFamily.Monospace, fontSize = 11.sp),

@@ -325,7 +325,7 @@ class TtsForgeViewModel(application: Application) : AndroidViewModel(application
                 val runningIsBeta = PurrUpdateChecker.isBetaVersion(running)
                 when {
                     latest == null ->
-                        showToast("Update check failed — is the network awake?")
+                        showToast(R.string.toast_update_check_failed_is_the)
                     !PurrUpdateChecker.isNewerVersion(latest.tagName, running) ->
                         showToast(
                             if (runningIsBeta) {
@@ -351,7 +351,7 @@ class TtsForgeViewModel(application: Application) : AndroidViewModel(application
                                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                             )
                         }.onFailure {
-                            showToast("Couldn't open a browser — grab it at $url")
+                            showToast(R.string.toast_couldn_t_open_a_browser, url)
                         }
                     }
                 }
@@ -449,12 +449,12 @@ class TtsForgeViewModel(application: Application) : AndroidViewModel(application
     fun activateVoiceDesignAndAudition(prompt: String, sampleLine: String) {
         val cleanPrompt = prompt.trim()
         if (cleanPrompt.isEmpty()) {
-            showToast("Enter or build a VoiceDesign description first!")
+            showToast(R.string.toast_enter_or_build_a_voicedesign)
             return
         }
         val designReady = repository.state.value.modelStates[Qwen3TtsEngine.SPEC_DESIGN_17B]?.state == DownloadState.INSTALLED
         if (!designReady) {
-            showToast("Download SUB-03A (Qwen3 1.7B VoiceDesign) in Cartridge Bay first!")
+            showToast(R.string.toast_download_sub_03a_qwen3_1)
             return
         }
         repository.setCartridgeSlotted("rom_qwen3_custom_06b", true)
@@ -484,12 +484,12 @@ class TtsForgeViewModel(application: Application) : AndroidViewModel(application
         )
         repository.saveVoiceDesign(entry)
         repository.updateActiveProfile { p -> p.copy(voiceDesignPrompt = cleanPrompt) }
-        showToast("Saved VoiceDesign [$cleanName]")
+        showToast(R.string.toast_saved_voicedesign_cleanname, cleanName)
     }
 
     fun deleteVoiceDesignPreset(designId: String) {
         repository.deleteVoiceDesign(designId)
-        showToast("Deleted VoiceDesign preset")
+        showToast(R.string.toast_deleted_voicedesign_preset)
     }
 
     fun freezeVoiceDesignAsClone(
@@ -501,14 +501,14 @@ class TtsForgeViewModel(application: Application) : AndroidViewModel(application
         val cleanPrompt = prompt.trim()
         val designReady = repository.state.value.modelStates[Qwen3TtsEngine.SPEC_DESIGN_17B]?.state == DownloadState.INSTALLED
         if (!designReady) {
-            showToast("Download SUB-03A (Qwen3 1.7B VoiceDesign) first to freeze a clone seed!")
+            showToast(R.string.toast_download_sub_03a_qwen3_1_2)
             return
         }
         val cleanSample = sampleLine.trim().ifBlank {
             "Hello Master, this reference sample locks my custom voice identity cleanly."
         }
         viewModelScope.launch(Dispatchers.IO) {
-            showToast("Synthesizing 1.7B VoiceDesign clone seed...")
+            showToast(R.string.toast_synthesizing_1_7b_voicedesign_clone)
             val designProfile = repository.currentProfile.copy(
                 selectedCartridgeId = "rom_qwen3_custom_06b",
                 preferredBackend = BackendType.QWEN3_NATIVE,
@@ -615,7 +615,7 @@ class TtsForgeViewModel(application: Application) : AndroidViewModel(application
     // vibe presets are refused by the repository (fail-closed) and reported honestly.
     fun deleteProfile(profileId: String) {
         val removed = repository.deleteProfile(profileId)
-        showToast(if (removed) "Profile deleted" else "Built-in vibe presets cannot be deleted")
+        showToast(if (removed) R.string.toast_profile_deleted else R.string.toast_built_in_vibe_presets_cannot)
     }
 
     // ✨ v2.9.0 FAVORITE VOICES: global heart set — pinned at the top of every
@@ -699,7 +699,7 @@ class TtsForgeViewModel(application: Application) : AndroidViewModel(application
                 moduleTimeoutPreset = preset
             )
         }
-        showToast("Keep-Warm -> ${preset.displayLabel}")
+        showToast(R.string.toast_keep_warm_preset_displaylabel, preset.displayLabel)
     }
 
     fun setForegroundKeepWarmService(enabled: Boolean) {
@@ -723,12 +723,12 @@ class TtsForgeViewModel(application: Application) : AndroidViewModel(application
 
     fun setAutoWarmOnVoiceSelect(enabled: Boolean) {
         repository.updateVramResidency { it.copy(autoWarmOnVoiceSelect = enabled) }
-        showToast(if (enabled) "Auto-Warm on voice switch ON" else "Auto-Warm on voice switch OFF")
+        showToast(if (enabled) R.string.toast_auto_warm_on_voice_switch else R.string.toast_auto_warm_on_voice_switch_2)
     }
 
     fun selectEngineCartridge(cartridgeId: String) {
         repository.selectEngineCartridge(cartridgeId)
-        showToast("Engine -> ${cartridgeId.uppercase()}")
+        showToast(R.string.toast_engine_cartridgeid_uppercase, cartridgeId.uppercase())
         maybeAutoWarmSelectedProfile()
     }
 
@@ -741,7 +741,7 @@ class TtsForgeViewModel(application: Application) : AndroidViewModel(application
                 sherpaFamily = voice.sherpaFamily ?: p.sherpaFamily
             )
         }
-        showToast("Voice -> ${voice.displayName}")
+        showToast(R.string.toast_voice_voice_displayname, voice.displayName)
         maybeAutoWarmSelectedProfile()
     }
 
@@ -765,7 +765,7 @@ class TtsForgeViewModel(application: Application) : AndroidViewModel(application
                 enableDualVoiceSplit = true
             )
         }
-        showToast("Dialogue Voice -> ${voice.displayName}")
+        showToast(R.string.toast_dialogue_voice_voice_displayname, voice.displayName)
     }
 
     fun toggleCartridgeSlotted(spec: ModelBundleSpec, slotIn: Boolean) {
@@ -776,7 +776,7 @@ class TtsForgeViewModel(application: Application) : AndroidViewModel(application
         }
         val isReady = spec.isBuiltInOsCartridge || modelState?.state == DownloadState.INSTALLED || hasStandaloneSubReady
         if (slotIn && !isReady) {
-            showToast("Download ${spec.romCode} first before slotting!")
+            showToast(R.string.toast_download_spec_romcode_first_before, spec.romCode)
             return
         }
         repository.setCartridgeSlotted(spec.id, slotIn)
@@ -794,20 +794,20 @@ class TtsForgeViewModel(application: Application) : AndroidViewModel(application
             delay(1750L)
             _cartridgeAnim.value = null
         }
-        showToast(if (slotIn) "[SLOTTED] ${spec.romCode}: ${spec.name}" else "[EJECTED] ${spec.romCode}: ${spec.name}")
+        showToast(if (slotIn) R.string.toast_slotted_spec_romcode_spec_name else R.string.toast_ejected_spec_romcode_spec_name, spec.romCode, spec.name)
     }
 
     fun toggleSubCartridgeEnabled(spec: ModelBundleSpec, enabled: Boolean) {
         val modelState = repository.state.value.modelStates[spec.id]
         if (enabled && modelState?.state != DownloadState.INSTALLED) {
-            showToast("Download ${spec.romCode} first before enabling!")
+            showToast(R.string.toast_download_spec_romcode_first_before_2, spec.romCode)
             return
         }
         repository.setSubCartridgeEnabled(spec.id, enabled)
         if (!enabled) {
             viewModelScope.launch { backendRouter.evictAllVram() }
         }
-        showToast(if (enabled) "[ACTIVE] ${spec.romCode}: ${spec.name}" else "[BYPASSED] ${spec.romCode}: ${spec.name}")
+        showToast(if (enabled) R.string.toast_active_spec_romcode_spec_name else R.string.toast_bypassed_spec_romcode_spec_name, spec.romCode, spec.name)
     }
 
     fun addPhoneticRule(pattern: String, replacement: String, isRegex: Boolean, category: RuleCategory) {
@@ -821,7 +821,7 @@ class TtsForgeViewModel(application: Application) : AndroidViewModel(application
             category = category
         )
         repository.addOrUpdatePhoneticRule(rule)
-        showToast("Added rule [$pattern -> $replacement]")
+        showToast(R.string.toast_added_rule_pattern_replacement, pattern, replacement)
     }
 
     fun togglePhoneticRule(ruleId: String) {
@@ -830,7 +830,7 @@ class TtsForgeViewModel(application: Application) : AndroidViewModel(application
 
     fun deletePhoneticRule(ruleId: String) {
         repository.deletePhoneticRule(ruleId)
-        showToast("Deleted rule")
+        showToast(R.string.toast_deleted_rule)
     }
 
     /**
@@ -866,7 +866,7 @@ class TtsForgeViewModel(application: Application) : AndroidViewModel(application
                     clonedVoices = repository.state.value.clonedVoices
                 )
                 if (chunks.isEmpty()) {
-                    showToast("Nothing speakable after PURR filter!")
+                    showToast(R.string.toast_nothing_speakable_after_purr_filter)
                     return@launch
                 }
 
@@ -953,7 +953,7 @@ class TtsForgeViewModel(application: Application) : AndroidViewModel(application
                                 if (spoken) {
                                     playedAnyAudio = true
                                 } else {
-                                    showToast("Install Google Speech Services or a ROM Cartridge in Tab 3!")
+                                    showToast(R.string.toast_install_google_speech_services_or)
                                     showedFallbackToast = true
                                     break
                                 }
@@ -972,7 +972,7 @@ class TtsForgeViewModel(application: Application) : AndroidViewModel(application
                     showToast(lastEmptySummary)
                 }
             } catch (err: Exception) {
-                showToast("Audition error: ${err.message}")
+                showToast(R.string.toast_audition_error_err_message, err.message)
             } finally {
                 runCatching {
                     audioTrack?.stop()
@@ -1006,7 +1006,7 @@ class TtsForgeViewModel(application: Application) : AndroidViewModel(application
         if (!installed) {
             val spec = PurrDefaultPresets.modelCatalog().firstOrNull { it.id == engineSpecId }
             if (spec == null) {
-                showToast("[MIKA] Tier engine spec missing - tell Master, I need my hardware.")
+                showToast(R.string.toast_mika_tier_engine_spec_missing)
                 return
             }
             startModelDownload(spec)
@@ -1027,31 +1027,31 @@ class TtsForgeViewModel(application: Application) : AndroidViewModel(application
 
     fun startModelDownload(spec: ModelBundleSpec) {
         catalogManager.startOrResumeDownload(spec)
-        showToast("Downloading ${spec.romCode}: ${spec.name}...")
+        showToast(R.string.toast_downloading_spec_romcode_spec_name, spec.romCode, spec.name)
     }
 
     fun pauseModelDownload(specId: String) {
         catalogManager.pauseDownload(specId)
-        showToast("Paused download")
+        showToast(R.string.toast_paused_download)
     }
 
     fun verifyModelChecksum(spec: ModelBundleSpec) {
         viewModelScope.launch {
             val ok = catalogManager.verifyInstalledSha256(spec)
-            showToast(if (ok) "SHA-256 VERIFIED: ${spec.romCode}" else "SHA-256 MISMATCH: ${spec.romCode}")
+            showToast(if (ok) R.string.toast_sha_256_verified_spec_romcode else R.string.toast_sha_256_mismatch_spec_romcode, spec.romCode)
         }
     }
 
     fun deleteModelBundle(spec: ModelBundleSpec) {
         repository.setCartridgeSlotted(spec.id, false)
         catalogManager.deleteModelBundle(spec)
-        showToast("Deleted ${spec.romCode} bundle")
+        showToast(R.string.toast_deleted_spec_romcode_bundle, spec.romCode)
     }
 
     fun evictAllVramNow() {
         viewModelScope.launch {
             backendRouter.evictAllVram()
-            showToast("Evicted native TTS model memory")
+            showToast(R.string.toast_evicted_native_tts_model_memory)
         }
     }
 
@@ -1101,9 +1101,9 @@ class TtsForgeViewModel(application: Application) : AndroidViewModel(application
                 recorder.stop()
                 writePcm16MonoWav(wavFile, capturedPcm, written, sampleRate)
                 _lastRecordedWavPath.value = wavFile.absolutePath
-                showToast("Captured 5s 24kHz reference WAV!")
+                showToast(R.string.toast_captured_5s_24khz_reference_wav)
             } catch (err: Exception) {
-                showToast("Mic capture error: ${err.message}")
+                showToast(R.string.toast_mic_capture_error_err_message, err.message)
             } finally {
                 runCatching { recorder?.release() }
                 _isRecordingClone.value = false
@@ -1143,10 +1143,10 @@ class TtsForgeViewModel(application: Application) : AndroidViewModel(application
                 val seconds = cleaned.size / 24000.0
                 val suffix = if (_cleanImportedAudio.value) " • CLEANED" else " • RAW"
                 _cloneImportStatus.value = "READY: %.1fs @ 24kHz%s".format(seconds, suffix)
-                showToast("Imported clone clip (%.1fs)".format(seconds))
+                showToast(R.string.toast_imported_clone_clip_1fs, seconds)
             } catch (err: Exception) {
                 _cloneImportStatus.value = "IMPORT FAILED: ${err.message}"
-                showToast("Import failed: ${err.message}")
+                showToast(R.string.toast_import_failed_err_message, err.message)
             } finally {
                 _isImportingClone.value = false
             }
@@ -1176,7 +1176,7 @@ class TtsForgeViewModel(application: Application) : AndroidViewModel(application
         // so a fresh ROM-19 clone could never speak. Block creation with the honest reason instead
         // of minting dead voices; existing ZONOS1 clones keep their honest stub message.
         if (cloneEngineId == "rom_zonos1_studio") {
-            showToast("ZONOS1 Studio can't synthesize yet — its native runtime isn't published upstream. Use ZONOS3-Mini (60s) clones today!")
+            showToast(R.string.toast_zonos1_studio_can_t_synthesize)
             return false
         }
         val cleanName = displayName.trim().ifEmpty { "Mika Clone" }
@@ -1196,14 +1196,14 @@ class TtsForgeViewModel(application: Application) : AndroidViewModel(application
                 importedCloneSamples = null
                 _importedCloneWavPath.value = file.absolutePath
                 _cloneImportStatus.value = null
-                showToast("Reference trimmed to ${targetSeconds}s")
+                showToast(R.string.toast_reference_trimmed_to_targetseconds_s, targetSeconds)
                 file.absolutePath
             }
             wavPathOverride != null -> wavPathOverride
             existingImportedPath != null -> existingImportedPath
             existingRecordedPath != null -> existingRecordedPath
             else -> {
-                showToast("Record a 5s sample or import an audio clip first!")
+                showToast(R.string.toast_record_a_5s_sample_or)
                 return false
             }
         }
@@ -1234,7 +1234,7 @@ class TtsForgeViewModel(application: Application) : AndroidViewModel(application
                 voiceLabel = "${cloned.displayName} [CLONED]"
             )
             _pendingMangaCloneTarget.value = null
-            showToast("Bound [$cleanName] directly to ${mangaTarget.characterName}!")
+            showToast(R.string.toast_bound_cleanname_directly_to_mangatarget, mangaTarget.characterName, cleanName)
             return true
         }
         repository.registerClonedVoice(cloned)
@@ -1248,7 +1248,7 @@ class TtsForgeViewModel(application: Application) : AndroidViewModel(application
 
     fun removeClonedVoice(voiceId: String) {
         repository.removeClonedVoice(voiceId)
-        showToast("Removed cloned voice")
+        showToast(R.string.toast_removed_cloned_voice)
     }
 
     /** ✨ ACADEMY (v1.5.0): persist the tutorial content version after finish/dismiss. */
@@ -1271,11 +1271,11 @@ class TtsForgeViewModel(application: Application) : AndroidViewModel(application
     ) {
         val cleanText = rawText.trim()
         if (cleanText.isEmpty()) {
-            showToast("Enter some text or paste audiobook pages first!")
+            showToast(R.string.toast_enter_some_text_or_paste)
             return
         }
         if (_isExportingAudio.value) {
-            showToast("Render already in progress...")
+            showToast(R.string.toast_render_already_in_progress)
             return
         }
 
@@ -1304,7 +1304,7 @@ class TtsForgeViewModel(application: Application) : AndroidViewModel(application
                 val speechCount = chunks.count { it is PurrChunk.Speech }.coerceAtLeast(1)
                 if (chunks.none { it is PurrChunk.Speech }) {
                     _exportStatusLabel.value = "NOTHING SPEAKABLE AFTER FILTER"
-                    showToast("No speakable words found in input text!")
+                    showToast(R.string.toast_no_speakable_words_found_in)
                     return@launch
                 }
 
@@ -1341,7 +1341,7 @@ class TtsForgeViewModel(application: Application) : AndroidViewModel(application
 
                 if (renderedSpeechChunks == 0) {
                     _exportStatusLabel.value = "FAILED // NO AUDIO GENERATED"
-                    showToast("No TTS cartridge or system synthesizer produced audio!")
+                    showToast(R.string.toast_no_tts_cartridge_or_system)
                     return@launch
                 }
 
@@ -1396,7 +1396,7 @@ class TtsForgeViewModel(application: Application) : AndroidViewModel(application
                 )
             } catch (err: Exception) {
                 _exportStatusLabel.value = "ERROR // ${err.message ?: "Export failed"}"
-                showToast("Export failed: ${err.message}")
+                showToast(R.string.toast_export_failed_err_message, err.message)
             } finally {
                 _isExportingAudio.value = false
                 backendRouter.markIdle()
@@ -1410,7 +1410,7 @@ class TtsForgeViewModel(application: Application) : AndroidViewModel(application
         _isExportingAudio.value = false
         _exportProgressFraction.value = 0f
         _exportStatusLabel.value = "CANCELLED // READY TO RENDER"
-        showToast("Cancelled audio export")
+        showToast(R.string.toast_cancelled_audio_export)
     }
 
     fun playExportedAudioFile(entry: ExportedAudioFile) {
@@ -1431,7 +1431,7 @@ class TtsForgeViewModel(application: Application) : AndroidViewModel(application
 
     private fun playWavFileInternal(wavFile: File, label: String, summary: String) {
         if (!wavFile.exists() || wavFile.length() <= 44L) {
-            showToast("Audio file not found on disk!")
+            showToast(R.string.toast_audio_file_not_found_on)
             return
         }
         activePlaybackJob?.cancel()
@@ -1485,7 +1485,7 @@ class TtsForgeViewModel(application: Application) : AndroidViewModel(application
                     offset += count
                 }
             } catch (err: Exception) {
-                showToast("Playback error: ${err.message}")
+                showToast(R.string.toast_playback_error_err_message, err.message)
             } finally {
                 runCatching {
                     audioTrack?.stop()
@@ -1500,13 +1500,13 @@ class TtsForgeViewModel(application: Application) : AndroidViewModel(application
     // ✨ AUDIOBOOK CONSTRUCTOR (TOOL-07) ACTIONS
     fun importAudiobookDocument(uri: Uri) {
         viewModelScope.launch(Dispatchers.IO) {
-            showToast("Parsing ebook chapters...")
+            showToast(R.string.toast_parsing_ebook_chapters)
             val result = audiobookManager.importEbook(uri)
             result.onSuccess { proj ->
                 val activeCh = proj.includedChapters.size
-                showToast("Imported '${proj.title}' (${proj.chapters.size} sections, $activeCh selected)")
+                showToast(R.string.toast_imported_proj_title_proj_chapters, proj.title, proj.chapters.size, activeCh)
             }.onFailure { err ->
-                showToast("Ebook import failed: ${err.message}")
+                showToast(R.string.toast_ebook_import_failed_err_message, err.message)
             }
         }
     }
@@ -1515,7 +1515,7 @@ class TtsForgeViewModel(application: Application) : AndroidViewModel(application
 
     fun deleteAudiobookProject(projectId: String) {
         audiobookManager.deleteProject(projectId)
-        showToast("Deleted audiobook project")
+        showToast(R.string.toast_deleted_audiobook_project)
     }
 
     fun toggleAudiobookChapter(projectId: String, chapterIndex: Int, included: Boolean) =
@@ -1552,7 +1552,7 @@ class TtsForgeViewModel(application: Application) : AndroidViewModel(application
 
     fun pauseAudiobookBuild() {
         audiobookManager.pauseBuild()
-        showToast("Audiobook build paused — progress saved!")
+        showToast(R.string.toast_audiobook_build_paused_progress_saved)
     }
 
     fun retryAudiobookChapter(projectId: String, chapterIndex: Int) =
@@ -1568,15 +1568,15 @@ class TtsForgeViewModel(application: Application) : AndroidViewModel(application
         viewModelScope.launch(Dispatchers.IO) {
             val wavFile = File(entry.localPath)
             if (!wavFile.exists()) {
-                showToast("Source WAV file missing!")
+                showToast(R.string.toast_source_wav_file_missing)
                 return@launch
             }
             val pathLabel = copyWavToPublicDownloads(wavFile, entry.fileName)
             if (pathLabel.isNotBlank()) {
                 repository.registerExportedAudio(entry.copy(publicDownloadPath = pathLabel))
-                showToast("[SAVED] $pathLabel")
+                showToast(R.string.toast_saved_pathlabel, pathLabel)
             } else {
-                showToast("Saved in app storage: ${wavFile.name}")
+                showToast(R.string.toast_saved_in_app_storage_wavfile, wavFile.name)
             }
         }
     }
@@ -1584,7 +1584,7 @@ class TtsForgeViewModel(application: Application) : AndroidViewModel(application
     fun deleteExportedAudioFile(entry: ExportedAudioFile) {
         runCatching { File(entry.localPath).delete() }
         repository.removeExportedAudio(entry.id)
-        showToast("Deleted [${entry.fileName}]")
+        showToast(R.string.toast_deleted_entry_filename, entry.fileName)
     }
 
     private fun profileForVoiceDescriptor(
@@ -1611,7 +1611,7 @@ class TtsForgeViewModel(application: Application) : AndroidViewModel(application
         startIndex: Int = 0
     ) {
         if (lines.isEmpty()) {
-            showToast("Add at least one speaker line (`HOST: Hello!`) first!")
+            showToast(R.string.toast_add_at_least_one_speaker)
             return
         }
         activePlaybackJob?.cancel()
@@ -1783,7 +1783,7 @@ class TtsForgeViewModel(application: Application) : AndroidViewModel(application
 
                 if (speechRendered == 0) {
                     _scriptStudioStatus.value = "FAILED // NO AUDIO PRODUCED"
-                    showToast("No active engine produced scene audio!")
+                    showToast(R.string.toast_no_active_engine_produced_scene)
                     return@launch
                 }
 
@@ -1820,7 +1820,7 @@ class TtsForgeViewModel(application: Application) : AndroidViewModel(application
                 showToast(if (publicLabel.isNotBlank()) "[SAVED] $publicLabel" else "[EXPORTED] $fileName")
             } catch (err: Exception) {
                 _scriptStudioStatus.value = "EXPORT ERROR: ${err.message}"
-                showToast("Scene export failed: ${err.message}")
+                showToast(R.string.toast_scene_export_failed_err_message, err.message)
             } finally {
                 _scriptStudioActiveLineIndex.value = -1
                 _isRunningScriptStudio.value = false
@@ -1852,9 +1852,9 @@ class TtsForgeViewModel(application: Application) : AndroidViewModel(application
                 if (!isActive) return@launch
                 val resB = synthesizeBenchmarkSlot("SLOT_B", cleanPrompt, voiceB, baseProfile)
                 _benchmarkResultB.value = resB
-                showToast("Benchmark complete: A=${"%.2f".format(resA.rtf)} RTF • B=${"%.2f".format(resB.rtf)} RTF")
+                showToast(R.string.toast_benchmark_complete_a_2f_format, "%.2f".format(resA.rtf), "%.2f".format(resB.rtf))
             } catch (err: Exception) {
-                showToast("Benchmark failed: ${err.message}")
+                showToast(R.string.toast_benchmark_failed_err_message, err.message)
             } finally {
                 _isRunningBenchmark.value = false
                 backendRouter.markIdle()
@@ -1929,7 +1929,7 @@ class TtsForgeViewModel(application: Application) : AndroidViewModel(application
         normalizeLoudness: Boolean = true
     ) {
         if (cues.isEmpty()) {
-            showToast("Enter at least one subtitle cue line!")
+            showToast(R.string.toast_enter_at_least_one_subtitle)
             return
         }
         if (_isRunningSrtBatch.value) return
@@ -1983,7 +1983,7 @@ class TtsForgeViewModel(application: Application) : AndroidViewModel(application
 
                 if (timedCues.isEmpty()) {
                     _srtBatchStatus.value = "FAILED // NO AUDIO PRODUCED"
-                    showToast("No TTS cartridge produced audio for batch cues!")
+                    showToast(R.string.toast_no_tts_cartridge_produced_audio)
                     return@launch
                 }
 
@@ -2041,10 +2041,10 @@ class TtsForgeViewModel(application: Application) : AndroidViewModel(application
                 )
                 _srtBatchProgress.value = 1f
                 _srtBatchStatus.value = "READY // ${timedCues.size} CUES (${"%.1f".format(durationSec)}s)"
-                showToast("Exported $stem.wav + .srt + .vtt (${timedCues.size} cues)")
+                showToast(R.string.toast_exported_stem_wav_srt_vtt, timedCues.size, stem)
             } catch (err: Exception) {
                 _srtBatchStatus.value = "ERROR: ${err.message}"
-                showToast("SRT batch failed: ${err.message}")
+                showToast(R.string.toast_srt_batch_failed_err_message, err.message)
             } finally {
                 _isRunningSrtBatch.value = false
                 backendRouter.markIdle()
@@ -2068,17 +2068,17 @@ class TtsForgeViewModel(application: Application) : AndroidViewModel(application
 
     fun deleteMangaProject(projectId: String) {
         mangaDubManager.deleteProject(projectId)
-        showToast("Deleted manga project")
+        showToast(R.string.toast_deleted_manga_project)
     }
 
     fun deleteMangaChapter(projectId: String, chapterId: String) {
         mangaDubManager.deleteChapter(projectId, chapterId)
-        showToast("Deleted manga chapter")
+        showToast(R.string.toast_deleted_manga_chapter)
     }
 
     fun deleteAllMangaProjects() {
         mangaDubManager.deleteAllProjects()
-        showToast("Cleared all manga projects")
+        showToast(R.string.toast_cleared_all_manga_projects)
     }
 
     val selectedMangaVisionModel: StateFlow<MangaVisionModelTier>
@@ -2140,7 +2140,7 @@ class TtsForgeViewModel(application: Application) : AndroidViewModel(application
             updatedAtEpochMs = now
         )
         repository.upsertOpenAiVisionEngine(entry)
-        showToast(if (existingId.isNullOrBlank()) "Saved OpenAI Vision engine: ${entry.name}" else "Updated engine: ${entry.name}")
+        showToast(if (existingId.isNullOrBlank()) R.string.toast_saved_openai_vision_engine_entry else R.string.toast_updated_engine_entry_name, entry.name)
     }
 
     fun deleteOpenAiVisionEngine(engineId: String) {
@@ -2148,7 +2148,7 @@ class TtsForgeViewModel(application: Application) : AndroidViewModel(application
         if (mangaDubManager.selectedOpenAiVisionEngineId.value == engineId) {
             mangaDubManager.setSelectedOpenAiVisionEngine("")
         }
-        showToast("Deleted saved OpenAI Vision engine")
+        showToast(R.string.toast_deleted_saved_openai_vision_engine)
     }
 
     fun testOpenAiVisionEngine(
@@ -2326,7 +2326,7 @@ class TtsForgeViewModel(application: Application) : AndroidViewModel(application
         voiceDesignPrompt: String
     ) {
         mangaDubManager.addCustomCharacter(projectId, name, gender, voiceDesignPrompt)
-        showToast("Added character ${name.trim().uppercase()}")
+        showToast(R.string.toast_added_character_name_trim_uppercase, name.trim().uppercase())
     }
 
     fun updateMangaLineText(
@@ -2430,7 +2430,7 @@ class TtsForgeViewModel(application: Application) : AndroidViewModel(application
 
     fun cancelMangaWork() {
         mangaDubManager.cancelActiveWork()
-        showToast("Cancelled Manga Studio task")
+        showToast(R.string.toast_cancelled_manga_studio_task)
     }
 
     fun setMangaCloneHandoff(target: MangaCloneHandoffTarget) {
@@ -2476,7 +2476,7 @@ class TtsForgeViewModel(application: Application) : AndroidViewModel(application
                 writePcm16MonoWav(tempWav, pcm, pcm.size, PurrDspProcessor.SAMPLE_RATE_HZ)
                 playWavFileInternal(tempWav, "[MANGA] ${character.name}", out.engineSummary)
             } else {
-                showToast("No voice engine produced audio for ${character.name} — install a TTS/Clone cartridge!")
+                showToast(R.string.toast_no_voice_engine_produced_audio, character.name)
             }
         }
     }

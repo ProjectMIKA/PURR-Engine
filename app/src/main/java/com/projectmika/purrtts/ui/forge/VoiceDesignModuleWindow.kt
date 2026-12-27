@@ -1,5 +1,7 @@
 package com.projectmika.purrtts.ui.forge
 
+import com.projectmika.purrtts.R
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -19,6 +21,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
+import androidx.compose.ui.res.stringResource
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -274,7 +277,7 @@ fun VoiceDesignModuleWindowBody(
             value = spec.personaRole,
             onValueChange = { applySpec(spec.copy(personaRole = it)) },
             label = { Text("CHARACTER_ROLE (OPTIONAL)", fontSize = 9.sp, fontFamily = FontFamily.Monospace) },
-            placeholder = { Text("e.g. calm late-night radio host, veteran captain...", fontSize = 9.5.sp, fontFamily = FontFamily.Monospace) },
+            placeholder = { Text(stringResource(R.string.vd_placeholder_role), fontSize = 9.5.sp, fontFamily = FontFamily.Monospace) },
             singleLine = true,
             textStyle = TextStyle(color = MikaColors.CyanWhite, fontFamily = FontFamily.Monospace, fontSize = 11.sp),
             colors = OutlinedTextFieldDefaults.colors(
@@ -290,7 +293,7 @@ fun VoiceDesignModuleWindowBody(
             value = spec.customNuance,
             onValueChange = { applySpec(spec.copy(customNuance = it)) },
             label = { Text("EXTRA_VOCAL_NUANCE (OPTIONAL)", fontSize = 9.sp, fontFamily = FontFamily.Monospace) },
-            placeholder = { Text("e.g. slight smirk on playful words, soft sighs...", fontSize = 9.5.sp, fontFamily = FontFamily.Monospace) },
+            placeholder = { Text(stringResource(R.string.vd_placeholder_nuance), fontSize = 9.5.sp, fontFamily = FontFamily.Monospace) },
             singleLine = true,
             textStyle = TextStyle(color = MikaColors.WarmCream, fontFamily = FontFamily.Monospace, fontSize = 11.sp),
             colors = OutlinedTextFieldDefaults.colors(
