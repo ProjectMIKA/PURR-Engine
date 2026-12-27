@@ -145,16 +145,26 @@ fun ModelCatalogTab(
     }
     val sortMode = forgeState.catalogSortMode
     val filterMode = forgeState.catalogFilterMode
-    val visibleCatalog = remember(categoryCatalog, sortMode, filterMode, forgeState.modelStates, forgeState.slottedCartridges) {
+    // ✨ LANG FILTER (v2.13.02): "ALL" or an ISO 639 prefix. Languages are DERIVED from
+    // the built-in voice catalog (hub containers inherit sub-cartridges; CORE_OS is
+    // universal) — see languagePrefix/specLanguages/matchesLanguageFilter in PurrModels.
+    val languageFilter = forgeState.catalogLanguageFilter
+    val languageFilterActive = languageFilter != "ALL"
+    val builtInVoices = remember { PurrDefaultPresets.builtInVoices() }
+    val specLanguageMap = remember(categoryCatalog, builtInVoices) {
+        categoryCatalog.associate { it.id to specLanguages(it, categoryCatalog, builtInVoices) }
+    }
+    val visibleCatalog = remember(categoryCatalog, sortMode, filterMode, languageFilter, specLanguageMap, forgeState.modelStates, forgeState.slottedCartridges) {
         val filtered = categoryCatalog.filter { spec ->
             val installed = isSpecOrStandaloneSubInstalled(spec)
             val slotted = installed && spec.id in forgeState.slottedCartridges
-            when (filterMode) {
+            val filterOk = when (filterMode) {
                 CartridgeFilterMode.ALL -> true
                 CartridgeFilterMode.DOWNLOADED -> installed
                 CartridgeFilterMode.NOT_DOWNLOADED -> !installed
                 CartridgeFilterMode.SLOTTED -> slotted
             }
+            filterOk && matchesLanguageFilter(spec, specLanguageMap[spec.id].orEmpty(), languageFilter)
         }
         when (sortMode) {
             CartridgeSortMode.BAY_ORDER -> filtered
@@ -167,8 +177,8 @@ fun ModelCatalogTab(
     // expansion drawer to reveal and manage its nested sub-modules.
     // v2.10.2: MIKA-1's voice-tier drawer starts OPEN - her tiers are the point of the card.
     var expandedSubMenus by remember { mutableStateOf(setOf(PurrDefaultPresets.MIKA_VOICE_MODULE_ID)) }
-    val slottedCount = categoryCatalog.count { it.id in forgeState.slottedCartridges }
-    val busLoadPct = if (categoryCatalog.isNotEmpty()) (slottedCount * 100) / categoryCatalog.size else 0
+    val slottedCount = visibleCatalog.count { it.id in forgeState.slottedCartridges }
+    val busLoadPct = if (visibleCatalog.isNotEmpty()) (slottedCount * 100) / visibleCatalog.size else 0
     val categoryAccent = when (selectedCategory) {
         CartridgeCategory.TTS -> MikaColors.NeonCyan
         CartridgeCategory.CLONING -> MikaColors.NeonPurple
@@ -255,7 +265,7 @@ fun ModelCatalogTab(
                     )
                 }
                 Text(
-                    text = stringResource(R.string.catalog_bus_counter, slottedCount, categoryCatalog.size, busLoadPct),
+                    text = stringResource(R.string.catalog_bus_counter, slottedCount, visibleCatalog.size, busLoadPct),
                     color = if (slottedCount > 0) MikaColors.TerminalGreen else MikaColors.DimText,
                     fontFamily = FontFamily.Monospace,
                     fontWeight = FontWeight.Bold,
@@ -266,7 +276,7 @@ fun ModelCatalogTab(
             Spacer(modifier = Modifier.height(8.dp))
 
             // Interactive Multi-Row Motherboard Bay Rack (max 8 bays per row)
-            val rackRows = remember(categoryCatalog) { categoryCatalog.chunked(8) }
+            val rackRows = remember(visibleCatalog) { visibleCatalog.chunked(8) }
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -381,6 +391,7 @@ fun ModelCatalogTab(
         // 1b. Sleek Single-Row Cyberdeck HUD Bar for Filter & Sort Dropdowns (persisted)
         var filterMenuOpen by remember { mutableStateOf(false) }
         var sortMenuOpen by remember { mutableStateOf(false) }
+        var langMenuOpen by remember { mutableStateOf(false) }
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -473,6 +484,85 @@ fun ModelCatalogTab(
                 }
             }
 
+                // ✨ LANG FILTER (v2.13.02) — third HUD rail control: ALL or an ISO 639
+                // prefix. Options derive from languages actually present in this category,
+                // labeled with ENDONYMS (self-translating, never localized).
+                Box(modifier = Modifier.weight(1f)) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 32.dp)
+                            .clip(RoundedCornerShape(5.dp))
+                            .background(if (languageFilterActive) MikaColors.TerminalGreen.copy(alpha = 0.14f) else MikaColors.DeepWellBg)
+                            .border(
+                                width = 1.dp,
+                                color = if (languageFilterActive) MikaColors.TerminalGreen else MikaColors.SubtleBorder,
+                                shape = RoundedCornerShape(5.dp)
+                            )
+                            .clickable { langMenuOpen = true }
+                            .padding(horizontal = 8.dp, vertical = 5.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "LANG: ${if (languageFilterActive) languageEndonym(languageFilter) else "ALL"}",
+                            color = if (languageFilterActive) MikaColors.TerminalGreen else MikaColors.PrimaryText,
+                            fontFamily = FontFamily.Monospace,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 9.5.sp,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f)
+                        )
+                        MikaCyberIcon(
+                            type = if (langMenuOpen) CyberIconType.CHEVRON_UP else CyberIconType.CHEVRON_DOWN,
+                            tint = if (languageFilterActive) MikaColors.TerminalGreen else MikaColors.DimText,
+                            size = 10.dp
+                        )
+                    }
+                    DropdownMenu(
+                        expanded = langMenuOpen,
+                        onDismissRequest = { langMenuOpen = false },
+                        modifier = Modifier
+                            .background(MikaColors.PanelBg)
+                            .border(1.dp, MikaColors.TerminalGreen.copy(alpha = 0.55f), RoundedCornerShape(6.dp))
+                    ) {
+                        DropdownMenuItem(
+                            text = {
+                                Text(
+                                    text = if (!languageFilterActive) "✓ ALL" else "ALL",
+                                    color = if (!languageFilterActive) MikaColors.TerminalGreen else MikaColors.PrimaryText,
+                                    fontFamily = FontFamily.Monospace,
+                                    fontWeight = if (!languageFilterActive) FontWeight.Black else FontWeight.Bold,
+                                    fontSize = 10.sp
+                                )
+                            },
+                            onClick = {
+                                viewModel.setCatalogLanguageFilter("ALL")
+                                langMenuOpen = false
+                            }
+                        )
+                        val availableLanguages = specLanguageMap.values.flatten().toSet().sorted()
+                        availableLanguages.forEach { code ->
+                            val selected = code == languageFilter
+                            DropdownMenuItem(
+                                text = {
+                                    Text(
+                                        text = if (selected) "✓ ${languageEndonym(code)}" else languageEndonym(code),
+                                        color = if (selected) MikaColors.TerminalGreen else MikaColors.PrimaryText,
+                                        fontFamily = FontFamily.Monospace,
+                                        fontWeight = if (selected) FontWeight.Black else FontWeight.Bold,
+                                        fontSize = 10.sp
+                                    )
+                                },
+                                onClick = {
+                                    viewModel.setCatalogLanguageFilter(code)
+                                    langMenuOpen = false
+                                }
+                            )
+                        }
+                    }
+                }
             // SORT HUD Dropdown
             Box(modifier = Modifier.weight(1f)) {
                 val sortActive = sortMode != CartridgeSortMode.BAY_ORDER
@@ -536,7 +626,7 @@ fun ModelCatalogTab(
                 }
             }
 
-            if (filterMode != CartridgeFilterMode.ALL || sortMode != CartridgeSortMode.BAY_ORDER) {
+            if (filterMode != CartridgeFilterMode.ALL || sortMode != CartridgeSortMode.BAY_ORDER || languageFilterActive) {
                 Box(
                     modifier = Modifier
                         .heightIn(min = 32.dp)
@@ -546,6 +636,7 @@ fun ModelCatalogTab(
                         .clickable {
                             viewModel.setCatalogFilterMode(CartridgeFilterMode.ALL)
                             viewModel.setCatalogSortMode(CartridgeSortMode.BAY_ORDER)
+                            viewModel.setCatalogLanguageFilter("ALL")
                         }
                         .padding(horizontal = 8.dp),
                     contentAlignment = Alignment.Center
@@ -559,6 +650,20 @@ fun ModelCatalogTab(
                     )
                 }
             }
+        }
+
+        // ✨ SYSTEM ENGINE TIP (v2.13.02): the free international reach — RHVoice (ru/tt/ky/
+        // ka…) and eSpeak-NG (~140 langs) are Android SYSTEM engines; CORE_OS discovers their
+        // voices automatically through the existing bridge.
+        if (languageFilterActive) {
+            Text(
+                text = stringResource(R.string.catalog_system_engine_tip),
+                color = MikaColors.DimText,
+                fontFamily = FontFamily.Monospace,
+                fontSize = 8.5.sp,
+                lineHeight = 12.sp,
+                modifier = Modifier.padding(top = 4.dp)
+            )
         }
 
         if (visibleCatalog.isEmpty()) {

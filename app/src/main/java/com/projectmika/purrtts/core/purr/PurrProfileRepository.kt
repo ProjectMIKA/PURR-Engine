@@ -165,6 +165,11 @@ class PurrProfileRepository(filesDir: File) {
         updateState { s -> s.copy(catalogFilterMode = mode) }
     }
 
+    // ✨ LANG FILTER (v2.13.02): persisted bay language filter ("ALL" or ISO 639 prefix).
+    fun setCatalogLanguageFilter(tag: String) {
+        updateState { s -> s.copy(catalogLanguageFilter = tag) }
+    }
+
     fun updateThemeConfig(transform: (PurrThemeConfig) -> PurrThemeConfig) {
         updateState { s -> s.copy(themeConfig = transform(s.themeConfig)) }
     }

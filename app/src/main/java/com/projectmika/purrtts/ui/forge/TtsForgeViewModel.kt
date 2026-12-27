@@ -651,6 +651,11 @@ class TtsForgeViewModel(application: Application) : AndroidViewModel(application
         repository.setCatalogFilterMode(mode)
     }
 
+    // ✨ LANG FILTER (v2.13.02): bay language filter passthrough.
+    fun setCatalogLanguageFilter(tag: String) {
+        repository.setCatalogLanguageFilter(tag)
+    }
+
     fun updateThemeConfig(transform: (PurrThemeConfig) -> PurrThemeConfig) {
         repository.updateThemeConfig(transform)
     }

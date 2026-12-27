@@ -814,6 +814,62 @@ data class VoiceDescriptor(
     val isMangaOnly: Boolean = false
 )
 
+// ✨ BAY LANGUAGE FILTER (v2.13.02) — pure derivation helpers ✨
+// Cartridge languages are DERIVED from the built-in voice catalog's `languageCode`
+// tags (no per-spec data-entry tax), hub containers inherit their sub-cartridges'
+// languages, and system engines (CORE_OS) are UNIVERSAL because discovered system
+// voices span whatever languages the user's phone has installed.
+// Dropdown labels use ENDONYMS (English / 简体中文 / Русский…) — self-translating
+// by design, zero localization cost, and they never enter the strings.xml law.
+
+/** ISO 639 prefix of a BCP-47-ish code: "en-US" → "en", "zh-CN" → "zh". */
+fun languagePrefix(languageCode: String): String? =
+    Regex("^([a-z]{2,3})([-_].*)?$", RegexOption.IGNORE_CASE)
+        .find(languageCode.trim())
+        ?.groupValues?.get(1)?.lowercase()
+
+/** Cartridges whose voices are discovered at runtime and span any device language. */
+val LANGUAGE_FILTER_UNIVERSAL_SPECS: Set<String> = setOf("rom_core_os")
+
+/** Derived language set for a spec: direct voices + inherited sub-cartridge voices. */
+fun specLanguages(
+    spec: ModelBundleSpec,
+    catalog: List<ModelBundleSpec>,
+    voices: List<VoiceDescriptor>
+): Set<String> {
+    fun voicesFor(specId: String): Sequence<String> =
+        voices.asSequence()
+            .filter { (it.requiredSubCartridgeId ?: it.cartridgeId) == specId }
+            .mapNotNull { languagePrefix(it.languageCode) }
+    val direct = voicesFor(spec.id)
+    val children = catalog.asSequence()
+        .filter { it.parentCartridgeId == spec.id }
+        .flatMap { voicesFor(it.id) }
+    return (direct + children).toSet()
+}
+
+/** ALL passes everything; a language passes specs that carry it (or are universal). */
+fun matchesLanguageFilter(spec: ModelBundleSpec, languages: Set<String>, filter: String): Boolean =
+    filter == "ALL" || spec.id in LANGUAGE_FILTER_UNIVERSAL_SPECS || filter in languages
+
+/** Endonym labels for the LANG dropdown; unknown codes fall back to their uppercase tag. */
+val LANGUAGE_ENDONYMS: Map<String, String> = mapOf(
+    "en" to "English", "zh" to "简体中文", "ja" to "日本語", "ko" to "한국어",
+    "ru" to "Русский", "uk" to "Українська", "ar" to "العربية", "fa" to "فارسی",
+    "tr" to "Türkçe", "hi" to "हिन्दी", "pl" to "Polski", "nl" to "Nederlands",
+    "pt" to "Português", "es" to "Español", "fr" to "Français", "de" to "Deutsch",
+    "it" to "Italiano", "vi" to "Tiếng Việt", "th" to "ไทย", "id" to "Bahasa Indonesia",
+    "da" to "Dansk", "sv" to "Svenska", "no" to "Norsk", "fi" to "Suomi",
+    "hu" to "Magyar", "el" to "Ελληνικά", "ro" to "Română", "cs" to "Čeština",
+    "sk" to "Slovenčina", "sl" to "Slovenščina", "sr" to "Српски", "ka" to "ქართული",
+    "kk" to "Қазақша", "lv" to "Latviešu", "ml" to "മലയാളം", "ne" to "नेपाली",
+    "sw" to "Kiswahili", "ca" to "Català", "cy" to "Cymraeg", "is" to "Íslenska",
+    "lb" to "Lëtzebuergesch"
+)
+
+fun languageEndonym(code: String): String = LANGUAGE_ENDONYMS[code] ?: code.uppercase()
+
+
 @Serializable
 data class ClonedVoiceProfile(
     val id: String,
@@ -1057,6 +1113,9 @@ data class PurrForgeState(
     // ✨ PERSISTED CARTRIDGE BAY CONTROLS (v1.8.6)
     val catalogSortMode: CartridgeSortMode = CartridgeSortMode.BAY_ORDER,
     val catalogFilterMode: CartridgeFilterMode = CartridgeFilterMode.ALL,
+    // ✨ LANG FILTER (v2.13.02): "ALL" or an ISO 639 prefix ("ru", "ar"…). Fail-open
+    // default: old persisted states parse safely and the bay shows every engine.
+    val catalogLanguageFilter: String = "ALL",
     // ✨ NEON THEME ENGINE (v1.8.6)
     val themeConfig: PurrThemeConfig = PurrThemeConfig(),
     // ✨ SMART HARDWARE OFFLOAD (v1.8.5): experimental device-level toggle that probes the
@@ -1723,6 +1782,140 @@ object PurrDefaultPresets {
                 speakerIndex = 0,
                 nativeTags = listOf("male", "british", "narrator", "calm", "piper"),
                 requiredSubCartridgeId = "sub_piper_alan"
+            ),
+            // ✨ PIPER WORLD (v2.13.02): international voices — the languageCode tags feed
+            // the bay's LANG filter via cartridge language derivation.
+            VoiceDescriptor(
+                id = "piper_irina_ru",
+                displayName = "Piper VITS // Irina Medium (Russian Warm)",
+                engine = BackendType.SHERPA_ONNX,
+                cartridgeId = "rom_piper",
+                sherpaFamily = SherpaModelFamily.PIPER,
+                gender = VoiceGender.FEMALE,
+                languageCode = "ru-RU",
+                speakerIndex = 0,
+                nativeTags = listOf("female", "russian", "warm", "narrator", "piper"),
+                requiredSubCartridgeId = "sub_piper_irina"
+            ),
+            VoiceDescriptor(
+                id = "piper_dmitri_ru",
+                displayName = "Piper VITS // Dmitri Medium (Russian Deep)",
+                engine = BackendType.SHERPA_ONNX,
+                cartridgeId = "rom_piper",
+                sherpaFamily = SherpaModelFamily.PIPER,
+                gender = VoiceGender.MALE,
+                languageCode = "ru-RU",
+                speakerIndex = 0,
+                nativeTags = listOf("male", "russian", "deep", "narrator", "piper"),
+                requiredSubCartridgeId = "sub_piper_dmitri"
+            ),
+            VoiceDescriptor(
+                id = "piper_kareem_ar",
+                displayName = "Piper VITS // Kareem Medium (Arabic)",
+                engine = BackendType.SHERPA_ONNX,
+                cartridgeId = "rom_piper",
+                sherpaFamily = SherpaModelFamily.PIPER,
+                gender = VoiceGender.MALE,
+                languageCode = "ar-JO",
+                speakerIndex = 0,
+                nativeTags = listOf("male", "arabic", "natural", "piper"),
+                requiredSubCartridgeId = "sub_piper_kareem"
+            ),
+            VoiceDescriptor(
+                id = "piper_ukrainian_ua",
+                displayName = "Piper VITS // Ukrainian-TTS Medium (Ukrainian)",
+                engine = BackendType.SHERPA_ONNX,
+                cartridgeId = "rom_piper",
+                sherpaFamily = SherpaModelFamily.PIPER,
+                gender = VoiceGender.FEMALE,
+                languageCode = "uk-UA",
+                speakerIndex = 0,
+                nativeTags = listOf("female", "ukrainian", "piper"),
+                requiredSubCartridgeId = "sub_piper_ukrainian"
+            ),
+            VoiceDescriptor(
+                id = "piper_darkman_pl",
+                displayName = "Piper VITS // Darkman Medium (Polish Narrator)",
+                engine = BackendType.SHERPA_ONNX,
+                cartridgeId = "rom_piper",
+                sherpaFamily = SherpaModelFamily.PIPER,
+                gender = VoiceGender.MALE,
+                languageCode = "pl-PL",
+                speakerIndex = 0,
+                nativeTags = listOf("male", "polish", "narrator", "piper"),
+                requiredSubCartridgeId = "sub_piper_darkman"
+            ),
+            VoiceDescriptor(
+                id = "piper_pim_nl",
+                displayName = "Piper VITS // Pim Medium (Dutch Warm)",
+                engine = BackendType.SHERPA_ONNX,
+                cartridgeId = "rom_piper",
+                sherpaFamily = SherpaModelFamily.PIPER,
+                gender = VoiceGender.MALE,
+                languageCode = "nl-NL",
+                speakerIndex = 0,
+                nativeTags = listOf("male", "dutch", "warm", "piper"),
+                requiredSubCartridgeId = "sub_piper_pim"
+            ),
+            VoiceDescriptor(
+                id = "piper_dfki_tr",
+                displayName = "Piper VITS // DFKI Medium (Turkish)",
+                engine = BackendType.SHERPA_ONNX,
+                cartridgeId = "rom_piper",
+                sherpaFamily = SherpaModelFamily.PIPER,
+                gender = VoiceGender.FEMALE,
+                languageCode = "tr-TR",
+                speakerIndex = 0,
+                nativeTags = listOf("female", "turkish", "natural", "piper"),
+                requiredSubCartridgeId = "sub_piper_dfki"
+            ),
+            VoiceDescriptor(
+                id = "piper_gyro_fa",
+                displayName = "Piper VITS // Gyro Medium (Persian)",
+                engine = BackendType.SHERPA_ONNX,
+                cartridgeId = "rom_piper",
+                sherpaFamily = SherpaModelFamily.PIPER,
+                gender = VoiceGender.MALE,
+                languageCode = "fa-IR",
+                speakerIndex = 0,
+                nativeTags = listOf("male", "persian", "farsi", "piper"),
+                requiredSubCartridgeId = "sub_piper_gyro"
+            ),
+            VoiceDescriptor(
+                id = "piper_faber_pt_br",
+                displayName = "Piper VITS // Faber Medium (Brazilian Portuguese)",
+                engine = BackendType.SHERPA_ONNX,
+                cartridgeId = "rom_piper",
+                sherpaFamily = SherpaModelFamily.PIPER,
+                gender = VoiceGender.MALE,
+                languageCode = "pt-BR",
+                speakerIndex = 0,
+                nativeTags = listOf("male", "brazilian", "portuguese", "piper"),
+                requiredSubCartridgeId = "sub_piper_faber"
+            ),
+            VoiceDescriptor(
+                id = "piper_vais1000_vi",
+                displayName = "Piper VITS // VAIS1000 Medium (Vietnamese)",
+                engine = BackendType.SHERPA_ONNX,
+                cartridgeId = "rom_piper",
+                sherpaFamily = SherpaModelFamily.PIPER,
+                gender = VoiceGender.FEMALE,
+                languageCode = "vi-VN",
+                speakerIndex = 0,
+                nativeTags = listOf("female", "vietnamese", "piper"),
+                requiredSubCartridgeId = "sub_piper_vais1000"
+            ),
+            VoiceDescriptor(
+                id = "piper_pratham_hi",
+                displayName = "Piper VITS // Pratham Medium (Hindi)",
+                engine = BackendType.SHERPA_ONNX,
+                cartridgeId = "rom_piper",
+                sherpaFamily = SherpaModelFamily.PIPER,
+                gender = VoiceGender.MALE,
+                languageCode = "hi-IN",
+                speakerIndex = 0,
+                nativeTags = listOf("male", "hindi", "piper"),
+                requiredSubCartridgeId = "sub_piper_pratham"
             ),
             VoiceDescriptor(
                 id = "melo_zh_en",
@@ -4020,6 +4213,245 @@ object PurrDefaultPresets {
             parentCartridgeId = "rom_piper",
             category = CartridgeCategory.TTS,
             releaseOrder = 10
+        ),
+
+        // =========================================================================
+        // ✨ PIPER WORLD (v2.13.02): international sub-cartridges — 35 MIT languages
+        // upstream (rhasspy/piper-voices); first wave covers the biggest gap set.
+        // SHA-256 digests from the k2-fsa/sherpa-onnx tts-models release assets.
+        // =========================================================================
+        ModelBundleSpec(
+            id = "sub_piper_irina",
+            romCode = "SUB-07M",
+            badge = "RU_WARM",
+            accentHex = 0xFF00E5FF,
+            name = "PIPER_IRINA_RU",
+            subtitle = "ru_RU-irina-medium • Warm Russian Female Narrator (+64 MB)",
+            description = "Adds the Piper Irina Medium Russian female voice to ROM-07 — MIT-licensed Piper World expansion.",
+            backend = BackendType.SHERPA_ONNX,
+            sherpaFamily = SherpaModelFamily.PIPER,
+            downloadUrl = "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-ru_RU-irina-medium.tar.bz2",
+            fileName = "vits-piper-ru_RU-irina-medium.tar.bz2",
+            expectedSha256 = "1fc0f54e5e084fe287c07909f2f6e0ba6d857864cf800e3ab80286a4e8233008",
+            approximateSizeMb = 64,
+            isArchiveTarBz2 = true,
+            hardwareAccelNote = "Piper VITS ONNX Medium (ru-RU)",
+            unlocksSummary = "ADDS VOICE: Piper VITS // Irina Medium (Russian Warm) to ROM-07.",
+            isSubCartridge = true,
+            parentCartridgeId = "rom_piper",
+            category = CartridgeCategory.TTS
+        ),
+        ModelBundleSpec(
+            id = "sub_piper_dmitri",
+            romCode = "SUB-07N",
+            badge = "RU_DEEP_MALE",
+            accentHex = 0xFFB533FF,
+            name = "PIPER_DMITRI_RU",
+            subtitle = "ru_RU-dmitri-medium • Deep Russian Male Narrator (+64 MB)",
+            description = "Adds the Piper Dmitri Medium Russian male voice to ROM-07 — MIT-licensed Piper World expansion.",
+            backend = BackendType.SHERPA_ONNX,
+            sherpaFamily = SherpaModelFamily.PIPER,
+            downloadUrl = "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-ru_RU-dmitri-medium.tar.bz2",
+            fileName = "vits-piper-ru_RU-dmitri-medium.tar.bz2",
+            expectedSha256 = "c86d0803737de13d441923ff3b3f309482fab8d7af3ec85949942809eb9a3660",
+            approximateSizeMb = 64,
+            isArchiveTarBz2 = true,
+            hardwareAccelNote = "Piper VITS ONNX Medium (ru-RU)",
+            unlocksSummary = "ADDS VOICE: Piper VITS // Dmitri Medium (Russian Deep) to ROM-07.",
+            isSubCartridge = true,
+            parentCartridgeId = "rom_piper",
+            category = CartridgeCategory.TTS
+        ),
+        ModelBundleSpec(
+            id = "sub_piper_kareem",
+            romCode = "SUB-07O",
+            badge = "AR_JO",
+            accentHex = 0xFFFFD700,
+            name = "PIPER_KAREEM_AR",
+            subtitle = "ar_JO-kareem-medium • Natural Arabic Male Voice (+64 MB)",
+            description = "Adds the Piper Kareem Medium Arabic (Jordan) male voice to ROM-07 — MIT-licensed Piper World expansion.",
+            backend = BackendType.SHERPA_ONNX,
+            sherpaFamily = SherpaModelFamily.PIPER,
+            downloadUrl = "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-ar_JO-kareem-medium.tar.bz2",
+            fileName = "vits-piper-ar_JO-kareem-medium.tar.bz2",
+            expectedSha256 = "9ebbcea30e0fbd588f7b2cb45ee897d6aeb1bf5791cbc037a7b5a3f641e3dbce",
+            approximateSizeMb = 64,
+            isArchiveTarBz2 = true,
+            hardwareAccelNote = "Piper VITS ONNX Medium (ar-JO)",
+            unlocksSummary = "ADDS VOICE: Piper VITS // Kareem Medium (Arabic) to ROM-07.",
+            isSubCartridge = true,
+            parentCartridgeId = "rom_piper",
+            category = CartridgeCategory.TTS
+        ),
+
+        ModelBundleSpec(
+            id = "sub_piper_ukrainian",
+            romCode = "SUB-07P",
+            badge = "UA_VOICE",
+            accentHex = 0xFF00FFA3,
+            name = "PIPER_UKRAINIAN_UA",
+            subtitle = "uk_UA-ukrainian_tts-medium • Ukrainian Female Voice (+77 MB)",
+            description = "Adds the Ukrainian-TTS Piper Medium female voice to ROM-07 — MIT-licensed Piper World expansion.",
+            backend = BackendType.SHERPA_ONNX,
+            sherpaFamily = SherpaModelFamily.PIPER,
+            downloadUrl = "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-uk_UA-ukrainian_tts-medium.tar.bz2",
+            fileName = "vits-piper-uk_UA-ukrainian_tts-medium.tar.bz2",
+            expectedSha256 = "92be6ff21ebb1cbcc0c71121a6437db8d060cee5785287aaa6a19a2548f59c03",
+            approximateSizeMb = 77,
+            isArchiveTarBz2 = true,
+            hardwareAccelNote = "Piper VITS ONNX Medium (uk-UA)",
+            unlocksSummary = "ADDS VOICE: Piper VITS // Ukrainian-TTS Medium (Ukrainian) to ROM-07.",
+            isSubCartridge = true,
+            parentCartridgeId = "rom_piper",
+            category = CartridgeCategory.TTS
+        ),
+        ModelBundleSpec(
+            id = "sub_piper_darkman",
+            romCode = "SUB-07Q",
+            badge = "PL_NARRATOR",
+            accentHex = 0xFFFF9E00,
+            name = "PIPER_DARKMAN_PL",
+            subtitle = "pl_PL-darkman-medium • Clear Polish Male Narrator (+64 MB)",
+            description = "Adds the Piper Darkman Medium Polish male voice to ROM-07 — MIT-licensed Piper World expansion.",
+            backend = BackendType.SHERPA_ONNX,
+            sherpaFamily = SherpaModelFamily.PIPER,
+            downloadUrl = "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-pl_PL-darkman-medium.tar.bz2",
+            fileName = "vits-piper-pl_PL-darkman-medium.tar.bz2",
+            expectedSha256 = "444727aa46eb6db645a2bc88fe73868e4bd7596b7f56ca39fad5ef53c41210d4",
+            approximateSizeMb = 64,
+            isArchiveTarBz2 = true,
+            hardwareAccelNote = "Piper VITS ONNX Medium (pl-PL)",
+            unlocksSummary = "ADDS VOICE: Piper VITS // Darkman Medium (Polish) to ROM-07.",
+            isSubCartridge = true,
+            parentCartridgeId = "rom_piper",
+            category = CartridgeCategory.TTS
+        ),
+        ModelBundleSpec(
+            id = "sub_piper_pim",
+            romCode = "SUB-07R",
+            badge = "NL_WARM",
+            accentHex = 0xFFFF107A,
+            name = "PIPER_PIM_NL",
+            subtitle = "nl_NL-pim-medium • Warm Dutch Male Voice (+64 MB)",
+            description = "Adds the Piper Pim Medium Dutch male voice to ROM-07 — MIT-licensed Piper World expansion.",
+            backend = BackendType.SHERPA_ONNX,
+            sherpaFamily = SherpaModelFamily.PIPER,
+            downloadUrl = "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-nl_NL-pim-medium.tar.bz2",
+            fileName = "vits-piper-nl_NL-pim-medium.tar.bz2",
+            expectedSha256 = "e78ed301bf6fc66561a04c110754cd6928d772630a3b80b09a83f89410130171",
+            approximateSizeMb = 64,
+            isArchiveTarBz2 = true,
+            hardwareAccelNote = "Piper VITS ONNX Medium (nl-NL)",
+            unlocksSummary = "ADDS VOICE: Piper VITS // Pim Medium (Dutch) to ROM-07.",
+            isSubCartridge = true,
+            parentCartridgeId = "rom_piper",
+            category = CartridgeCategory.TTS
+        ),
+        ModelBundleSpec(
+            id = "sub_piper_dfki",
+            romCode = "SUB-07S",
+            badge = "TR_VOICE",
+            accentHex = 0xFF00E5FF,
+            name = "PIPER_DFKI_TR",
+            subtitle = "tr_TR-dfki-medium • Natural Turkish Female Voice (+64 MB)",
+            description = "Adds the Piper DFKI Medium Turkish female voice to ROM-07 — MIT-licensed Piper World expansion.",
+            backend = BackendType.SHERPA_ONNX,
+            sherpaFamily = SherpaModelFamily.PIPER,
+            downloadUrl = "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-tr_TR-dfki-medium.tar.bz2",
+            fileName = "vits-piper-tr_TR-dfki-medium.tar.bz2",
+            expectedSha256 = "b63babaefcdd63202c7079aba25b72a2013825ad5895e2aeff03d1ae5a5b3bbf",
+            approximateSizeMb = 64,
+            isArchiveTarBz2 = true,
+            hardwareAccelNote = "Piper VITS ONNX Medium (tr-TR)",
+            unlocksSummary = "ADDS VOICE: Piper VITS // DFKI Medium (Turkish) to ROM-07.",
+            isSubCartridge = true,
+            parentCartridgeId = "rom_piper",
+            category = CartridgeCategory.TTS
+        ),
+
+        ModelBundleSpec(
+            id = "sub_piper_gyro",
+            romCode = "SUB-07T",
+            badge = "FA_VOICE",
+            accentHex = 0xFF00FF41,
+            name = "PIPER_GYRO_FA",
+            subtitle = "fa_IR-gyro-medium • Persian (Farsi) Male Voice (+64 MB)",
+            description = "Adds the Piper Gyro Medium Persian (Farsi) male voice to ROM-07 — MIT-licensed Piper World expansion.",
+            backend = BackendType.SHERPA_ONNX,
+            sherpaFamily = SherpaModelFamily.PIPER,
+            downloadUrl = "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-fa_IR-gyro-medium.tar.bz2",
+            fileName = "vits-piper-fa_IR-gyro-medium.tar.bz2",
+            expectedSha256 = "75dc485f0c0528b1b07800464e5c72f4229339919525b3f634aa89690988d30e",
+            approximateSizeMb = 64,
+            isArchiveTarBz2 = true,
+            hardwareAccelNote = "Piper VITS ONNX Medium (fa-IR)",
+            unlocksSummary = "ADDS VOICE: Piper VITS // Gyro Medium (Persian) to ROM-07.",
+            isSubCartridge = true,
+            parentCartridgeId = "rom_piper",
+            category = CartridgeCategory.TTS
+        ),
+        ModelBundleSpec(
+            id = "sub_piper_faber",
+            romCode = "SUB-07U",
+            badge = "PT_BR",
+            accentHex = 0xFFFFD700,
+            name = "PIPER_FABER_PT_BR",
+            subtitle = "pt_BR-faber-medium • Natural Brazilian Portuguese Male (+64 MB)",
+            description = "Adds the Piper Faber Medium Brazilian Portuguese male voice to ROM-07 — MIT-licensed Piper World expansion.",
+            backend = BackendType.SHERPA_ONNX,
+            sherpaFamily = SherpaModelFamily.PIPER,
+            downloadUrl = "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-pt_BR-faber-medium.tar.bz2",
+            fileName = "vits-piper-pt_BR-faber-medium.tar.bz2",
+            expectedSha256 = "7add3f923ad6bc25ca8a192805fd1a64d1b3893e4611c4a9719545a825039a83",
+            approximateSizeMb = 64,
+            isArchiveTarBz2 = true,
+            hardwareAccelNote = "Piper VITS ONNX Medium (pt-BR)",
+            unlocksSummary = "ADDS VOICE: Piper VITS // Faber Medium (Brazilian Portuguese) to ROM-07.",
+            isSubCartridge = true,
+            parentCartridgeId = "rom_piper",
+            category = CartridgeCategory.TTS
+        ),
+        ModelBundleSpec(
+            id = "sub_piper_vais1000",
+            romCode = "SUB-07V",
+            badge = "VI_VOICE",
+            accentHex = 0xFFB533FF,
+            name = "PIPER_VAIS1000_VI",
+            subtitle = "vi_VN-vais1000-medium • Vietnamese Female Voice + Lexicon/FST (+64 MB)",
+            description = "Adds the Piper VAIS1000 Medium Vietnamese female voice (with lexicon + rule FST text frontend) to ROM-07 — MIT-licensed Piper World expansion.",
+            backend = BackendType.SHERPA_ONNX,
+            sherpaFamily = SherpaModelFamily.PIPER,
+            downloadUrl = "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-vi_VN-vais1000-medium.tar.bz2",
+            fileName = "vits-piper-vi_VN-vais1000-medium.tar.bz2",
+            expectedSha256 = "fa1367710767d36ed5cf13b4a449e20c35ffd12791c2e47c2e64142bfa55551a",
+            approximateSizeMb = 64,
+            isArchiveTarBz2 = true,
+            hardwareAccelNote = "Piper VITS ONNX Medium (vi-VN) + rule FST",
+            unlocksSummary = "ADDS VOICE: Piper VITS // VAIS1000 Medium (Vietnamese) to ROM-07.",
+            isSubCartridge = true,
+            parentCartridgeId = "rom_piper",
+            category = CartridgeCategory.TTS
+        ),
+        ModelBundleSpec(
+            id = "sub_piper_pratham",
+            romCode = "SUB-07W",
+            badge = "HI_VOICE",
+            accentHex = 0xFFFF85B3,
+            name = "PIPER_PRATHAM_HI",
+            subtitle = "hi_IN-pratham-medium • Hindi Male Voice (+64 MB)",
+            description = "Adds the Piper Pratham Medium Hindi male voice to ROM-07 — MIT-licensed Piper World expansion.",
+            backend = BackendType.SHERPA_ONNX,
+            sherpaFamily = SherpaModelFamily.PIPER,
+            downloadUrl = "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-hi_IN-pratham-medium.tar.bz2",
+            fileName = "vits-piper-hi_IN-pratham-medium.tar.bz2",
+            expectedSha256 = "2084d321e1d2752f2b64ed3012ba27751df01a80da46f52920098cdcb7e35648",
+            approximateSizeMb = 64,
+            isArchiveTarBz2 = true,
+            hardwareAccelNote = "Piper VITS ONNX Medium (hi-IN)",
+            unlocksSummary = "ADDS VOICE: Piper VITS // Pratham Medium (Hindi) to ROM-07.",
+            isSubCartridge = true,
+            parentCartridgeId = "rom_piper",
+            category = CartridgeCategory.TTS
         ),
 
         // =========================================================================

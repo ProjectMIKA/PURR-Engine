@@ -157,4 +157,6 @@
 
     <string name="whatsnew_localization_zh">整座锻造厂现在会说简体中文了：SYSTEM_SETTINGS 里的语言选择器、已本地化的卡带状态芯片、操作按钮、吐司提示、对话框，以及全部八页学院引导。首次启动时会自动跟随你的 Android 系统语言，社区语言（es/ja）也有了 docs/LOCALIZATION.md 里的正式接入阶梯。</string>
     <string name="whatsnew_academy_door">新旅行者在学院欢迎页就能选择界面语言——SYSTEM / EN / 简体中文——先选语言，再上第一课。选择会在重启后保留：Android 13+ 以应用级语言存储，旧设备由应用自行携带。老用户可以在 SYSTEM_SETTINGS 找到同一个选择器。</string>
+
+    <string name="catalog_system_engine_tip">// 更多语言：RHVoice（俄/鞑靼/吉尔吉斯/格鲁吉亚 — F-Droid）或 eSpeak-NG（约 140 种语言）等系统 TTS 引擎可直接接入 CORE_OS——它们的语音会被自动发现。</string>
 </resources>
