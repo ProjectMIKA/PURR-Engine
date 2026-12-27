@@ -53,6 +53,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -62,6 +63,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.projectmika.purrtts.R
 import com.projectmika.purrtts.core.purr.CartridgeCategory
 import com.projectmika.purrtts.core.purr.CartridgeFilterMode
 import com.projectmika.purrtts.core.purr.CartridgeSortMode
@@ -251,7 +253,7 @@ fun ModelCatalogTab(
                     )
                 }
                 Text(
-                    text = "[ $slottedCount / ${categoryCatalog.size} SLOTTED | $busLoadPct% ]",
+                    text = stringResource(R.string.catalog_bus_counter, slottedCount, categoryCatalog.size, busLoadPct),
                     color = if (slottedCount > 0) MikaColors.TerminalGreen else MikaColors.DimText,
                     fontFamily = FontFamily.Monospace,
                     fontWeight = FontWeight.Bold,
@@ -362,10 +364,10 @@ fun ModelCatalogTab(
             Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = when (selectedCategory) {
-                    CartridgeCategory.TTS -> "// Download & slam core TTS engines. Tap EXPAND on any hub cartridge to reveal its nested sub-modules and accelerator chips."
-                    CartridgeCategory.CLONING -> "// Dedicated zero-shot cloning bay (Pocket, ZipVoice, Chatterbox-Turbo, Qwen3 Base) + Clone Studio workshop. Tap EXPAND on hubs for studio weights."
-                    CartridgeCategory.APPS -> "// Creative studios & labs (Clone Studio, Manga Dub, Audiobook .M4B, Podcast Script, SRT Batch, Exporter, VoiceDesign, Benchmark). Expand APP-07 for Vision LLMs."
-                    CartridgeCategory.TOOLS -> "// Engine pipeline, theme, API & hardware settings (P.U.R.R. Core, DSP Rack, Symbol Shield, Neon Theme, OpenAI Vision API, VRAM Keep-Warm)."
+                    CartridgeCategory.TTS -> stringResource(R.string.category_tts_desc)
+                    CartridgeCategory.CLONING -> stringResource(R.string.category_cloning_desc)
+                    CartridgeCategory.APPS -> stringResource(R.string.category_apps_desc)
+                    CartridgeCategory.TOOLS -> stringResource(R.string.category_tools_desc)
                 },
                 color = MikaColors.DimText,
                 fontFamily = FontFamily.Monospace,
@@ -746,9 +748,9 @@ fun ModelCatalogTab(
                                 )
                                 Text(
                                     text = when {
-                                        isSlotted -> "SLOTTED"
-                                        isInstalled -> "EJECTED"
-                                        else -> "UNINSTALLED"
+                                        isSlotted -> stringResource(R.string.status_slotted)
+                                        isInstalled -> stringResource(R.string.status_ejected)
+                                        else -> stringResource(R.string.status_uninstalled)
                                     },
                                     color = when {
                                         isSlotted -> MikaColors.TerminalGreen
@@ -901,7 +903,7 @@ fun ModelCatalogTab(
                                 ) {
                                     MikaCyberIcon(type = CyberIconType.PAUSE, tint = MikaColors.MikaAmber, size = 11.dp)
                                     Spacer(modifier = Modifier.width(6.dp))
-                                    Text("PAUSE DOWNLOAD", color = MikaColors.MikaAmber, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Black, fontSize = 10.sp)
+                                    Text(stringResource(R.string.action_pause_download), color = MikaColors.MikaAmber, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Black, fontSize = 10.sp)
                                 }
                             }
                             !isInstalled && spec.isHubContainer -> {
@@ -916,7 +918,7 @@ fun ModelCatalogTab(
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Text(
-                                        text = "EXPAND SUB-MODULES BELOW TO INSTALL CHIPS",
+                                        text = stringResource(R.string.action_expand_submodules),
                                         color = accent,
                                         fontFamily = FontFamily.Monospace,
                                         fontWeight = FontWeight.Black,
@@ -939,7 +941,7 @@ fun ModelCatalogTab(
                                     MikaCyberIcon(type = CyberIconType.DOWNLOAD, tint = accent, size = 11.dp)
                                     Spacer(modifier = Modifier.width(6.dp))
                                     Text(
-                                        text = if (bundleState.downloadedBytes > 0L) "RESUME ROM DOWNLOAD" else "DOWNLOAD ROM CARTRIDGE",
+                                        text = if (bundleState.downloadedBytes > 0L) stringResource(R.string.action_resume_rom_download) else stringResource(R.string.action_download_rom_cartridge),
                                         color = accent,
                                         fontFamily = FontFamily.Monospace,
                                         fontWeight = FontWeight.Black,
@@ -963,9 +965,9 @@ fun ModelCatalogTab(
                                     Spacer(modifier = Modifier.width(6.dp))
                                     Text(
                                         text = when {
-                                            isToolCartridge -> "EJECT MODULE (TURN OFF)"
-                                            spec.isBuiltInOsCartridge -> "EJECT CARTRIDGE (DISABLE OS)"
-                                            else -> "EJECT CARTRIDGE"
+                                            isToolCartridge -> stringResource(R.string.action_eject_module)
+                                            spec.isBuiltInOsCartridge -> stringResource(R.string.action_eject_cartridge_os)
+                                            else -> stringResource(R.string.action_eject_cartridge)
                                         },
                                         color = MikaColors.DangerRed,
                                         fontFamily = FontFamily.Monospace,
@@ -1366,11 +1368,11 @@ fun ModelCatalogTab(
                         )
                         Text(
                             text = when {
-                                isToolCartridge && isSlotted -> "MODULE ONLINE // ACTIVE"
-                                isToolCartridge -> "MODULE EJECTED // BYPASSED"
-                                isSlotted -> "BUS_LOCKED // VOICES ONLINE"
-                                isInstalled -> "READY TO SLAM"
-                                else -> "BAY EMPTY"
+                                isToolCartridge && isSlotted -> stringResource(R.string.status_module_online)
+                                isToolCartridge -> stringResource(R.string.status_module_ejected_bypassed)
+                                isSlotted -> stringResource(R.string.status_bus_locked)
+                                isInstalled -> stringResource(R.string.status_ready_to_slam)
+                                else -> stringResource(R.string.status_bay_empty)
                             },
                             color = if (isSlotted) MikaColors.TerminalGreen else if (isInstalled) MikaColors.MikaAmber else MikaColors.DimText,
                             fontFamily = FontFamily.Monospace,

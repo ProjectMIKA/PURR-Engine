@@ -1,5 +1,6 @@
 package com.projectmika.purrtts.ui.theme
 
+import android.app.Activity
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.background
@@ -25,14 +26,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import com.projectmika.purrtts.R
 import com.projectmika.purrtts.core.purr.PURR_KOFI_URL
 import com.projectmika.purrtts.core.purr.PURR_REPO_URL
+import com.projectmika.purrtts.locale.PurrLocale
 
 /**
  * ✨ SYSTEM SETTINGS SHEET (v1.5.0) — opens from the header cog beside SET_OS_TTS ✨
@@ -110,16 +114,71 @@ fun MikaSettingsSheet(
             }
 
             Text(
-                text = "// Forge preferences, links & the M.I.K.A. Academy.",
+                text = stringResource(R.string.settings_subtitle),
                 color = MikaColors.DimText,
                 fontFamily = FontFamily.Monospace,
                 fontSize = 10.sp
             )
 
+            // ✨ APP_LANGUAGE (v2.14 // issue #3): SYSTEM / EN / 简体中文 pill row.
+            // API 33+ writes through the platform per-app locale manager (auto-recreate);
+            // pre-33 stores the pref and recreates the Activity manually.
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 2.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    MikaCyberIcon(type = CyberIconType.DUAL_MASKS, tint = MikaColors.NeonCyan, size = 15.dp)
+                    Text(
+                        text = "> APP_LANGUAGE",
+                        color = MikaColors.NeonCyan,
+                        fontFamily = FontFamily.Monospace,
+                        fontWeight = FontWeight.Black,
+                        fontSize = 12.sp,
+                        letterSpacing = 0.8.sp
+                    )
+                }
+            }
+            Text(
+                text = stringResource(R.string.language_selector_sub),
+                color = MikaColors.DimText,
+                fontFamily = FontFamily.Monospace,
+                fontSize = 9.5.sp
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                val currentLocaleTag = PurrLocale.selectedTag(context)
+                listOf(
+                    PurrLocale.FOLLOW_SYSTEM to "SYSTEM",
+                    PurrLocale.ENGLISH to "EN",
+                    PurrLocale.SIMPLIFIED_CHINESE to "简体中文"
+                ).forEach { (tag, label) ->
+                    MikaTagPill(
+                        label = label,
+                        selected = currentLocaleTag == tag,
+                        activeColor = MikaColors.TerminalGreen,
+                        onClick = {
+                            if (PurrLocale.selectedTag(context) != tag) {
+                                val needsRecreate = PurrLocale.applySelection(context, tag)
+                                if (needsRecreate) (context as? Activity)?.recreate()
+                            }
+                        }
+                    )
+                }
+            }
+
             SettingsActionRow(
                 icon = CyberIconType.BOOK_NARRATOR,
                 label = "REPLAY_ACADEMY",
-                sub = "Walk through the Forge again — Milk & Wire included.",
+                sub = stringResource(R.string.settings_replay_academy_sub),
                 accent = MikaColors.TerminalGreen
             ) {
                 onDismiss()
@@ -155,9 +214,9 @@ fun MikaSettingsSheet(
                 icon = CyberIconType.REFRESH,
                 label = "CHECK_FOR_UPDATES",
                 sub = if (updateCheckInFlight) {
-                    "Checking the GitHub Releases feed…"
+                    stringResource(R.string.settings_updates_checking_sub)
                 } else {
-                    "Manual check only — no background polling, ever."
+                    stringResource(R.string.settings_updates_idle_sub)
                 },
                 accent = MikaColors.TerminalGreen
             ) {
@@ -191,9 +250,9 @@ fun MikaSettingsSheet(
             SettingsToggleRow(
                 title = "KEEP_WARM_IN_RAM (5M DEFAULT)",
                 subtitle = if (vramModuleSlotted) {
-                    "Active policy: $effectiveKeepWarmSummary (governed by TOOL-06)."
+                    stringResource(R.string.settings_keep_warm_active_sub, effectiveKeepWarmSummary)
                 } else {
-                    "Keep loaded TTS models warm for 5m of idle. Turn OFF for zero keep-warm (evict right after speech)."
+                    stringResource(R.string.settings_keep_warm_basic_sub)
                 },
                 checked = basicKeepWarmEnabled,
                 accent = MikaColors.NeonCyan,
@@ -203,9 +262,9 @@ fun MikaSettingsSheet(
                 icon = CyberIconType.CHIP_EXPANSION,
                 label = if (vramModuleSlotted) "OPEN_TOOL_06_KEEP_WARM_GOVERNOR" else "ADVANCED_KEEP_WARM (TOOL-06)",
                 sub = if (vramModuleSlotted) {
-                    "Tune custom timers, manual preload & Always-Hot persistent notification in Tab 2."
+                    stringResource(R.string.settings_keep_warm_advanced_sub)
                 } else {
-                    "Slam TOOL-06 in Cartridge Bay ▸ TOOLS (ejected by default) for ∞ pinning, manual preload & persistent notification."
+                    stringResource(R.string.settings_keep_warm_slam_sub)
                 },
                 accent = MikaColors.SsrGold
             ) {
@@ -254,7 +313,7 @@ fun MikaSettingsSheet(
                 )
             }
             Text(
-                text = "// Detected: $hardwareSummary",
+                text = stringResource(R.string.settings_detected_sub, hardwareSummary),
                 color = MikaColors.DimText,
                 fontFamily = FontFamily.Monospace,
                 fontSize = 8.5.sp,

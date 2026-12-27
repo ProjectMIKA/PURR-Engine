@@ -28,6 +28,7 @@
         android:roundIcon="@drawable/ic_launcher_purr"
         android:supportsRtl="true"
         android:theme="@style/Theme.PurrTts"
+        android:localeConfig="@xml/locales_config"
         android:usesCleartextTraffic="true"
         tools:targetApi="35">
 

@@ -64,6 +64,8 @@ import androidx.compose.ui.composed
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.res.stringResource
+import com.projectmika.purrtts.R
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -1304,7 +1306,7 @@ fun CartridgeSlamOverlay(
                                     .background(if (isInsert) MikaColors.TerminalGreen else MikaColors.DangerRed)
                             )
                             Text(
-                                text = if (isInsert) "BUS_LOCKED" else "UNMOUNTED",
+                                text = stringResource(if (isInsert) R.string.slot_state_locked else R.string.slot_state_unmounted),
                                 color = if (isInsert) MikaColors.TerminalGreen else MikaColors.DangerRed,
                                 fontFamily = FontFamily.Monospace,
                                 fontWeight = FontWeight.Black,

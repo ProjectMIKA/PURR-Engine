@@ -4,4 +4,53 @@
     <string name="tts_service_label">PURR Neural TTS (Project M.I.K.A.)</string>
     <string name="sample_text_en">O-oh! Wait... I finally have a system-wide neural voice across Android, Master! Nya~</string>
     <string name="sample_text_ja">こんにちは、マスター。PURRニューラル音声エンジンがシステム全体で起動しました。</string>
+
+    <!-- ✨ v2.14 LOCALIZATION SCAFFOLD (issue #3) ✨
+         English canonical. Translations: values-zh-rCN/strings.xml.
+         LAW: terminal SNAKE codes (ROM-17, PREFERRED_VOICE, DSP Rack…) stay untranslated —
+         system-code aesthetic; only human-readable prose lives here. -->
+    <string name="settings_subtitle">// Forge preferences, links &amp; the M.I.K.A. Academy.</string>
+    <string name="settings_replay_academy_sub">Walk through the Forge again — Milk &amp; Wire included.</string>
+    <string name="settings_updates_checking_sub">Checking the GitHub Releases feed…</string>
+    <string name="settings_updates_idle_sub">Manual check only — no background polling, ever.</string>
+    <string name="settings_keep_warm_active_sub">Active policy: %1$s (governed by TOOL-06).</string>
+    <string name="settings_keep_warm_basic_sub">Keep loaded TTS models warm for 5m of idle. Turn OFF for zero keep-warm (evict right after speech).</string>
+    <string name="settings_keep_warm_advanced_sub">Tune custom timers, manual preload &amp; Always-Hot persistent notification in Tab 2.</string>
+    <string name="settings_keep_warm_slam_sub">Slam TOOL-06 in Cartridge Bay ▸ TOOLS (ejected by default) for ∞ pinning, manual preload &amp; persistent notification.</string>
+    <string name="settings_detected_sub">// Detected: %1$s</string>
+    <string name="language_selector_sub">Pick the UI language. SYSTEM follows your Android language; the choice survives restarts.</string>
+
+    <string name="engine_step_hint">// Slam or download TTS engines (Kokoro, KittenTTS, Piper packs, Supertonic, Pocket, ZipVoice) in Cartridge Bay.</string>
+    <string name="engine_all_ejected">ALL TTS CARTRIDGES EJECTED - OPEN CARTRIDGE BAY</string>
+    <string name="engine_slot_hint">// Slot an engine in Cartridge Bay</string>
+    <string name="engine_lan_subtitle">// LAN OpenAI-compatible endpoint</string>
+    <string name="status_active">ACTIVE</string>
+    <string name="voice_no_cartridge_hint">No TTS cartridge slotted - open Cartridge Bay to slam ROM-01 or a neural cartridge.</string>
+    <string name="voice_none_for_engine">No voices found for %1$s.</string>
+
+    <string name="catalog_bus_counter">[ %1$d / %2$d SLOTTED | %3$d%% ]</string>
+    <string name="category_tts_desc">// Download &amp; slam core TTS engines. Tap EXPAND on any hub cartridge to reveal its nested sub-modules and accelerator chips.</string>
+    <string name="category_cloning_desc">// Dedicated zero-shot cloning bay (Pocket, ZipVoice, Chatterbox-Turbo, Qwen3 Base) + Clone Studio workshop. Tap EXPAND on hubs for studio weights.</string>
+    <string name="category_apps_desc">// Creative studios &amp; labs (Clone Studio, Manga Dub, Audiobook .M4B, Podcast Script, SRT Batch, Exporter, VoiceDesign, Benchmark). Expand APP-07 for Vision LLMs.</string>
+    <string name="category_tools_desc">// Engine pipeline, theme, API &amp; hardware settings (P.U.R.R. Core, DSP Rack, Symbol Shield, Neon Theme, OpenAI Vision API, VRAM Keep-Warm).</string>
+
+    <string name="status_slotted">SLOTTED</string>
+    <string name="status_ejected">EJECTED</string>
+    <string name="status_uninstalled">UNINSTALLED</string>
+    <string name="action_pause_download">PAUSE DOWNLOAD</string>
+    <string name="action_expand_submodules">EXPAND SUB-MODULES BELOW TO INSTALL CHIPS</string>
+    <string name="action_resume_rom_download">RESUME ROM DOWNLOAD</string>
+    <string name="action_download_rom_cartridge">DOWNLOAD ROM CARTRIDGE</string>
+    <string name="action_eject_module">EJECT MODULE (TURN OFF)</string>
+    <string name="action_eject_cartridge_os">EJECT CARTRIDGE (DISABLE OS)</string>
+    <string name="action_eject_cartridge">EJECT CARTRIDGE</string>
+
+    <string name="status_module_online">MODULE ONLINE // ACTIVE</string>
+    <string name="status_module_ejected_bypassed">MODULE EJECTED // BYPASSED</string>
+    <string name="status_bus_locked">BUS_LOCKED // VOICES ONLINE</string>
+    <string name="status_ready_to_slam">READY TO SLAM</string>
+    <string name="status_bay_empty">BAY EMPTY</string>
+    <string name="slot_state_locked">BUS_LOCKED</string>
+    <string name="slot_state_unmounted">UNMOUNTED</string>
 </resources>
+

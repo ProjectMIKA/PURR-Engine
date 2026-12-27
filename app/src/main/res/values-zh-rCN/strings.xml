@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_subtitle">// Forge 偏好、链接与 M.I.K.A. 学院。</string>
+    <string name="settings_replay_academy_sub">重新走一遍 Forge 引导 — Milk &amp; Wire 背景音乐依旧。</string>
+    <string name="settings_updates_checking_sub">正在检查 GitHub Releases 源…</string>
+    <string name="settings_updates_idle_sub">仅手动检查 — 绝不后台轮询。</string>
+    <string name="settings_keep_warm_active_sub">当前策略：%1$s（由 TOOL-06 管辖）。</string>
+    <string name="settings_keep_warm_basic_sub">空闲 5 分钟内保持已加载的 TTS 模型常驻内存。关闭后零保活（语音结束立即释放）。</string>
+    <string name="settings_keep_warm_advanced_sub">在标签页 2 中调整自定义计时器、手动预热与 Always-Hot 常驻通知。</string>
+    <string name="settings_keep_warm_slam_sub">把 TOOL-06 装入 Cartridge Bay ▸ TOOLS（默认弹出）可获得 ∞ 驻留、手动预热与常驻通知。</string>
+    <string name="settings_detected_sub">// 已检测到：%1$s</string>
+    <string name="language_selector_sub">选择界面语言。SYSTEM 跟随 Android 系统语言；选择在重启后依然保留。</string>
+
+    <string name="engine_step_hint">// 在 Cartridge Bay 中安装或下载 TTS 引擎（Kokoro、KittenTTS、Piper 语音包、Supertonic、Pocket、ZipVoice）。</string>
+    <string name="engine_all_ejected">所有 TTS 卡带均已弹出 — 前往 Cartridge Bay</string>
+    <string name="engine_slot_hint">// 在 Cartridge Bay 中装入一个引擎</string>
+    <string name="engine_lan_subtitle">// 局域网 OpenAI 兼容端点</string>
+    <string name="status_active">已启用</string>
+    <string name="voice_no_cartridge_hint">未装入任何 TTS 卡带 — 前往 Cartridge Bay 装入 ROM-01 或神经卡带。</string>
+    <string name="voice_none_for_engine">未找到 %1$s 的可用语音。</string>
+
+    <string name="catalog_bus_counter">[ %1$d / %2$d 已就位 | %3$d%% ]</string>
+    <string name="category_tts_desc">// 下载并装入核心 TTS 引擎。点击任意枢纽卡带上的 EXPAND 可展开其嵌套子模块与加速芯片。</string>
+    <string name="category_cloning_desc">// 专属零样本克隆卡位（Pocket、ZipVoice、Chatterbox-Turbo、Qwen3 Base）+ Clone Studio 工坊。点击枢纽卡带的 EXPAND 可查看工作室权重。</string>
+    <string name="category_apps_desc">// 创意工作室与实验室（Clone Studio、Manga Dub、有声书 .M4B、播客脚本、SRT 批处理、导出器、VoiceDesign、跑分）。展开 APP-07 可查看 Vision LLM。</string>
+    <string name="category_tools_desc">// 引擎流水线、主题、API 与硬件设置（P.U.R.R. Core、DSP Rack、Symbol Shield、Neon Theme、OpenAI Vision API、VRAM Keep-Warm）。</string>
+
+    <string name="status_slotted">已就位</string>
+    <string name="status_ejected">已弹出</string>
+    <string name="status_uninstalled">未安装</string>
+    <string name="action_pause_download">暂停下载</string>
+    <string name="action_expand_submodules">在下方展开子模块以安装芯片</string>
+    <string name="action_resume_rom_download">续传 ROM 卡带</string>
+    <string name="action_download_rom_cartridge">下载 ROM 卡带</string>
+    <string name="action_eject_module">弹出模块（关闭）</string>
+    <string name="action_eject_cartridge_os">弹出卡带（停用系统引擎）</string>
+    <string name="action_eject_cartridge">弹出卡带</string>
+
+    <string name="status_module_online">模块在线 // 运行中</string>
+    <string name="status_module_ejected_bypassed">模块已弹出 // 已旁路</string>
+    <string name="status_bus_locked">总线锁定 // 语音在线</string>
+    <string name="status_ready_to_slam">待装入</string>
+    <string name="status_bay_empty">卡位空置</string>
+    <string name="slot_state_locked">总线锁定</string>
+    <string name="slot_state_unmounted">已卸载</string>
+    <string name="tts_service_label">PURR 神经 TTS（Project M.I.K.A.）</string>
+</resources>

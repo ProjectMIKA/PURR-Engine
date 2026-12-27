@@ -47,6 +47,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.stringResource
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Slider
@@ -78,6 +79,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import com.projectmika.purrtts.R
 import com.projectmika.purrtts.core.purr.ActionHandlingMode
 import com.projectmika.purrtts.core.purr.CartridgeCategory
 import com.projectmika.purrtts.core.purr.DownloadState
@@ -581,7 +583,7 @@ fun TtsForgeScreen(
                                             }
                                         }
                                         Text(
-                                            text = "// Slam or download TTS engines (Kokoro, KittenTTS, Piper packs, Supertonic, Pocket, ZipVoice) in Cartridge Bay.",
+                                            text = stringResource(R.string.engine_step_hint),
                                             color = MikaColors.DimText,
                                             fontFamily = FontFamily.Monospace,
                                             fontSize = 9.5.sp,
@@ -617,7 +619,7 @@ fun TtsForgeScreen(
                                                 MikaCyberIcon(type = CyberIconType.ALERT_TRIANGLE, tint = MikaColors.MikaAmber, size = 13.dp)
                                                 Spacer(modifier = Modifier.width(6.dp))
                                                 Text(
-                                                    text = "ALL TTS CARTRIDGES EJECTED - OPEN CARTRIDGE BAY",
+                                                    text = stringResource(R.string.engine_all_ejected),
                                                     color = MikaColors.MikaAmber,
                                                     fontFamily = FontFamily.Monospace,
                                                     fontWeight = FontWeight.Black,
@@ -653,9 +655,9 @@ fun TtsForgeScreen(
                                                     null
                                                 },
                                                     emptyHint = if (slottedSpecs.isEmpty()) {
-                                                        "No TTS cartridge slotted - open Cartridge Bay to slam ROM-01 or a neural cartridge."
+                                                        stringResource(R.string.voice_no_cartridge_hint)
                                                     } else {
-                                                        "No voices found for $engineLabel."
+                                                        stringResource(R.string.voice_none_for_engine, engineLabel)
                                                     }
                                             )
 
@@ -791,9 +793,9 @@ fun TtsForgeScreen(
                                                 val engineLabel = slottedSpecs.firstOrNull { it.id == activeCartridgeId }?.name
                                                     ?: if (activeCartridgeId == "proxy_lan") "LAN PROXY" else "NO ENGINE"
                                                 val emptyVoiceHint = if (slottedSpecs.isEmpty()) {
-                                                    "No TTS cartridge slotted - open Cartridge Bay to slam ROM-01 or a neural cartridge."
+                                                    stringResource(R.string.voice_no_cartridge_hint)
                                                 } else {
-                                                    "No voices found for $engineLabel."
+                                                    stringResource(R.string.voice_none_for_engine, engineLabel)
                                                 }
                                                 val primaryVoiceObj = voicesForSelectedEngine.firstOrNull { it.id == activeProfile.primaryVoiceId }
                                                     ?: voicesForSelectedEngine.firstOrNull()
@@ -1242,9 +1244,9 @@ private fun EngineDropdownSelector(
                 )
                 Text(
                     text = when {
-                        selectedIsProxy -> "// LAN OpenAI-compatible endpoint"
+                        selectedIsProxy -> stringResource(R.string.engine_lan_subtitle)
                         selectedSpec != null -> "// ${selectedSpec.subtitle}"
-                        else -> "// Slot an engine in Cartridge Bay"
+                        else -> stringResource(R.string.engine_slot_hint)
                     },
                     color = MikaColors.DimText,
                     fontFamily = FontFamily.Monospace,
@@ -1311,7 +1313,7 @@ private fun EngineDropdownSelector(
                         }
                         if (isSelected) {
                             Text(
-                                text = "ACTIVE",
+                                text = stringResource(R.string.status_active),
                                 color = specAccent,
                                 fontFamily = FontFamily.Monospace,
                                 fontWeight = FontWeight.Black,
@@ -1349,7 +1351,7 @@ private fun EngineDropdownSelector(
                             fontSize = 10.5.sp
                         )
                         Text(
-                            text = "// LAN OpenAI-compatible endpoint",
+                            text = stringResource(R.string.engine_lan_subtitle),
                             color = MikaColors.DimText,
                             fontFamily = FontFamily.Monospace,
                             fontSize = 8.5.sp
@@ -1357,7 +1359,7 @@ private fun EngineDropdownSelector(
                     }
                     if (proxySelected) {
                         Text(
-                            text = "ACTIVE",
+                            text = stringResource(R.string.status_active),
                             color = MikaColors.NeonPurple,
                             fontFamily = FontFamily.Monospace,
                             fontWeight = FontWeight.Black,
@@ -1799,7 +1801,7 @@ private fun ProfileDropdownRow(
                     }
                     if (defaultSelected) {
                         Text(
-                            text = "ACTIVE",
+                            text = stringResource(R.string.status_active),
                             color = MikaColors.NeonPurple,
                             fontFamily = FontFamily.Monospace,
                             fontWeight = FontWeight.Black,
@@ -1889,7 +1891,7 @@ private fun ProfileDropdownRow(
                         }
                         if (isSelected) {
                             Text(
-                                text = "ACTIVE",
+                                text = stringResource(R.string.status_active),
                                 color = MikaColors.NeonPurple,
                                 fontFamily = FontFamily.Monospace,
                                 fontWeight = FontWeight.Black,

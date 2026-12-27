@@ -1,5 +1,13 @@
 # ⏳ ROLLING — PURR-Engine
-updated: 2026-12-23 · task: ⏸️ LANE 1 SHELVED (home wifi) · LANE 2: v2.13 STABLE SHIPPED (graduated 2.12.XX · CI green · APK+tar attached) · next: v2.13 device audition
+updated: 2026-12-27 · task: LANE 3 ACTIVE — issue triage + v2.14 localization scaffold (issues #2/#3) · next: CI compile gate + Master device audition (v2.13) · LANE 1 still shelved (home wifi)
+
+## ▶ LANE 3 (2026-12-27): issues #2/#3 + localization scaffold (UNCOMMITTED — commit now)
+- Issue #2 (Kokoro Italian G2P) CLOSED completed — was fixed in v2.9.2 // True Tongues (2dd3ffcd), reporter never confirmed; closing comment posted.
+- Issue #3 (zh-CN localization) answered — Phase-1 list adopted as-is: string externalization + language selector + zh-rCN + community path. zh-CN is the only OFFICIAL locale (Master decree 2026-12-27); others = community PRs via docs/LOCALIZATION.md.
+- LANDED (scaffold): PurrLocale.kt (locale store: API33+ LocaleManager, pre-33 prefs+wrap) · strings.xml externalization starter set (43 keys: settings sheet subs, catalog status chips, EJECT/DOWNLOAD actions, category descriptions, ACTIVE/BUS chips) · values-zh-rCN (40 keys + tts_service_label) · res/xml/locales_config.xml + manifest localeConfig · APP_LANGUAGE pill row in MikaSettingsSheet (SYSTEM/EN/简体中文, MikaTagPill) · MainActivity.attachBaseContext wrap · docs/LOCALIZATION.md (contributor law: codes stay English, // prefix kept, placeholders intact, en+zh same-commit).
+- DESIGN LAW: SNAKE_CODE labels (> 1. CHOOSE_TTS_ENGINE, PREFERRED_VOICE, ROM-17) stay untranslated — system-code aesthetic.
+- VERIFY: no Android SDK locally — CI gradle gate REQUIRED. Check `./gradlew :app:testDebugUnitTest` on CI before release.
+- NEXT (Phase A continuation): spec.subtitle/description in ModelCatalogManager (data, not UI) · TtsForgeViewModel toasts (need context.getString or resId pattern) · PurrModels enum state labels · module-window hardcodes (12 files total) · versionName bump at release time (v2.14).
 
 ## ⏸️ SHELVED LANE (resume on home wifi): MIKA // LITE phonon 13.3M retrain — v2.1 redo
 - v2 round INVALID: v4 inversion targets garbage @300 steps (610/1000 train items) → r2000 gibberish (default AND no prompt). Root cause + local replays: out/inv_v4test · scars: MIKA-Lab/purr-mika-phonon-ft/README.md §Scars 2026-12-22 · full record HANDOFF §SESSION 2026-12-22 #12.
@@ -23,6 +31,7 @@ updated: 2026-12-23 · task: ⏸️ LANE 1 SHELVED (home wifi) · LANE 2: v2.13 
 - PURR files (line numbers in HANDOFF #11): PurrModels.kt · OnnxRuntimeEngine.kt · ModelCatalogTab.kt · TtsBackendRouter.kt · PurrHeavyEnginesTest.kt.
 
 ## ✅ DONE (newest first)
+- [2026-12-27 #15] issue #2 closed (fixed v2.9.2) + issue #3 answered + v2.14 localization scaffold LANDED (PurrLocale + 43-key externalization + zh-rCN + APP_LANGUAGE row + LOCALIZATION.md)
 - [2026-12-23 #14] v2.13 STABLE SHIPPED (6d70b69 · tag-CI 51512631447 green · APK 134.77MB + LITE tar 88.6MB · latest endpoint · graduation: re-pin + guard test + draft-recovery scar)
 - [2026-12-23 #13] v2.12.04-beta PUBLISHED (2e4b492 · prerelease · CI 51508168192) — per-voice mix + 0.5x–2.5x dial
 - [2026-12-22 #12] v2 round invalid → root cause v4 inversion targets · QC-gate scar law · shelved for home wifi
