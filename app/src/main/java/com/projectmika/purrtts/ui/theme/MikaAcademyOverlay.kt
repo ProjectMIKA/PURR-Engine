@@ -82,6 +82,12 @@ fun MikaAcademyOverlay(
     val isLast = stepIndex == steps.lastIndex
     val progress = (stepIndex + 1f) / steps.size
 
+    // ✨ LOCALIZED STEP BODY (v2.14 // issue #3): fail-open translation map keyed by step id —
+    // PurrTutorialSteps.kt stays PURE (no R imports, JVM-testable); a step without a
+    // translation entry renders the canonical English body.
+    // Declared BEFORE the typewriter: Kotlin local vals are order-sensitive (CI scar).
+    val stepBody = ACADEMY_STEP_BODY_RES[step.id]?.let { stringResource(it) } ?: step.body
+
     // Typewriter narration (resets per slide).
     var typedChars by remember(step.id) { mutableIntStateOf(0) }
     LaunchedEffect(step.id) {
@@ -116,11 +122,6 @@ fun MikaAcademyOverlay(
     }
 
     val stepColor = Color(step.colorHex)
-
-    // ✨ LOCALIZED STEP BODY (v2.14 // issue #3): fail-open translation map keyed by step id —
-    // PurrTutorialSteps.kt stays PURE (no R imports, JVM-testable); a step without a
-    // translation entry renders the canonical English body.
-    val stepBody = ACADEMY_STEP_BODY_RES[step.id]?.let { stringResource(it) } ?: step.body
 
     Box(modifier = Modifier.fillMaxSize()) {
         MikaTerminalStage {
