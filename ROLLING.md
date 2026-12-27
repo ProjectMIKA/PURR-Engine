@@ -1,14 +1,12 @@
 # ⏳ ROLLING — PURR-Engine
-updated: 2026-12-27 · task: LANE 3 ACTIVE — issue triage + v2.14 localization scaffold (issues #2/#3) · next: CI compile gate + Master device audition (v2.13) · LANE 1 still shelved (home wifi)
+updated: 2026-12-27 00:45 · task: LANE 3 — v2.13.01-beta // THE OPEN DOOR cut & tag-CI attaching APK · next: Master device audition in the morning → stable 2.14 graduation · LANE 1 still shelved (home wifi)
 
-## ▶ LANE 3 (2026-12-27): issues #2/#3 + localization scaffold (UNCOMMITTED — commit now)
-- Issue #2 (Kokoro Italian G2P) CLOSED completed — was fixed in v2.9.2 // True Tongues (2dd3ffcd), reporter never confirmed; closing comment posted.
-- Issue #3 (zh-CN localization) answered — Phase-1 list adopted as-is: string externalization + language selector + zh-rCN + community path. zh-CN is the only OFFICIAL locale (Master decree 2026-12-27); others = community PRs via docs/LOCALIZATION.md.
-- LANDED (scaffold): PurrLocale.kt (locale store: API33+ LocaleManager, pre-33 prefs+wrap) · strings.xml externalization starter set (43 keys: settings sheet subs, catalog status chips, EJECT/DOWNLOAD actions, category descriptions, ACTIVE/BUS chips) · values-zh-rCN (40 keys + tts_service_label) · res/xml/locales_config.xml + manifest localeConfig · APP_LANGUAGE pill row in MikaSettingsSheet (SYSTEM/EN/简体中文, MikaTagPill) · MainActivity.attachBaseContext wrap · docs/LOCALIZATION.md (contributor law: codes stay English, // prefix kept, placeholders intact, en+zh same-commit).
-- DESIGN LAW: SNAKE_CODE labels (> 1. CHOOSE_TTS_ENGINE, PREFERRED_VOICE, ROM-17) stay untranslated — system-code aesthetic.
-- VERIFY: scaffold run 52057360566 GREEN (22:41) · run 52059433667 (a33eea4 spec-res) FAILED — duplicate imports in MikaComponents (R/ModelBundleSpec imported twice by separate edits + one pre-existing) + ui.theme helpers unresolved in ui.forge files (explicit-import codebase, NO wildcards). FIXED 6d84de9. LESSON: after any import-touching edit run `grep '^import ' <file> | sort | uniq -d` and always import new top-level helpers at every call site. Re-run 52061349962 in flight, poll /tmp/purr_ci_watch3.txt.
-- LANDED ce3da59: APP_LANGUAGE pill row ON THE ACADEMY WELCOME SLIDE (PurrLocale mechanism, recreate() pre-33) · all 8 tutorial step bodies localized via ACADEMY_STEP_BODY_RES fail-open id→res map in MikaAcademyOverlay (PurrTutorialSteps.kt stays PURE/no-Android-imports) · en 57 keys / zh 54.
-- NEXT (Session A remainder → Session B): 66 toasts → showToast(R.string) migration + zh · ~45 module-window literals · Session B: spec grind ~300 strings · WHATS_NEW historical cards deliberately NOT translated (rewritten every release — every-release law) · ship 2.13.01-beta → graduate 2.14 + TUTORIAL_VERSION + RELEASE_NOTES + Backburner/ladder issues + reply on #3.
+## ▶ LANE 3 (2026-12-27 NIGHT): localization beta SHIPPED (issues #2 closed / #3 answered + implemented)
+- zh-CN sweep LANDED: settings sheet + catalog chips/actions/descriptions + 72 toasts + Manga Dub dialogs + VoiceDesign placeholders + all 8 Academy steps + 2 fresh WHATS_NEW cards · en/zh strings.xml parity verified · SNAKE codes stay English (design law).
+- FEATURES: PurrLocale (API33+ LocaleManager / pre-33 wrap) · APP_LANGUAGE pills in Settings AND on the Academy welcome slide · fail-open res maps (ACADEMY_STEP_BODY_RES, ACADEMY_WHATS_NEW_RES, subtitleRes/descriptionRes on specs, ROM-01..03 done).
+- BETA CUT: release https://github.com/ProjectMIKA/PURR-Engine/releases/tag/v2.13.01-beta · tag v2.13.01-beta == sha e49684e9 (branch CI GREEN on that sha) · versionCode 76 / versionName 2.13.01 · TUTORIAL_VERSION 15 · tag-CI run 52070108882 attaching APK (poll /tmp/purr_tagci.txt).
+- CI SCARS TONIGHT (4 reds, all fixed): ① duplicate imports in MikaComponents → always `grep '^import ' f | sort | uniq -d` after import edits ② ui.theme top-level helpers need EXPLICIT imports in ui.forge (no wildcards) ③ local val order (stepBody before typewriter) ④ TtsForgeViewModel missing R import + toast overload needed `vararg args: Any?` (nullable err.message).
+- LEFT for 2.14 stable: spec grind (~300 strings, ROM-01..03 done) · multiline toasts (9 skipped: dynamic msgs + 1820-block) · PurrModels enum labels · Backburner hub + zh-polish/es/ja issues (planned, NOT yet created) · #3 comment pointing at beta (do after APK verifies).
 
 ## ⏸️ SHELVED LANE (resume on home wifi): MIKA // LITE phonon 13.3M retrain — v2.1 redo
 - v2 round INVALID: v4 inversion targets garbage @300 steps (610/1000 train items) → r2000 gibberish (default AND no prompt). Root cause + local replays: out/inv_v4test · scars: MIKA-Lab/purr-mika-phonon-ft/README.md §Scars 2026-12-22 · full record HANDOFF §SESSION 2026-12-22 #12.
@@ -32,6 +30,7 @@ updated: 2026-12-27 · task: LANE 3 ACTIVE — issue triage + v2.14 localization
 - PURR files (line numbers in HANDOFF #11): PurrModels.kt · OnnxRuntimeEngine.kt · ModelCatalogTab.kt · TtsBackendRouter.kt · PurrHeavyEnginesTest.kt.
 
 ## ✅ DONE (newest first)
+- [2026-12-27 #16] v2.13.01-beta // THE OPEN DOOR cut (e49684e9 · vc76 · TV15 · full zh-CN sweep + Academy language door + 4 CI scars fixed) — Master morning audition pending
 - [2026-12-27 #15] issue #2 closed (fixed v2.9.2) + issue #3 answered + v2.14 localization scaffold LANDED (PurrLocale + 43-key externalization + zh-rCN + APP_LANGUAGE row + LOCALIZATION.md)
 - [2026-12-23 #14] v2.13 STABLE SHIPPED (6d70b69 · tag-CI 51512631447 green · APK 134.77MB + LITE tar 88.6MB · latest endpoint · graduation: re-pin + guard test + draft-recovery scar)
 - [2026-12-23 #13] v2.12.04-beta PUBLISHED (2e4b492 · prerelease · CI 51508168192) — per-voice mix + 0.5x–2.5x dial
