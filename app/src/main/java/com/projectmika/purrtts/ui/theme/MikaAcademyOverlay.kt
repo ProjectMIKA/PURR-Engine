@@ -43,6 +43,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -51,7 +52,9 @@ import com.projectmika.purrtts.R
 import com.projectmika.purrtts.core.purr.PURR_TUTORIAL_STEPS
 import com.projectmika.purrtts.core.purr.PURR_WHATS_NEW
 import com.projectmika.purrtts.core.purr.PurrTutorialStep
+import com.projectmika.purrtts.locale.PurrLocale
 import kotlinx.coroutines.delay
+import android.app.Activity
 
 
 @Composable
@@ -83,12 +86,12 @@ fun MikaAcademyOverlay(
     var typedChars by remember(step.id) { mutableIntStateOf(0) }
     LaunchedEffect(step.id) {
         typedChars = 0
-        for (i in 1..step.body.length) {
+        for (i in 1..stepBody.length) {
             typedChars = i
             delay(13)
         }
     }
-    val typingDone = typedChars >= step.body.length
+    val typingDone = typedChars >= stepBody.length
 
     // 🎵 Milk & Wire BGM: loop + fade-in, hard-release on dispose.
     val bgm = remember {
@@ -113,6 +116,11 @@ fun MikaAcademyOverlay(
     }
 
     val stepColor = Color(step.colorHex)
+
+    // ✨ LOCALIZED STEP BODY (v2.14 // issue #3): fail-open translation map keyed by step id —
+    // PurrTutorialSteps.kt stays PURE (no R imports, JVM-testable); a step without a
+    // translation entry renders the canonical English body.
+    val stepBody = ACADEMY_STEP_BODY_RES[step.id]?.let { stringResource(it) } ?: step.body
 
     Box(modifier = Modifier.fillMaxSize()) {
         MikaTerminalStage {
@@ -172,7 +180,7 @@ fun MikaAcademyOverlay(
                     )
                     Spacer(modifier = Modifier.height(12.dp))
                     Text(
-                        text = step.body.take(typedChars),
+                        text = stepBody.take(typedChars),
                         color = MikaColors.CyanWhite.copy(alpha = 0.88f),
                         fontFamily = FontFamily.Monospace,
                         fontSize = 12.5.sp,
@@ -185,6 +193,50 @@ fun MikaAcademyOverlay(
                             fontFamily = FontFamily.Monospace,
                             fontSize = 12.5.sp
                         )
+                    }
+
+                    // ✨ APP_LANGUAGE AT THE DOOR (v2.14 // issue #3): first-run travelers pick
+                    // the UI language right on the welcome slide — the same PurrLocale
+                    // mechanism as Settings, so the choice carries through the whole app.
+                    if (step.id == "WELCOME_TO_THE_FORGE") {
+                        Spacer(modifier = Modifier.height(14.dp))
+                        Text(
+                            text = "> APP_LANGUAGE",
+                            color = MikaColors.NeonCyan,
+                            fontFamily = FontFamily.Monospace,
+                            fontWeight = FontWeight.Black,
+                            fontSize = 11.sp,
+                            letterSpacing = 0.8.sp
+                        )
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = stringResource(R.string.language_selector_sub),
+                            color = MikaColors.DimText,
+                            fontFamily = FontFamily.Monospace,
+                            fontSize = 9.5.sp
+                        )
+                        Spacer(modifier = Modifier.height(6.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            val currentLocaleTag = PurrLocale.selectedTag(context)
+                            listOf(
+                                PurrLocale.FOLLOW_SYSTEM to "SYSTEM",
+                                PurrLocale.ENGLISH to "EN",
+                                PurrLocale.SIMPLIFIED_CHINESE to "简体中文"
+                            ).forEach { (tag, label) ->
+                                MikaTagPill(
+                                    label = label,
+                                    selected = currentLocaleTag == tag,
+                                    activeColor = MikaColors.TerminalGreen,
+                                    onClick = {
+                                        if (PurrLocale.selectedTag(context) != tag) {
+                                            if (PurrLocale.applySelection(context, tag)) {
+                                                (context as? Activity)?.recreate()
+                                            }
+                                        }
+                                    }
+                                )
+                            }
+                        }
                     }
 
                     // ✨ VERSION PATCHNOTES PANEL — gold pill + WHATS_NEW highlight cards.
@@ -295,3 +347,20 @@ fun MikaAcademyOverlay(
         }
     }
 }
+
+/**
+ * ✨ ACADEMY STEP TRANSLATIONS (v2.14 // issue #3) — fail-open map from step id to a
+ * localized body resource. Lives here (not in PurrTutorialSteps.kt) so the tutorial
+ * data file stays PURE/no-Android-imports for JVM tests. A step id absent from this
+ * map renders the canonical English body — never guess, never crash.
+ */
+private val ACADEMY_STEP_BODY_RES: Map<String, Int> = mapOf(
+    "WELCOME_TO_THE_FORGE" to R.string.academy_welcome_body,
+    "VERSION_PATCHNOTES" to R.string.academy_patchnotes_body,
+    "SYSTEM_WIDE_VOICE" to R.string.academy_system_voice_body,
+    "CARTRIDGE_BAY" to R.string.academy_cartridge_bay_body,
+    "CHOOSE_AND_TEST" to R.string.academy_choose_and_test_body,
+    "PURR_RULEBOOK" to R.string.academy_rulebook_body,
+    "CLONE_STUDIO" to R.string.academy_clone_studio_body,
+    "MODULES_AND_SETTINGS" to R.string.academy_modules_body
+)

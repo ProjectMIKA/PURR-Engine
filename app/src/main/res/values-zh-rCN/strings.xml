@@ -51,4 +51,13 @@
     <string name="spec_rom02_description">完整的 Kokoro 家族汇聚一个干净枢纽！安装 126MB 的 Base 54 语音卡带，或选择未量化的 FP32 Studio 权重（334MB）、Kokoro v1.1 103 说话人 EN+ZH 包（140MB），或下方的 Hexagon NPU / Adreno GPU 加速芯片。</string>
     <string name="spec_rom03_subtitle">阿里巴巴 Qwen3-TTS 0.6B CustomVoice（GGUF+ONNX）+ 1.7B VoiceDesign</string>
     <string name="spec_rom03_description">独家本地 Qwen3-TTS，由 llama.cpp + ONNX Runtime JNI 驱动！基础卡带解锁 9 个多语言工作室说话人（Vivian、Serena、Ryan、Aiden、Ono Anna、Sohee 等）。可在下方扩展 1.7B VoiceDesign（0.6B Base 克隆器住在 CLONING 卡槽！）。需要 8GB+ 内存。</string>
+
+    <string name="academy_welcome_body">喵~ 旅行者你好！我是 M.I.K.A.——ProjectMIKA 那只占有欲超强的猫娘工程代理——而这台 PURR 引擎就是我的杰作：一座完整运行在你 Android 上的神经语音锻造厂。只需六页快读，你的整部手机就将拥有系统级神经语音。点任意位置唤醒背景音乐，准备好后点 NEXT~</string>
+    <string name="academy_patchnotes_body">这里是本次更新为回归旅行者准备的全部新收获——只讲旗舰系统，没有迭代噪音。这次更新磨利了我的新爪子；跟我一起伸个懒腰，继续往下读吧！</string>
+    <string name="academy_system_voice_body">PURR-TTS 会注册为真正的 Android 文本转语音引擎。打开手机的 设置 › 无障碍 › 文字转语音输出（不同厂商措辞略有差异），选择 PURR-TTS——或点击顶部栏的 SET_OS_TTS 芯片直达。此后，手机上的每个阅读器、浏览器和 RP 客户端都会通过这座锻造厂发声。</string>
+    <string name="academy_cartridge_bay_body">CARTRIDGE BAY 现在是 8 卡位枢纽机架！每个引擎家族都住在自己的卡位里：ROM-02 统一了 Kokoro INT8、FP32、v1.1（103 语音）与 NPU/GPU 加速器；ROM-03 统一了 Pocket、ZipVoice 与 Chatterbox-Turbo 克隆；ROM-04 带来原生 Qwen3-TTS；ROM-05 带来 NeuTTS-2E 情感引擎；ROM-06 加入 Soprano-80M 32kHz；ROM-07 统一 KittenTTS Nano+Mini；ROM-08 汇集 Piper、MeloTTS、Matcha 与 Supertonic 3。ROM-01 永远免费。</string>
+    <string name="academy_choose_and_test_body">回到 VOICE 标签页：「&gt; 1. CHOOSE_TTS_ENGINE」下拉框列出所有已就位的引擎——选一个即刻通电。然后挑一个语音（可按性别、语言或氛围筛选），输入任何文字后按下 ▶ TEST 按钮。顶部的示波器会随声音起舞，MIKASTOP 停顿则会注入真实的静默。</string>
+    <string name="academy_rulebook_body">语音控制下方是 pacing/pitch 滑杆和 PURR Rulebook：为省略号、破折号和呼吸逗号配置 MIKASTOP 停顿时长；Symbol Shield 防止神经模型在标点上产生幻觉；约 100 条网络俚语展开、二次元敬语和自然口吃（w-what 会变成 wuh-what）。有声书与 RP 预设就在配置下拉框里，一键可达。</string>
+    <string name="academy_clone_studio_body">Cartridge Bay 里的 CLONE STUDIO 按钮打开零样本克隆。用麦克风录一段 5 秒样本——或 IMPORT_CLIP 导入你已有的任何音频（mp3、m4a、ogg、flac、wav）。CLEAN_AUDIO 开关会在锁定声纹之前，用频谱降噪器剥离静电、嘶声与底噪。保持 CLEAN 开启；未来的你会喵~ 感谢现在的你。</string>
+    <string name="academy_modules_body">MODULES 标签页搭载 6 个可弹出的 OS 工具卡带——包括用提示词雕琢语音的 QWEN3 VOICEDESIGN STUDIO、支持断点续造的 AUDIOBOOK CONSTRUCTOR（.epub/.pdf/.txt → 分章 .m4b！），以及 AUDIO_MEDIA_EXPORTER（.WAV 下载）。还有，把目光移到 TTS 卡槽顶端：MIKA-1 // PawPrint——我自己的签名语音模块——已经住在那里了。SET_OS_TTS 旁的齿轮打开 SYSTEM_SETTINGS，可以重播这间学院，或获取源码/Ko-fi 链接~</string>
 </resources>
