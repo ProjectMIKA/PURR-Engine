@@ -275,7 +275,7 @@ class PurrTextProcessorTest {
     }
 
     @Test
-    fun `catalog includes kittentts 8 piper expansion packs and 8 default-on tool cartridges`() {
+    fun `catalog includes kittentts 19 piper expansion packs and 8 default-on tool cartridges`() {
         val catalog = PurrDefaultPresets.modelCatalog()
         val voices = PurrDefaultPresets.builtInVoices()
         val defaultState = PurrForgeState()
@@ -288,9 +288,9 @@ class PurrTextProcessorTest {
         assertTrue(voices.any { it.id == "icefall_ljs_medium" && it.cartridgeId == "rom_icefall_vits" })
 
         val narratorSubs = catalog.filter { it.parentCartridgeId == "rom_piper" && it.isSubCartridge }
-        assertEquals(12, narratorSubs.size)
-        assertEquals(8, narratorSubs.count { it.id.startsWith("sub_piper_") })
-        assertEquals(8, voices.count { it.requiredSubCartridgeId?.startsWith("sub_piper_") == true })
+        assertEquals(23, narratorSubs.size)
+        assertEquals(19, narratorSubs.count { it.id.startsWith("sub_piper_") })
+        assertEquals(19, voices.count { it.requiredSubCartridgeId?.startsWith("sub_piper_") == true })
 
         val expectedApps = setOf(
             "tool_audio_exporter",
