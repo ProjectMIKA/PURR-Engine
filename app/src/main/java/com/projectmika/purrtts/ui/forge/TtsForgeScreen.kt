@@ -108,6 +108,7 @@ import com.projectmika.purrtts.ui.theme.MikaStatusBadge
 import com.projectmika.purrtts.ui.theme.MikaTagPill
 import com.projectmika.purrtts.ui.theme.MikaTerminalStage
 import com.projectmika.purrtts.ui.theme.MikaVoiceDropdownSelector
+import com.projectmika.purrtts.ui.theme.localizedSpecSubtitle
 import com.projectmika.purrtts.ui.theme.TerminalToastBanner
 import com.projectmika.purrtts.ui.theme.bringIntoViewWithIme
 import kotlin.math.roundToInt

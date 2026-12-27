@@ -78,6 +78,8 @@ import com.projectmika.purrtts.ui.theme.MikaColors
 import com.projectmika.purrtts.ui.theme.MikaCyberIcon
 import com.projectmika.purrtts.ui.theme.MikaGlowPanel
 import com.projectmika.purrtts.ui.theme.MikaTagPill
+import com.projectmika.purrtts.ui.theme.localizedSpecDescription
+import com.projectmika.purrtts.ui.theme.localizedSpecSubtitle
 
 /**
  * ✨ TAB 3: RETRO CYBERDECK CARTRIDGE BAY (TTS MODULES & TOOL MODULES) ✨
