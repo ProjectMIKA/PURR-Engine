@@ -1,7 +1,14 @@
 # ⏳ ROLLING — PURR-Engine
-updated: 2026-12-27 00:45 · task: LANE 3 — v2.13.01-beta // THE OPEN DOOR cut & tag-CI attaching APK · next: Master device audition in the morning → stable 2.14 graduation · LANE 1 still shelved (home wifi)
+updated: 2026-12-27 13:50 · task: LANE 3 — v2.13.02-beta // THE WORLD BAY cut (Piper World + LANG filter) · next: Master audition of BOTH betas (2.13.01 zh + 2.13.02 world) → stable 2.14 graduation · LANE 1 still shelved (home wifi)
 
-## ▶ LANE 3 (2026-12-27 NIGHT): localization beta SHIPPED (issues #2 closed / #3 answered + implemented)
+## ▶ LANE 3 (2026-12-27 DAY 2): v2.13.02-beta SHIPPED
+- PIPER WORLD: 11 new MIT sub-cartridges SUB-07M..W (ru irina+dmitri · ar kareem · uk ukrainian_tts · pl darkman · nl pim · tr dfki · fa gyro · pt-BR faber · vi vais1000+lexicon/FST · hi pratham) + 11 VoiceDescriptors with languageCode tags · SHAs from k2-fsa GitHub asset digests (no downloads needed — API exposes sha256 now!). MMS expansion PARKED (only rus/ukr upstream, no digests, redundant with piper).
+- LANG FILTER: catalogLanguageFilter in PurrForgeState (fail-open ALL) · pure languagePrefix/specLanguages/matchesLanguageFilter + LANGUAGE_ENDONYMS (endonyms = self-translating, zero localization cost) · third HUD dropdown LANG · rack+list+count chip follow · clear-× resets it · system-engine tip (RHVoice/eSpeak bridge = free reach, no code).
+- SCARS TODAY (CI reds #5-#7, all fixed + laws burned into .clinerules/02): ① new top-level helpers unimported at call site (3rd time — law now says grep call sites) ② unescaped apostrophe in hand-written strings.xml (aapt kills whole resources build) ③ piper count assertions 8→19 in PurrTextProcessorTest (the every-count-test-same-commit law, again).
+- PARKED (MIKA-Lab spikes): Silero v5 CIS (kk/tt/ba/sah — license verify + torchscript→onnx probe) · sherpa-onnx 1.13.8→2.0.x runtime migration (unlocks CosyVoice/F5-class) · MeloTTS ja/es/fr/ko frontends.
+- MORNING CHECKLIST: ① audition v2.13.01 (zh) + v2.13.02 (world+filter) on device ② Kokoro multilingual eSpeak-path audition (ja/hi/pt — issue #2 law) ③ if green → 2.14 stable graduation (merge beta→main, re-pin, RELEASE_NOTES stable section) ④ Backburner hub + zh-polish/es/ja issues still NOT created ⑤ reply on #3 pointing at 2.13.02.
+
+## ⏸️ SHELVED LANE (resume on home wifi): MIKA // LITE phonon 13.3M retrain — v2.1 redo
 - zh-CN sweep LANDED: settings sheet + catalog chips/actions/descriptions + 72 toasts + Manga Dub dialogs + VoiceDesign placeholders + all 8 Academy steps + 2 fresh WHATS_NEW cards · en/zh strings.xml parity verified · SNAKE codes stay English (design law).
 - FEATURES: PurrLocale (API33+ LocaleManager / pre-33 wrap) · APP_LANGUAGE pills in Settings AND on the Academy welcome slide · fail-open res maps (ACADEMY_STEP_BODY_RES, ACADEMY_WHATS_NEW_RES, subtitleRes/descriptionRes on specs, ROM-01..03 done).
 - BETA CUT: release https://github.com/ProjectMIKA/PURR-Engine/releases/tag/v2.13.01-beta · tag v2.13.01-beta == sha e49684e9 (branch CI GREEN on that sha) · versionCode 76 / versionName 2.13.01 · TUTORIAL_VERSION 15 · tag-CI run 52070108882 attaching APK (poll /tmp/purr_tagci.txt).
