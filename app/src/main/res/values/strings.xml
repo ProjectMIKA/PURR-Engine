@@ -167,5 +167,9 @@
     <string name="md_placeholder_director_notes">e.g. the bunny dude has a deep, gravelly voice</string>
     <string name="vd_placeholder_role">e.g. calm late-night radio host, veteran captain…</string>
     <string name="vd_placeholder_nuance">e.g. slight smirk on playful words, soft sighs…</string>
+
+    <!-- ✨ CURRENT-RELEASE PATCHNOTE CARDS (v2.13.01) — ids map in MikaAcademyOverlay. -->
+    <string name="whatsnew_localization_zh">The whole Forge now speaks Simplified Chinese: a language selector in SYSTEM_SETTINGS, localized cartridge status chips, action buttons, toasts, dialogs and all eight Academy steps. Your Android system language is honored automatically on first launch, and community locales (es/ja) now have a documented ladder in docs/LOCALIZATION.md.</string>
+    <string name="whatsnew_academy_door">New travelers choose the UI language right on the Academy welcome slide — SYSTEM / EN / 简体中文 — before the tutorial even starts. The choice survives restarts: Android 13+ stores it as a per-app language, older devices carry it through the app itself. Returning users find the same selector in SYSTEM_SETTINGS.</string>
 </resources>
 

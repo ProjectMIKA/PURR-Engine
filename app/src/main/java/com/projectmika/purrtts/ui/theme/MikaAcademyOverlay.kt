@@ -270,6 +270,9 @@ fun MikaAcademyOverlay(
                         Spacer(modifier = Modifier.height(6.dp))
                         PURR_WHATS_NEW.forEach { entry ->
                             val entryColor = MikaColors.resolveAccent(Color(entry.colorHex))
+                            // ✨ LOCALIZED PATCHNOTE BODY (v2.14 // issue #3): fail-open by id —
+                            // historical cards stay English; current-release cards translate.
+                            val entryBody = ACADEMY_WHATS_NEW_RES[entry.id]?.let { stringResource(it) } ?: entry.body
                             Column(
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -288,7 +291,7 @@ fun MikaAcademyOverlay(
                                 )
                                 Spacer(modifier = Modifier.height(3.dp))
                                 Text(
-                                    text = entry.body,
+                                    text = entryBody,
                                     color = MikaColors.CyanWhite.copy(alpha = 0.78f),
                                     fontFamily = FontFamily.Monospace,
                                     fontSize = 10.5.sp,
@@ -364,4 +367,10 @@ private val ACADEMY_STEP_BODY_RES: Map<String, Int> = mapOf(
     "PURR_RULEBOOK" to R.string.academy_rulebook_body,
     "CLONE_STUDIO" to R.string.academy_clone_studio_body,
     "MODULES_AND_SETTINGS" to R.string.academy_modules_body
+)
+
+/** ✨ CURRENT-RELEASE PATCHNOTE TRANSLATIONS (v2.14) — historical cards stay English. */
+private val ACADEMY_WHATS_NEW_RES: Map<String, Int> = mapOf(
+    "LOCALIZATION_ZH" to R.string.whatsnew_localization_zh,
+    "ACADEMY_LANGUAGE_DOOR" to R.string.whatsnew_academy_door
 )

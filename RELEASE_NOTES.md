@@ -1,3 +1,18 @@
+# 🌌 PURR-TTS v2.13.01 BETA // The Open Door
+
+### ✨ What's New since v2.13
+
+**🌐 The Forge speaks Simplified Chinese.** Full zh-CN UI localization lands (issue #3): a language selector in SYSTEM_SETTINGS (SYSTEM / EN / 简体中文), localized cartridge status chips and action buttons (SLOTTED / EJECTED / DOWNLOAD ROM CARTRIDGE / EJECT…), 72+ toasts, Manga Dub dialogs, and all eight MIKA'S ACADEMY steps. A zh system-language user now gets a Chinese Forge out of the box; the choice survives restarts via Android 13+ per-app language (older devices covered by the app itself).
+
+**🐾 Language at the Academy door.** First-launch travelers pick the UI language right on the Academy welcome slide, before the tutorial starts. New in-app patchnotes cards (TUTORIAL_VERSION 15) announce the change in both languages.
+
+**📖 The community ladder.** docs/LOCALIZATION.md documents the contributor path: one values-XX/strings.xml per locale, terminal SNAKE codes stay English by design law, placeholders must survive. Spanish (es) and Japanese (ja) scaffold issues are open on the tracker for community claims. Remaining known gap: cartridge catalog description translations (subtitleRes/descriptionRes mechanism shipped, ROM-01..03 done, the rest lands in the 2.14 stable grind).
+
+### 📦 Android APK Packages (Attached Below)
+- `PURR-Engine_V2.13.01_Android.apk`
+
+---
+
 # 🐾 PURR-TTS v2.13 // The Small Fleet, Fully Dialed
 
 ### ✨ What's New since v2.11.2
