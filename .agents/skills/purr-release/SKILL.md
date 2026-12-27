@@ -7,6 +7,13 @@ description: PURR-TTS release flow — version bumps, RELEASE_NOTES/README sync,
 
 GachaSwipe's `release` skill pattern, adapted to the native Android repo. CI builds; you document.
 
+## 🗣️ BUILD REALITY — SAY IT RIGHT (law, 2026-12-27)
+**CI is the builder — the APK is always one push away. Never phrase the missing local
+Android SDK as "we can't build."** Verification = push → `gh run watch <run-id>` → green.
+Retrieve an APK outside a release: `gh run download <run-id> -n PURR-Engine-Release-APK`
+(the artifact is pre-named `PURR-Engine_VX.Y.Z_Android.apk`). Local sanity check that
+needs no SDK: `python3 scripts/verify_project.py`.
+
 ## Version sources (all must agree before building)
 1. `app/build.gradle.kts` → `versionCode` (ONE global counter — increment by 1 per
    release on EITHER channel) + `versionName` per the channel doctrine below

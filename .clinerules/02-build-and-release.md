@@ -1,5 +1,15 @@
 # Build, Artifacts & Release (always-on context)
 
+## 🗣️ SAY IT RIGHT — CI IS THE BUILDER (law, 2026-12-27)
+**The APK is always one push away. NEVER say "we can't build the APK."**
+The automation shell has no JDK/Gradle/Android SDK **by design** — that is not a
+blocker, it is the release architecture: GitHub Actions is the builder.
+- Verification of any change = push to `beta`/`main` → watch the run:
+  `gh run list --branch <branch> --limit 1` + `gh run watch <run-id>` (or poll `gh run view <id> --json status,conclusion`).
+- Green run = compile + unit tests verified. Red = `gh run view <id> --log-failed`.
+- Need the APK outside a release? `gh run download <run-id> -n PURR-Engine-Release-APK`.
+- Local-only verification that exists: `python3 scripts/verify_project.py` (no SDK needed).
+
 ## Commands
 | Command | What it does |
 |---|---|
