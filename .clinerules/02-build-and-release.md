@@ -50,6 +50,7 @@ blocker, it is the release architecture: GitHub Actions is the builder.
 - **EXPLICIT-IMPORT CODEBASE (2026-12-27, burned 3× in one night):** this repo imports every symbol individually — NO wildcards. Any new top-level helper/extension MUST be imported at EVERY call site, and any repeated edit can DUPLICATE an import (compile error: "Conflicting import"). After ANY import-touching or helper-adding change, run BOTH guards before pushing:
   `grep '^import ' <file> | sort | uniq -d` (duplicates) and
   `grep -rn 'newHelperName(' app/src/main/java --include='*.kt' | grep -v 'import'` (every call site must have its import).
+- **strings.xml apostrophes (2026-12-27):** hand-written string values MUST escape every apostrophe as `\'` — aapt kills the whole resources build ("Can not extract resource") even though the XML is well-formed. The Python-gen path escapes automatically; hand edits don't.
 - AOSP calls `onLoadLanguage` inside `TextToSpeechService.super.onCreate()` → init deps first.
 - AGP 8.7.2 Lint UAST crash with older Kotlin → toolchain aligned at Kotlin 2.4.0; keep aligned.
 - sherpa-onnx `v2.0.0` dropped espeak-ng G2P → KittenTTS broke + OOV words skipped → pinned
