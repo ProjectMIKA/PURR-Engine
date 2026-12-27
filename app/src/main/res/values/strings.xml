@@ -52,5 +52,14 @@
     <string name="status_bay_empty">BAY EMPTY</string>
     <string name="slot_state_locked">BUS_LOCKED</string>
     <string name="slot_state_unmounted">UNMOUNTED</string>
+
+    <!-- ✨ SPEC CARTRIDGE TEXT (v2.14 // issue #3) — translations live on the spec via
+         subtitleRes/descriptionRes; the Kotlin data strings stay canonical English. -->
+    <string name="spec_rom01_subtitle">Built-in Device Speech Engine • 0MB Download • Eject to Disable</string>
+    <string name="spec_rom01_description">Bridges PURR middleware &amp; 24kHz DSP to your phone\'s built-in Android TTS voices. Eject this cartridge anytime to completely disable system voices.</string>
+    <string name="spec_rom02_subtitle">Unified Kokoro Bay • Base 54v (126MB) + NPU/GPU, FP32 &amp; v1.1 (103v)</string>
+    <string name="spec_rom02_description">The complete Kokoro family in one clean hub! Install the 126MB Base 54-voice cartridge, or pick the unquantized FP32 Studio weights (334MB), Kokoro v1.1 103-speaker EN+ZH pack (140MB), or Hexagon NPU / Adreno GPU accelerators below.</string>
+    <string name="spec_rom03_subtitle">Alibaba Qwen3-TTS 0.6B CustomVoice (GGUF+ONNX) + 1.7B VoiceDesign</string>
+    <string name="spec_rom03_description">Exclusive local Qwen3-TTS powered by llama.cpp + ONNX Runtime JNI! Base cartridge unlocks 9 multilingual studio speakers (Vivian, Serena, Ryan, Aiden, Ono Anna, Sohee &amp; more). Expand with 1.7B VoiceDesign below (0.6B Base Cloner lives in the CLONING bay!). Needs 8GB+ RAM.</string>
 </resources>
 

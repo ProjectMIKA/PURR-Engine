@@ -44,4 +44,11 @@
     <string name="slot_state_locked">总线锁定</string>
     <string name="slot_state_unmounted">已卸载</string>
     <string name="tts_service_label">PURR 神经 TTS（Project M.I.K.A.）</string>
+
+    <string name="spec_rom01_subtitle">内置设备语音引擎 • 0MB 下载 • 弹出即停用</string>
+    <string name="spec_rom01_description">将 PURR 中间件与 24kHz DSP 桥接到手机内置的 Android TTS 语音。随时弹出该卡带即可彻底停用系统语音。</string>
+    <string name="spec_rom02_subtitle">统一 Kokoro 卡槽 • Base 54 语音（126MB）+ NPU/GPU、FP32 与 v1.1（103 语音）</string>
+    <string name="spec_rom02_description">完整的 Kokoro 家族汇聚一个干净枢纽！安装 126MB 的 Base 54 语音卡带，或选择未量化的 FP32 Studio 权重（334MB）、Kokoro v1.1 103 说话人 EN+ZH 包（140MB），或下方的 Hexagon NPU / Adreno GPU 加速芯片。</string>
+    <string name="spec_rom03_subtitle">阿里巴巴 Qwen3-TTS 0.6B CustomVoice（GGUF+ONNX）+ 1.7B VoiceDesign</string>
+    <string name="spec_rom03_description">独家本地 Qwen3-TTS，由 llama.cpp + ONNX Runtime JNI 驱动！基础卡带解锁 9 个多语言工作室说话人（Vivian、Serena、Ryan、Aiden、Ono Anna、Sohee 等）。可在下方扩展 1.7B VoiceDesign（0.6B Base 克隆器住在 CLONING 卡槽！）。需要 8GB+ 内存。</string>
 </resources>

@@ -297,6 +297,12 @@ class TtsForgeViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
+    // ✨ LOCALIZATION (v2.14 // issue #3): resource-backed toast overload — call sites
+    // migrate to `showToast(R.string.…)` incrementally; string toasts stay valid forever.
+    fun showToast(msgRes: Int, vararg args: Any) {
+        showToast(app.getString(msgRes, *args))
+    }
+
     // ✨ MIKA'S APP UPDATE CHECK (v1.8.4): MANUAL ONLY — one tap in Settings ▸
     // CHECK_FOR_UPDATES, zero background polling (no WorkManager, no alarms, no
     // silent traffic — Master's standing law). One GET to GitHub's releases/latest,

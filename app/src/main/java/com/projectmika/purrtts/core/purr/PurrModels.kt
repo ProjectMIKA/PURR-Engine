@@ -1,5 +1,6 @@
 package com.projectmika.purrtts.core.purr
 
+import com.projectmika.purrtts.R
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -896,7 +897,12 @@ data class ModelBundleSpec(
     // ALSO appear in other category tabs without duplicating the spec (ids/state stay single).
     val additionalCategories: Set<CartridgeCategory> = emptySet(),
     // Monotonic release order so users can sort cartridges by NEWEST in the Cartridge Bay.
-    val releaseOrder: Int = 0
+    val releaseOrder: Int = 0,
+    // ✨ LOCALIZATION (v2.14 // issue #3): optional resource ids for a translated subtitle/
+    // description. 0 = ABSENT = English fallback (fail-open law) — a cartridge only needs
+    // entries when a translation ships; the English strings above stay canonical forever.
+    val subtitleRes: Int = 0,
+    val descriptionRes: Int = 0
 )
 
 @Serializable
@@ -2774,7 +2780,9 @@ object PurrDefaultPresets {
             isBuiltInOsCartridge = true,
             unlocksSummary = "UNLOCKS: Your phone's built-in Android voices (0 MB download). Eject to completely disable system voices.",
             category = CartridgeCategory.TTS,
-            releaseOrder = 1
+            releaseOrder = 1,
+            subtitleRes = R.string.spec_rom01_subtitle,
+            descriptionRes = R.string.spec_rom01_description
         ),
         ModelBundleSpec(
             id = "rom_kokoro_sherpa",
@@ -2794,7 +2802,9 @@ object PurrDefaultPresets {
             hardwareAccelNote = "ARM64 NEON Base + NPU/GPU/FP32/v1.1 Sub-Cartridges",
             unlocksSummary = "UNLOCKS: All 54 Kokoro v1.0 Base voices + hosts Kokoro FP32, v1.1 (103v), NPU & GPU chips.",
             category = CartridgeCategory.TTS,
-            releaseOrder = 3
+            releaseOrder = 3,
+            subtitleRes = R.string.spec_rom02_subtitle,
+            descriptionRes = R.string.spec_rom02_description
         ),
         ModelBundleSpec(
             id = "rom_qwen3_custom_06b",
@@ -2812,6 +2822,8 @@ object PurrDefaultPresets {
             isArchiveTarBz2 = false,
             hardwareAccelNote = "llama.cpp b8470 GGUF + ORT 1.31.1 ONNX JNI • 8GB+ RAM",
             unlocksSummary = "UNLOCKS: Qwen3-TTS 0.6B (9 Multilingual Studio Voices) + hosts 1.7B VoiceDesign.",
+            subtitleRes = R.string.spec_rom03_subtitle,
+            descriptionRes = R.string.spec_rom03_description,
             extraAssets = lunavoxQwen3Assets(
                 hfSubDir = "custom_small",
                 predictorSha = "87d8db0655badec054959b6bdd75ac093d241fd6cd40aee487fe5090129428a8",

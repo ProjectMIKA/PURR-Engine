@@ -58,6 +58,9 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.ui.res.stringResource
+import com.projectmika.purrtts.R
+import com.projectmika.purrtts.core.purr.ModelBundleSpec
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
@@ -427,6 +430,19 @@ fun MikaGlowPanel(
  * Custom Cyberpunk Vector Icon Set rendered natively via Compose Canvas.
  * Replaces system emojis & plain Unicode glyphs across PURR-TTS.
  */
+/**
+ * ✨ LOCALIZED SPEC TEXT (v2.14 // issue #3) — fail-open spec-text resolver.
+ * A spec carries optional `subtitleRes`/`descriptionRes`; when a translation exists the
+ * localized string wins, otherwise the canonical English data string is returned.
+ */
+@Composable
+fun localizedSpecSubtitle(spec: ModelBundleSpec): String =
+    if (spec.subtitleRes != 0) stringResource(spec.subtitleRes) else spec.subtitle
+
+@Composable
+fun localizedSpecDescription(spec: ModelBundleSpec): String =
+    if (spec.descriptionRes != 0) stringResource(spec.descriptionRes) else spec.description
+
 enum class CyberIconType {
     PLAY,
     STOP,

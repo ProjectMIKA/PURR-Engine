@@ -777,14 +777,14 @@ fun ModelCatalogTab(
                                 fontSize = 13.sp
                             )
                             Text(
-                                text = spec.subtitle,
+                                text = localizedSpecSubtitle(spec),
                                 color = accent,
                                 fontFamily = FontFamily.Monospace,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 10.sp
                             )
                             Text(
-                                text = spec.description,
+                                text = localizedSpecDescription(spec),
                                 color = MikaColors.CyanWhite.copy(alpha = 0.72f),
                                 fontFamily = FontFamily.Monospace,
                                 fontSize = 9.5.sp,

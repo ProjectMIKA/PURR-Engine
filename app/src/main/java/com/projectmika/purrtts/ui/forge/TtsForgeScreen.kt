@@ -1303,7 +1303,7 @@ private fun EngineDropdownSelector(
                                 overflow = TextOverflow.Ellipsis
                             )
                             Text(
-                                text = "// ${spec.subtitle}",
+                                text = "// ${localizedSpecSubtitle(spec)}",
                                 color = MikaColors.DimText,
                                 fontFamily = FontFamily.Monospace,
                                 fontSize = 8.5.sp,
